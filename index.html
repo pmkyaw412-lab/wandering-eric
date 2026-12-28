@@ -1553,6 +1553,7 @@ var S={steps:{},docs:{},stars:{},stmt:{},essay:"",target:800,elig:{},
   frec:{},        /* formula id -> {k: times known, w: times missed, s: current streak} */
   flang:"en", fess:false, fdiag:true,
   mq:{f:[],r:[],k:["u"],o:[],pre:"",en:"",intl:""}};
+var S0=JSON.parse(JSON.stringify(S)); /* an empty record, as a new visitor starts */
 var LASTKEY=null; /* the stored copy as this tab last wrote or read it */
 function loadState(){
   LASTKEY=lsGet(KEY);
@@ -3920,7 +3921,7 @@ function fbLoad(){
     m.onAuthStateChanged(FB.auth,function(u){
       var was=FB.user;FB.user=u;FB.err="";
       FB.retry=0;
-      if(u){lsSet(AUTHKEY,"1");cloudAttach()}else{FB.deleting=false;cloudDetach();if(was||lsGet(AUTHKEY))lsSet(AUTHKEY,"")}
+      if(u){lsSet(AUTHKEY,"1");cloudAttach()}else{if(was&&lsGet(OWNKEY))setOwner(was.uid,cloudPick());FB.deleting=false;cloudDetach();if(was||lsGet(AUTHKEY))lsSet(AUTHKEY,"")}
       paintAcct();if(u||was||R.r==="write")syncRender();
       GCWAIT=false;gcTrack();
     });
@@ -3953,12 +3954,36 @@ function signIn(){
       FB.err=(c==="auth/popup-blocked"&&late&&FB.m)?"Sign-in is ready now. Tap Continue with Google again to open the Google window.":shortErr(e);
       var el=$("#dlgerr");if(el)el.textContent=FB.err;else toast("Couldn't sign in. "+FB.err)});
 }
-function signOut(){closeDlg();if(!FB.m)return;
+function signOut(clear){closeDlg();if(!FB.m)return;
   /* send anything still waiting before signing out (give up after a few seconds when offline) */
   var waiting=!!saveT||!!FB.pushT;
   if(saveT){clearTimeout(saveT);saveT=0;writeKey()}
   var flush=waiting&&FB.attached?Promise.race([cloudPush(true),new Promise(function(r){setTimeout(r,3000)})]):Promise.resolve();
-  flush.then(function(){return FB.m.signOut(FB.auth)}).then(function(){toast("Signed out. What you saved stays on this device.")},function(e){toast("Couldn't sign out. "+shortErr(e))})}
+  flush.then(function(){return FB.m.signOut(FB.auth)}).then(function(){
+    if(clear){clearDevice();toast("Signed out. Your saved items are off this device and still in your account.")}
+    else toast("Signed out. What you saved stays on this device.")},function(e){toast("Couldn't sign out. "+shortErr(e))})}
+/* Which account the saved items on this device belong to, kept after signing out (v20). Without it, the next person
+   to sign in on a shared phone or computer had the last person's list, ticks and drafts copied into their account. */
+var OWNKEY="wandering-eric:owner";
+function ownerRec(){try{var o=JSON.parse(lsGet(OWNKEY)||"null");if(o&&o.u)return o}catch(e){}
+  try{var y=JSON.parse(lsGet(SYNCKEY)||"null");if(y&&y.u)return {u:y.u,d:isObj(y.d)?y.d:null}}catch(e){} /* signed in before v20 */
+  return null}
+function setOwner(uid,d){lsSet(OWNKEY,JSON.stringify(d?{u:uid,d:d}:{u:uid}))}
+function clearDevice(){keepPrev();CLOUD.forEach(function(k){S[k]=clone(S0[k])});lsSet(SYNCKEY,"");lsSet(OWNKEY,"");writeKey();syncRender()}
+/* A different account signs in here: the last account's items leave this device (they stay in that account).
+   Only what was saved on this device after that account signed out is kept, since it is the new person's. */
+function changeOwner(uid){
+  var own=ownerRec();
+  if(own&&own.u!==uid){
+    var od=isObj(own.d)?own.d:null;if(!od){try{var y=JSON.parse(lsGet(SYNCKEY)||"null");if(y&&y.u===own.u&&isObj(y.d))od=y.d}catch(e){}}
+    keepPrev();
+    CLOUD.forEach(function(k){var l=S[k];
+      if(od&&k!=="mq"&&isObj(l)){var ob=isObj(od[k])?od[k]:{},keep={};Object.keys(l).forEach(function(id){if(!same(l[id],ob[id]))keep[id]=l[id]});S[k]=keep}
+      else if(!(od&&od[k]!==undefined&&!same(l,od[k])))S[k]=clone(S0[k])});
+    lsSet(SYNCKEY,"");writeKey();syncRender();
+  }
+  if(!own||own.u!==uid||own.d)setOwner(uid);
+}
 function cloudPick(){var o={};CLOUD.forEach(function(k){o[k]=S[k]});return o}
 function cloudOnly(d){var o={};CLOUD.forEach(function(k){if(d&&d[k]!==undefined&&d[k]!==null)o[k]=d[k]});return o}
 function isObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
@@ -3997,6 +4022,7 @@ function mergeKey(k,b,l,c,first){
 function mergeAll(b,c,first){var ch=false;keepPrev();CLOUD.forEach(function(k){var v=mergeKey(k,b?b[k]:undefined,S[k],c[k],first);if(!same(v,S[k])){S[k]=v;ch=true}});return ch}
 function cloudAttach(){
   var m=FB.m,u=FB.user;if(!m||!u||FB.deleting)return;cloudDetach();
+  changeOwner(u.uid);
   var ref=m.doc(FB.db,"users",u.uid),b=syncBase(u.uid);FB.ref=ref;FB.syncing=true;FB.err="";FB.hold=false;paintAcct();
   m.getDoc(ref).then(function(snap){
     if(FB.ref!==ref)return;
@@ -4143,7 +4169,7 @@ function acctMenu(){
     (isAdmin()?'<div class="grp"><a class="write" href="#/write/new" data-act="dlgclose">'+ICON.pen+'Write a Post</a><a href="#/write" data-act="dlgclose">'+ICON.doc+'Your Posts<span class="n">'+(DESK.list?nf(DESK.list.length):'')+'</span></a></div>':'')+
     '<div class="grp"><a href="#/schools/list" data-act="dlgclose">Your List<span class="n">'+nf(ns)+'</span></a>'+
     '<a href="#/scholarships/saved" data-act="dlgclose">Saved Scholarships<span class="n">'+nf(nc)+'</span></a></div>'+
-    '<div class="grp"><button data-act="signout">Sign Out</button>'+
+    '<div class="grp"><button data-act="signout">Sign Out</button><button data-act="signoutclear">Sign Out and Clear This Device</button>'+
     '<button class="danger" data-act="delcloud">Delete Account Data…</button></div>'+
     '</div></div>','.acmenu a');
 }
@@ -5285,6 +5311,7 @@ document.addEventListener("click",function(ev){
     case "signin":if(!DLGOPEN&&!FB.busy){signInDlg();if(!FB.m)break}signIn();break;
     case "copypage":copyText(location.href,function(ok){var m=$("#dlgerr");if(m)m.textContent=ok?"Link copied. Paste it into Safari or Chrome.":"Couldn't copy here. Press and hold the link above to copy it.";else toast(ok?"Link copied. Paste it into Safari or Chrome.":"Couldn't copy here. Copy the address from the app's menu instead.")});break;
     case "signout":signOut();break;
+    case "signoutclear":signOut(true);break;
     case "deskin":signIn();break;
     case "delcloud":deleteCloud();break;
     case "dlgclose":closeDlg();break;

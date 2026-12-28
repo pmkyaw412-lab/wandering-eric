@@ -384,7 +384,7 @@ with sync_playwright() as p:
         pa.evaluate("""window.__FAKE_SIGNIN_USER={uid:'student-2',email:'s2@example.com',displayName:'Su Su',photoURL:''}""")
         sign_in(pa); pa.wait_for_timeout(1500)
         c2 = cloud("student-2") or {}; c1 = cloud("student-1") or {}
-        check("second account on the same phone: it gets the list that was on the phone", ks[0] in (c2.get("saved") or {}), c2.get("saved"))
+        check("second account on the same phone: it does not get the first account's list (v20)", ks[0] not in (c2.get("saved") or {}), c2.get("saved"))
         check("second account: the first account is untouched", list((c1.get("saved") or {}).keys()) == [ks[0]], c1.get("saved"))
         check("otheruser: no script errors", not real_errors(errs), real_errors(errs))
         A.close()
@@ -502,6 +502,44 @@ with sync_playwright() as p:
         check("fresh tabs: ticks made in one tab survive the other tab's first save", {"0", "1"} <= dl and tb.locator('input[data-doc="0"]').is_checked(), sorted(dl))
         check("fresh tabs: the other tab's saved school is kept", k in st.get("saved", {}), list(st.get("saved", {}).keys()))
         check("freshtabs: no script errors", not real_errors(errs), real_errors(errs))
+        X.close()
+
+    # ---------- two students, one device (v20) ----------
+    if want("shared"):
+        server("/__fake/reset", {})
+        errs = []
+        UA = {"uid": "student-a", "email": "a@example.com", "displayName": "Student A", "photoURL": ""}
+        UB = {"uid": "student-b", "email": "b@example.com", "displayName": "Student B", "photoURL": ""}
+        who = lambda pg, u: pg.evaluate("u=>{window.__FAKE_SIGNIN_USER=u}", u)
+        out = lambda pg, act="signout": (pg.click("#acct button"), pg.wait_for_selector(f'[data-act="{act}"]'), pg.click(f'[data-act="{act}"]'), pg.wait_for_timeout(2500))
+        X, px = device(p, b, "iPhone 14", errs=errs)
+        ks = school_keys(px, 4)
+        who(px, UA); sign_in(px); pg = px
+        toggle_school(px, ks[0]); toggle_school(px, ks[1]); px.wait_for_timeout(2500)
+        check("shared device: A's list reaches A's account", {ks[0], ks[1]} <= set((cloud("student-a") or {}).get("saved", {})), cloud("student-a"))
+        out(px)
+        toggle_school(px, ks[2]); px.wait_for_timeout(800)  # the next person saves one before signing in
+        who(px, UB); sign_in(px); px.wait_for_timeout(2500)
+        cb = set((cloud("student-b") or {}).get("saved", {})); lb = set(local(px).get("saved", {}))
+        check("shared device: A's list is not copied into B's account", not ({ks[0], ks[1]} & cb), sorted(cb))
+        check("shared device: A's list is off the device once B signs in", not ({ks[0], ks[1]} & lb), sorted(lb))
+        check("shared device: what B saved before signing in is kept", ks[2] in cb and ks[2] in lb, (sorted(cb), sorted(lb)))
+        out(px)
+        who(px, UA); sign_in(px); px.wait_for_timeout(2500)
+        ca = set((cloud("student-a") or {}).get("saved", {})); la = set(local(px).get("saved", {}))
+        check("shared device: A signs in again and has A's list, without B's", {ks[0], ks[1]} <= la and ks[2] not in la and ks[2] not in ca, (sorted(la), sorted(ca)))
+        out(px, "signoutclear")
+        st = local(px)
+        check("sign out and clear: nothing saved is left on the device", not st.get("saved") and not px.evaluate("localStorage.getItem('wandering-eric:sync')"), st.get("saved"))
+        check("sign out and clear: the account keeps its list", {ks[0], ks[1]} <= set((cloud("student-a") or {}).get("saved", {})), cloud("student-a"))
+        who(px, UA); sign_in(px); px.wait_for_timeout(2500)
+        check("sign out and clear: signing in again brings the list back", {ks[0], ks[1]} <= set(local(px).get("saved", {})), local(px).get("saved"))
+        # a device that last signed in before v20 has no owner note; the sync record says whose items it holds
+        out(px); px.evaluate("localStorage.removeItem('wandering-eric:owner')")
+        who(px, UB); sign_in(px); px.wait_for_timeout(2500)
+        cb = set((cloud("student-b") or {}).get("saved", {}))
+        check("shared device: also safe on a device signed in before this version", not ({ks[0], ks[1]} & cb), sorted(cb))
+        check("shared: no script errors", not real_errors(errs), real_errors(errs))
         X.close()
     b.close()
 

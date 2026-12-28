@@ -51,6 +51,8 @@ How syncing works (v14): each device keeps a copy of the account's record as it 
 
 ## Security (v16)
 
+- Shared phones and computers (v20): the device remembers which account its saved items belong to (`wandering-eric:owner` in local storage). When a different account signs in, the earlier account's items leave the device instead of being copied into the new account; only what was saved after the earlier account signed out is kept. The account menu also has Sign Out and Clear This Device. See `changeOwner()` and `clearDevice()` in `index.html`, and the `shared` test in `tests/synctest.py`.
+
 - The Firebase settings in `FBC` (including the `apiKey`) are meant to be public: every visitor's browser needs them. What protects the data is `firestore.rules` and the Firebase and Google Cloud console settings: Google as the only sign-in method, and the browser key limited to this site's addresses and to the Identity Toolkit, Token Service and Cloud Firestore APIs.
 - The rules allow each student only their own record, only the fields the site writes and only of the right type; only Eric's two Google accounts can write posts, drafts and photos. They were tested in the Firestore emulator (30 checks) on 20 October 2026.
 - `package-lock.json` is committed and the workflows run `npm ci --ignore-scripts`, so a build always uses the same, checked versions of its two packages. Only the deploy job can publish to Pages.
