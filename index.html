@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- v21: only these places may supply scripts, styles, fonts and frames, or be contacted by the page.
+     When adding an outside file or service, add its address here too, or the browser will refuse it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.goatcounter.com; frame-src 'self' https://wandering-eric.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>/* v21: this site is not meant to be shown inside another site's page */
+if(window.top!==window.self&&/(^|\.)github\.io$|(^|\.)wanderingeric\.org$/.test(location.hostname)){document.documentElement.style.display="none";try{window.top.location.href=window.self.location.href}catch(e){}}</script>
+<script>/* kept apart so that a browser too old for import() still runs the rest of the site */
+window.__imp=function(u){return import(u)}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wandering Eric: the EJU and admission guide</title>
 <meta name="description" content="EJU dates, the answer sheet, 472 formulas with diagrams, explorers, flashcards and quizzes, past papers, every university in Japan with filters and side-by-side comparison, 104 scholarships for students from Myanmar, documents, interview and essay practice, and Eric's blog. Checked against official sources. Sign in with Google to keep your saved items on every device.">
@@ -3911,7 +3918,7 @@ var FBV="13.0.0", AUTHKEY="wandering-eric:auth";
 var CLOUD=["saved","sschol","frec","stars","steps","docs","stmt","essay","target","elig","mq","flang","fess","fdiag"];
 var FB={m:null,app:null,auth:null,db:null,user:null,unsub:null,load:null,busy:false,err:"",pushT:0,ref:null,attached:false,syncing:false};
 function fbOn(){return !!(FBC.apiKey&&FBC.projectId)}
-function dynImport(u){try{return new Function("u","return import(u)")(u)}catch(e){return Promise.reject(new Error("This browser is too old for signing in. Try an up-to-date Chrome or Safari."))}}
+function dynImport(u){try{if(!window.__imp)throw new Error("old");return window.__imp(u)}catch(e){return Promise.reject(new Error("This browser is too old for signing in. Try an up-to-date Chrome or Safari."))}}
 function fbLoad(){
   if(FB.load)return FB.load;
   var base="https://www.gstatic.com/firebasejs/"+FBV+"/";
@@ -4242,7 +4249,7 @@ function cleanHTML(html,strict){
   var t=document.createElement("template");t.innerHTML=html;
   $$("script,style,iframe,object,embed,form,input,button,textarea,select,link,meta,base,frame,frameset,animate,set,animatemotion,animatetransform,foreignobject,mglyph,malignmark,xmp,noembed,noframes,noscript,plaintext,template"+(strict?",math,svg":""),t.content).forEach(function(e){e.remove()});
   $$("*",t.content).forEach(function(e){for(var i=e.attributes.length-1;i>=0;i--){var a=e.attributes[i],n=a.name.toLowerCase();
-    if(n.indexOf("on")===0||n==="srcdoc"||n==="formaction"||n==="action"||(strict&&(n==="style"||n==="class"||n==="id"||n==="name"))){e.removeAttribute(a.name);continue}
+    if(n.indexOf("on")===0||n==="srcdoc"||n==="formaction"||n==="action"||(strict&&(n==="style"||n==="class"||n==="id"||n==="name"||(n.indexOf("data-")===0&&!(n==="data-media"&&e.tagName==="IMG"&&/^[A-Za-z0-9_-]+$/.test(a.value)))))){e.removeAttribute(a.name);continue}
     if(n==="href"||n==="src"||n==="xlink:href"||n==="poster"){var v=a.value.replace(/[\u0000-\u0020\u007f]/g,""),sc=/^([a-z][a-z0-9+.\-]*):/i.exec(v);
       if(sc&&!/^(https?|mailto|tel|media)$/i.test(sc[1])&&!/^data:image\/(png|jpe?g|gif|webp);/i.test(v))e.removeAttribute(a.name)}}});
   return t.innerHTML;
@@ -5102,7 +5109,7 @@ function render(){
    filters and anything typed are never sent. Not counted: the writing desk, Eric's own devices (once an admin
    account has signed in on them), and local or test copies of the site. Only Eric can see the numbers. */
 var GC="wanderingeric",NOCOUNT="wandering-eric:nocount",GCLAST=null,GCWAIT=true;
-var GCON=/(^|\.)github\.io$|(^|\.)wanderingeric\.net$/.test(location.hostname)&&!navigator.webdriver;
+var GCON=/(^|\.)github\.io$|(^|\.)wanderingeric\.(net|org)$/.test(location.hostname)&&!navigator.webdriver;
 function gcPath(){
   if(R.r==="home")return "/";
   if(R.r==="blog")return "/blog"+(R.sub?"/"+R.sub:"");
@@ -5121,7 +5128,7 @@ function gcTrack(){
 function gcStart(){
   if(!GCON||lsGet(NOCOUNT)==="1")return;
   window.goatcounter={no_onload:true,allow_frame:false};
-  var sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";
+  var sc=document.createElement("script");sc.async=true;sc.src="count.js"; /* v21: GoatCounter's own script, kept with the site so no outside file runs here */
   sc.setAttribute("data-goatcounter","https://"+GC+".goatcounter.com/count");
   sc.onload=gcTrack;document.head.appendChild(sc);
   setTimeout(function(){GCWAIT=false;gcTrack()},6000);

@@ -50,7 +50,7 @@ def sign_in(pg):
     pg.wait_for_selector("#dlgbtn")
     pg.wait_for_timeout(300)
     pg.click("#dlgbtn")
-    pg.wait_for_function("document.querySelector('#acct button.in')", timeout=5000)
+    pg.wait_for_function("() => document.querySelector('#acct button.in')", timeout=5000)
     pg.wait_for_timeout(900)
 
 

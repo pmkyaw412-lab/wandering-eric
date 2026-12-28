@@ -51,6 +51,9 @@ How syncing works (v14): each device keeps a copy of the account's record as it 
 
 ## Security (v16)
 
+- Page protections (v21): a Content-Security-Policy in the `<head>` of `index.html` lists the only places that may supply scripts, styles, fonts and frames or be contacted (cdnjs, jsDelivr, Google Fonts, Firebase and Google sign-in, Firestore, GoatCounter). When adding an outside file or service, or changing `authDomain`, add its address there. On the real addresses the page also refuses to show inside another site's frame.
+- The visit counter's script is `count.js` in this repository (GoatCounter's own file, copied unchanged), so no outside script runs without an integrity check.
+- The post cleaner also removes `data-` attributes from posts (v21), so a post can't carry a button that triggers the site's own actions.
 - Shared phones and computers (v20): the device remembers which account its saved items belong to (`wandering-eric:owner` in local storage). When a different account signs in, the earlier account's items leave the device instead of being copied into the new account; only what was saved after the earlier account signed out is kept. The account menu also has Sign Out and Clear This Device. See `changeOwner()` and `clearDevice()` in `index.html`, and the `shared` test in `tests/synctest.py`.
 
 - The Firebase settings in `FBC` (including the `apiKey`) are meant to be public: every visitor's browser needs them. What protects the data is `firestore.rules` and the Firebase and Google Cloud console settings: Google as the only sign-in method, and the browser key limited to this site's addresses and to the Identity Toolkit, Token Service and Cloud Firestore APIs.
@@ -61,4 +64,4 @@ How syncing works (v14): each device keeps a copy of the account's record as it 
 
 ## Visit counter (v18)
 
-Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatcounter.com, Eric's login only). No cookies, nothing stored in the browser. `gcTrack()` in `index.html` sends one count per page as a path (`/`, `/study/eju`, `/schools/list`, `/blog/<post>`); search words and filters are never sent. Not counted: the writing desk, devices where an admin account has signed in (flag `wandering-eric:nocount` in local storage), automated browsers, and any host other than `*.github.io` or `wanderingeric.net`. The privacy page describes this.
+Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatcounter.com, Eric's login only). No cookies, nothing stored in the browser. `gcTrack()` in `index.html` sends one count per page as a path (`/`, `/study/eju`, `/schools/list`, `/blog/<post>`); search words and filters are never sent. Not counted: the writing desk, devices where an admin account has signed in (flag `wandering-eric:nocount` in local storage), automated browsers, and any host other than `*.github.io`, `wanderingeric.org` or `wanderingeric.net`. The privacy page describes this.

@@ -12,6 +12,7 @@ const postsDir = path.join(root, "posts");
 await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out, "posts"), { recursive: true });
 await cp(path.join(root, "index.html"), path.join(out, "index.html"));
+await cp(path.join(root, "count.js"), path.join(out, "count.js")); // the visit counter's script (GoatCounter)
 for (const dir of ["media"]) {
   try { await stat(path.join(root, dir)); await cp(path.join(root, dir), path.join(out, dir), { recursive: true }); } catch {}
 }
