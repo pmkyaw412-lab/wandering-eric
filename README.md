@@ -83,3 +83,8 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - Sign-in sheet buttons stay in view on short screens. Sign-in and blog posts give up with a message after 25 to 30 seconds (`within`, `mdLoad`).
 - Name-to-formula quiz: a screen reader hears "Choice A" and the formula, and the name only after answering.
 - Page titles name the tab (`SUBT`).
+
+## v25
+
+- `sw.js` (a service worker, registered only on wanderingeric.org) keeps a copy of the last page that loaded, so the guide still opens with no connection. It always tries the network first, so a new version shows at once. It only handles the page itself, nothing else.
+- Body text size is set in `rem`, so it follows the text size a visitor chose in their browser.

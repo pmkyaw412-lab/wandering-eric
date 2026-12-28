@@ -47,7 +47,7 @@ window.__imp=function(u){return import(u)}</script>
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:84px;scroll-padding-bottom:84px}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.62 var(--f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 :lang(ja){font-family:var(--fj);line-height:1.7;line-break:strict;overflow-wrap:anywhere;font-style:normal}
 @supports (text-autospace:normal){:lang(ja){text-autospace:normal}}
 @supports (text-spacing-trim:normal){:lang(ja){text-spacing-trim:normal}}
@@ -391,7 +391,7 @@ p.more{margin:8px 0 56px;padding-top:18px;border-top:1px solid var(--rule);color
   .foot .in{grid-template-columns:1fr 1fr}
 }
 @media (max-width:900px){
-  body{font-size:16.5px;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  body{font-size:1.03125rem;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   .wrap,.top .in{padding:0 18px}
   .top .in{height:58px;gap:12px}
   .nav,.sbtn .lbl,.sbtn kbd{display:none}
@@ -5572,6 +5572,9 @@ function slowLine(){var n=navigator.connection;return !!(n&&(n.saveData||/(^|-)2
 function ready(){if(KX||KXFAIL)startBoot();else bootT=setTimeout(startBoot,slowLine()?0:700)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
 })();
+/* v25: sw.js keeps a copy of the page so it still opens with no connection (network first, real address only) */
+if("serviceWorker" in navigator&&/(^|\.)wanderingeric\.org$/.test(location.hostname)&&!navigator.webdriver)
+  window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
 
 </script>
 </body>
