@@ -66,3 +66,11 @@ How syncing works (v14): each device keeps a copy of the account's record as it 
 ## Visit counter (v18)
 
 Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatcounter.com, Eric's login only). No cookies, nothing stored in the browser. `gcTrack()` in `index.html` sends one count per page as a path (`/`, `/study/eju`, `/schools/list`, `/blog/<post>`); search words and filters are never sent. Not counted: the writing desk, devices where an admin account has signed in (flag `wandering-eric:nocount` in local storage), automated browsers, and any host other than `*.github.io`, `wanderingeric.org` or `wanderingeric.net`. The privacy page describes this.
+
+## Sharing, icons and the error page (v23)
+
+- The head of `index.html` holds the link-preview tags (`og:` tags) and the short description. The preview picture is `og-v1.png` (1200 x 630). Facebook keeps pictures by address, so a new picture needs a new name (`og-v2.png`) and the tag changed to match; then press "Scrape Again" in Facebook's Sharing Debugger.
+- `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` are the icons. `404.html` sends a typed address such as `/schools` to `#/schools`. `robots.txt` allows everything.
+- `scripts/build.mjs` copies `index.html`, `count.js`, those files, `media/` and the posts into `dist/`. A new file beside `index.html` must be added to its list.
+- Blog shows in the menus only once a post is published (`blogSeen()`, `blogTab()`); until then the phone bar shows Questions in its place. Eric's two accounts always see it.
+- KaTeX and the web fonts are added by the script at the end of the page (`addHead()`), so a slow connection gets the page first. On a slow or data-saving connection the page is drawn at once and formulas are tidied when KaTeX arrives.

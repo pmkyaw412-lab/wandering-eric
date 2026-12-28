@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found | Wandering Eric</title>
+<script>
+/* wanderingeric.org/schools  ->  wanderingeric.org/#/schools  (the site's pages live after the #) */
+(function(){
+  var known=["steps","study","schools","faq","scholarships","class","blog","privacy"];
+  var p=location.pathname.replace(/^\/wandering-eric(\/|$)/,"/").replace(/\/index\.html$/,"/").replace(/^\/+|\/+$/g,"").toLowerCase();
+  var first=p.split("/")[0];
+  if(first==="university"||first==="universities")p="schools";
+  else if(first==="scholarship")p="scholarships";
+  else if(first==="eju")p="study/eju";
+  else if(first==="questions")p="faq";
+  else if(first==="classes")p="class";
+  else if(known.indexOf(first)<0)p="";
+  location.replace("/"+(p?"#/"+p:""));
+})();
+</script>
+<style>body{font:17px/1.6 system-ui,sans-serif;margin:15vh auto;max-width:32em;padding:0 20px;color:#232529}a{color:inherit}</style>
+</head>
+<body>
+<h1>This page isn't here</h1>
+<p>Go to the <a href="/">Wandering Eric home page</a>: the EJU and admission guide for students from Myanmar.</p>
+</body>
+</html>

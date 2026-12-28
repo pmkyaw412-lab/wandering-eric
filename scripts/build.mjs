@@ -13,6 +13,10 @@ await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out, "posts"), { recursive: true });
 await cp(path.join(root, "index.html"), path.join(out, "index.html"));
 await cp(path.join(root, "count.js"), path.join(out, "count.js")); // the visit counter's script (GoatCounter)
+// files that must sit beside index.html: icons, the link preview picture, the error page (v23)
+for (const f of ["404.html", "robots.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-v1.png"]) {
+  try { await cp(path.join(root, f), path.join(out, f)); } catch {}
+}
 for (const dir of ["media"]) {
   try { await stat(path.join(root, dir)); await cp(path.join(root, dir), path.join(out, dir), { recursive: true }); } catch {}
 }
