@@ -1193,6 +1193,152 @@ body.blog .ahead .ameta{font-size:15px}
   .dklist a.row{padding:14px 2px}
 }
 @media print{.edtop,.edset{display:none!important}}
+/* ---------- front page: schools first ---------- */
+.hfind{background:var(--desk);padding:42px 0 38px}
+.hfind h1{font-size:clamp(2rem,4.2vw,3rem)}
+.hfind .lede{margin:12px 0 0;max-width:none}
+.hmore{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:20px}
+.hmore a{display:inline-flex;align-items:center;min-height:44px}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin-bottom:8px}
+.hdate{margin:0 0 20px;color:var(--lead)}
+.hdate b{color:var(--ink);font-weight:600;margin-right:6px}
+.stiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stile{display:flex;flex-direction:column;background:#fff;border:1px solid var(--rule);border-radius:16px;padding:18px 20px;color:var(--ink);text-decoration:none}
+.stile:hover{border-color:var(--ink)}
+.stile b{font-size:1.14rem;font-weight:600}
+.stile>span:last-child{color:var(--lead);font-size:15px}
+.sfig{height:170px;display:grid;place-items:center;margin-bottom:14px}
+.sfig .fig,.sfig .dg{width:auto;max-width:100%;height:170px}
+.slinks{list-style:none;display:flex;flex-wrap:wrap;gap:4px 28px;margin:18px 0 0;padding:0}
+.slinks a{display:inline-flex;align-items:center;min-height:44px}
+.hsteps{display:flex;justify-content:space-between;align-items:center;gap:20px 40px}
+.hsteps p{color:var(--lead);margin:8px 0 0}
+.hsteps .btn{flex:none}
+@media (max-width:600px){
+  .hfind{padding:24px 0 14px}
+  .hfind .lede{font-size:1rem;line-height:1.55;margin-top:10px}
+  .stiles{grid-template-columns:1fr;gap:10px}
+  .stile{display:grid;grid-template-columns:104px 1fr;column-gap:16px;padding:12px 16px;align-items:center}
+  .sfig{grid-row:1/3;height:76px;margin:0}
+  .sfig .fig,.sfig .dg{height:76px}
+  .stile b{align-self:end}
+  .stile>span:last-child{align-self:start}
+  .hsteps{flex-direction:column;align-items:flex-start}
+}
+.sec[hidden]+.sec{padding-top:60px}
+.sstart{margin-top:0}
+.rail .lead .btn{margin-top:18px}
+
+/* ---------- slimmer rows: schools and scholarships ---------- */
+.urow{grid-template-columns:minmax(0,1fr) 230px 200px auto;gap:0 24px;padding:11px 12px 11px 20px;align-items:center}
+.urow .un{font-size:1.06rem;line-height:1.35}
+.urow .uj{display:inline-block;font-size:14px;color:var(--lead);margin-top:1px;text-decoration-color:var(--rule);text-underline-offset:3px}
+.urow .uj:hover{color:var(--ink)}
+.urow .umeta{margin:0;font-size:15px}
+.urow .mm{display:none}
+.tagx{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14.5px}
+.tagx .hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 2px}
+.urow .save,.srow .save{border-color:transparent;background:none;padding:0 10px}
+.urow .save:hover,.srow .save:hover{border-color:var(--rule)}
+.urow .renote{grid-column:1/-1;margin-top:4px}
+.srow{grid-template-columns:minmax(0,1fr) 226px auto;grid-template-areas:"h a s" "b a s";gap:0 20px;padding:13px 10px 13px 20px}
+.srow .un{font-size:1.06rem;line-height:1.35}
+.srow .ss{grid-area:s}
+.srow .samt{padding-top:0}
+.srow .samt .big{font-size:1.06rem}
+.srow .tagx{color:var(--lead);margin-top:4px;align-items:center}
+.srow .tagx .hl{color:var(--ink)}
+.srow details{flex:none}
+.srow summary{cursor:pointer;list-style:none;text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.srow summary::-webkit-details-marker{display:none}
+.srow details[open]{flex:1 0 100%}
+.srow .swho{color:var(--ink);margin:4px 0}
+@media (max-width:900px){
+  .urow{grid-template-columns:minmax(0,1fr) auto;padding:11px 6px 11px 16px;gap:0 8px}
+  .urow .um,.urow .umeta,.urow .tagx{grid-column:1}
+  .urow .umeta{display:none}
+  .urow .mm{display:inline;font-size:14px;color:var(--lead);margin-left:8px}
+  .urow .tagx{font-size:13.5px;margin-top:2px;gap:2px 9px}
+  .urow .ua{grid-column:2;grid-row:1/4;align-self:center;justify-self:end}
+  .srow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h s" "a a" "b b";padding:12px 6px 10px 16px}
+  .srow .samt{padding:3px 10px 0 0}
+  .srow .samt .big,.srow .samt .per{display:inline}
+  .srow .samt .per{margin-left:8px}
+  .srow .sb{padding-right:10px}
+}
+@media (max-width:600px){
+  .phead{padding-top:26px}
+  .phead h1{font-size:1.9rem}
+  .phead .lede{font-size:1rem;margin-top:8px}
+}
+
+/* ---------- the opening page ---------- */
+.sopen{padding-bottom:56px}
+.sopen .sub{margin:14px 0 22px}
+.about{margin-top:22px;color:var(--lead)}
+.about summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-size:15px;text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:3px;list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about .notes{margin-top:8px}
+@media (max-width:600px){
+  .hfind{padding:20px 0 18px}
+  .sopen .sub{margin:4px 0 14px}
+  .sopen .dtool{gap:10px;margin:0 0 8px}
+  .sopen .dtool .field>label,.sopen .dtool .field>.lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+/* ---------- Home: map of Japan and a short list ---------- */
+.oB{padding-bottom:56px}
+.ohead{padding:52px 0 26px}
+.ohead h1{font-size:clamp(2rem,4.6vw,3.3rem)}
+.ohi{margin:14px 0 0;color:var(--lead);font-size:1.06rem;line-height:1.55}
+#dout .orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}
+.orow .un{font-weight:600;text-decoration:none;color:var(--ink)}
+.orow .un:hover{text-decoration:underline;text-underline-offset:4px}
+.osub{display:flex;flex-wrap:wrap;gap:0 14px;font-size:15px;color:var(--lead);margin-top:3px}
+.orow .uj{color:var(--lead);text-decoration:none}
+.orow .uj:hover{text-decoration:underline;color:var(--ink)}
+.orow .save{border-color:transparent;background:none;padding:0 6px}
+.onote{grid-column:1/-1}
+.obgrid{display:grid;grid-template-columns:470px minmax(0,1fr);gap:56px;align-items:start}
+.omapbox{position:sticky;top:92px}
+.omap{position:relative;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.omap>button{aspect-ratio:1;border:0;border-radius:6px;padding:0;font:500 12px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--ink);background:#FFF6CF;position:relative;cursor:pointer}
+.omap .l0{background:var(--rule2)}.omap .l2{background:#FFEC97}.omap .l3{background:#FFE14A}.omap .l4{background:#F4CB00}
+.omap i{font-style:normal}.omap>button span{display:block;margin-bottom:6px;font-size:13px}
+.mname{align-self:start;justify-self:center;font-size:12.5px;font-weight:500;line-height:1.2;color:var(--ink);padding-top:3px;pointer-events:none}
+.mname[style*="grid-row:7"],.mname[style*="grid-row:8"]{align-self:end;justify-self:end;padding:0 0 3px}
+@media (hover:hover){.omap>button:hover::after{content:attr(data-n);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:6px 9px;border-radius:7px;white-space:nowrap;z-index:2;pointer-events:none}}
+.oregs{display:none}
+@media (hover:hover){.omap>button:hover:not(.on){box-shadow:0 0 0 2px var(--ink)}}
+.omap .on,.oregs .on{background:var(--ink);color:#fff}
+.omn{position:absolute;left:0;top:0;width:60%;display:flex;flex-direction:column;align-items:flex-start;color:var(--lead);font-size:15px}
+.omn b{font-size:1.5rem;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.oB .orow .un{font-size:1.08rem}
+.oab{display:inline-block;font-size:14px;font-weight:500;color:var(--ink);background:var(--hl2);border-radius:6px;padding:2px 8px;margin-top:6px}
+@media (max-width:1000px){.obgrid{grid-template-columns:minmax(0,1fr);gap:20px}.omapbox{position:relative;top:0;max-width:470px}}
+@media (max-width:600px){
+  .ohead{padding:26px 0 16px}
+  .ohi{font-size:1rem;margin-top:10px}
+  #dout .orow{padding:11px 0}
+  .osub{font-size:14px;gap:0 10px}
+  .omap>button{border-radius:4px}
+  .omap i,.omap>button span,.mname{display:none}
+  .omap{gap:2px;width:72%;margin-left:auto}
+  .oregs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+  .oregs button{min-height:52px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);font:500 14px/1.25 var(--f);padding:4px 2px;cursor:pointer}
+  .oregs button span{display:block;font-size:12.5px;font-weight:400;color:var(--lead)}
+  .oregs .on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .oregs .on span{color:#fff}
+  .omn b{font-size:1.25rem}.omn{font-size:14px;width:50%}
+}
+.ohome{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--rule)}
+.ocount{display:flex;align-items:center;gap:16px;color:var(--lead);min-height:0}
+.ocount b{color:var(--ink)}
+.ocount .linkbtn{min-height:44px}
+.oall{margin-top:22px}
+.oempty{border-top:1px solid var(--rule);padding:22px 0}.oempty p{margin:4px 0 0;color:var(--lead)}
+/* the Blog page's own title matches the other pages; posts keep the plain reading font */
+body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-height:1.05;font-size:clamp(2.2rem,5vw,3.55rem)}
+@media (max-width:600px){body.blog #main .phead h1{font-size:1.9rem}}
 </style>
 </head>
 <body>
@@ -1201,8 +1347,9 @@ body.blog .ahead .ameta{font-size:15px}
   <div class="in">
     <a class="brand" href="#/"><span class="mk" aria-hidden="true"></span><span><b>Wandering Eric</b><span>EJU and admission guide</span></span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#/study" data-nav="study"><span>Study</span></a>
+      <a href="#/" data-nav="home"><span>Home</span></a>
       <a href="#/schools" data-nav="schools"><span>Schools</span></a>
+      <a href="#/study" data-nav="study"><span>Study</span></a>
       <a href="#/scholarships" data-nav="scholarships"><span>Scholarships</span></a>
       <a href="#/blog" data-nav="blog"><span>Blog</span></a>
       <a href="#/faq" data-nav="faq"><span>Questions</span></a>
@@ -1245,7 +1392,7 @@ body.blog .ahead .ameta{font-size:15px}
         <li><a href="#/scholarships">Scholarships for students from Myanmar</a></li>
         <li><a href="#/blog">Blog</a></li>
         <li><a href="#/study/eju/papers">Free past papers</a></li>
-        <li><a href="#/home/steps">The seven steps</a></li>
+        <li><a href="#/steps">The seven steps</a></li>
         <li><a href="#/class">EJU maths classes with Eric</a></li>
         <li><a href="#/privacy">Privacy and your account</a></li>
       </ul>
@@ -1255,8 +1402,8 @@ body.blog .ahead .ameta{font-size:15px}
 
 <nav class="tabs" aria-label="Main">
   <a href="#/" data-nav="home"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></span>Home</a>
+  <a href="#/schools" data-nav="schools"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M4 9.5h16L12 4zM6 9.5V17M10 9.5V17M14 9.5V17M18 9.5V17M4.5 17h15"/></svg></span>Schools</a>
   <a href="#/study" data-nav="study"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 8h7" stroke-linecap="round"/></svg></span>Study</a>
-  <a href="#/schools" data-nav="schools"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5.5L19 10v11M9.5 21v-5h5v5"/></svg></span>Schools</a>
   <a href="#/scholarships" data-nav="scholarships"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.6c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11"/><path d="M21.5 9v5.5"/></svg></span>Scholarships</a>
   <a href="#/blog" data-nav="blog"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h12.5a1 1 0 0 1 1 1V19a1.5 1.5 0 0 0 3 0V9h-3"/><path d="M19 20.5H5.5A1.5 1.5 0 0 1 4 19V4.5"/><path d="M7.5 8.5h6.5M7.5 12h6.5M7.5 15.5h4"/></svg></span>Blog</a>
 </nav>
@@ -1265,7 +1412,7 @@ body.blog .ahead .ameta{font-size:15px}
 <div id="toast" aria-live="polite"></div>
 
 <script>
-var DATA_JSON = {"CHECKED": "2026-09-26", "SRC": {"schedule": "https://www.jasso.go.jp/ryugaku/eju/schedule.html", "guide": "https://www.jasso.go.jp/ryugaku/eju/about/eju_guide/2026.html", "subjects": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/subject.html", "answers": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/ans_method.html", "fee": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/examination_fee.html", "touka": "https://www.jasso.go.jp/ryugaku/eju/about/score/touka.html", "syllabus": "https://www.jasso.go.jp/ryugaku/eju/examinee/syllabus/index.html", "mathsyl": "https://www.jasso.go.jp/ryugaku/eju/examinee/syllabus/mathematics.html", "revision": "https://www.jasso.go.jp/ryugaku/eju/about/revision/rev_basic.html", "course": "https://www.jasso.go.jp/faq/ryugaku/eju/application_japan/1201436_2760.html", "past": "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/index.html", "useNP": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/uni_national.html", "usePriv": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/uni_private.html", "useAll": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/index.html", "pre": "https://www.jasso.go.jp/ryugaku/eju/examinee/prearrival/uni_national.html", "preScore": "https://www.jasso.go.jp/ryugaku/eju/examinee/prearrival/required_score.html", "online": "https://www.jasso.go.jp/ryugaku/eju/ejuonline/application/index.html", "shoreihi": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/about.html", "yoyakuEju": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/yoyaku_eju/index.html", "yoyakuPre": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/yoyaku_tonichimae.html", "overseas": "https://www.jasso.go.jp/ryugaku/eju/examinee/contact/asia.html", "popular": "https://www.studyinjapan.go.jp/ja/statistics/enrollment/data/2605291000.html", "popularPdf": "https://www.studyinjapan.go.jp/ja/_mt/2026/05/data2025z.pdf", "natFees": "https://laws.e-gov.go.jp/law/416M60000080016", "utFees": "https://www.u-tokyo.ac.jp/ja/admissions/tuition-fees/e03.html", "privFees": "https://www.mext.go.jp/a_menu/koutou/shinkou/07021403/1412031_00006.htm", "living": "https://www.studyinjapan.go.jp/ja/statistics/daily-life/data/2410311100.html", "work": "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html", "mext": "https://www.mext.go.jp/a_menu/koutou/ryugaku/06032818.htm", "student": "https://www.moj.go.jp/isa/applications/status/student.html", "coe": "https://www.moj.go.jp/isa/applications/procedures/16-1.html", "coeDigital": "https://www.moj.go.jp/isa/applications/procedures/10_00136.html", "nic": "https://www.nicjp.niad.ac.jp/en/qa/jp_system/recognized_institution.html", "nicBranch": "https://www.nicjp.niad.ac.jp/en/qa/jp_system/japan_branch_campus.html"}, "SESSIONS": [{"label": "June 2026", "exam": "2026-06-21", "open": "2026-02-16", "close": "2026-03-12", "voucher": "2026-05-22", "results": "2026-07-28"}, {"label": "November 2026", "exam": "2026-11-08", "open": "2026-07-06", "close": "2026-07-30", "voucher": "2026-10-16", "results": "2026-12-15"}, {"label": "June 2027", "exam": null, "open": null, "close": null, "voucher": null, "results": null}], "SUBJECTS": [{"jp": "日本語", "en": "Japanese as a Foreign Language", "range": "0 to 400, plus 0 to 50 for writing", "detail": "Reading, listening and listening-reading are scored together out of 400. The writing task (記述) is scored separately out of 50.", "lang": "Japanese only"}, {"jp": "理科", "en": "Science", "range": "0 to 100 per subject", "detail": "Two of physics, chemistry and biology. Your faculty decides which two.", "lang": "Japanese or English"}, {"jp": "総合科目", "en": "Japan and the World", "range": "0 to 200", "detail": "Politics, economics, geography and history. Usually asked for by humanities faculties.", "lang": "Japanese or English"}, {"jp": "数学", "en": "Mathematics", "range": "0 to 200", "detail": "Course 1 (数学Iと数学A) or Course 2 (数学I、II、III、A、B、C). Science and engineering faculties usually ask for Course 2.", "lang": "Japanese or English"}], "RULES": [["Science or Japan and the World, never both.", "You cannot sit Science and Japan and the World in the same sitting.", "guide"], ["Choose your maths course on the answer sheet.", "You register only for “Mathematics”. On the day, mark Course 1 or Course 2 on the answer sheet and circle it. If it isn’t marked correctly, the paper isn’t scored.", "course"], ["Pick the question language when you apply.", "Every subject except Japanese can be sat in Japanese or English. Check which one your universities accept first.", "guide"], ["Scores are equated, not raw.", "Results are placed on a common scale so different sittings can be compared. Your score is not a percentage, and the writing task is the only part marked directly.", "touka"]], "PAPERS": [["2021", "1", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2021_1.html"], ["2020", "2", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2020_2.html"], ["2019", "1", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2019_1.html"], ["2018", "2", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2018_2.html"], ["2018", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2018_1.html"], ["2017", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2017_2.html"], ["2017", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2017_1.html"], ["2016", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2016_2.html"], ["2016", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2016_1.html"], ["2015", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2015_2.html"], ["2015", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2015_1.html"], ["2014", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2014_2.html"], ["2014", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2014_1.html"], ["2013", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2013_2.html"], ["2013", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2013_1.html"], ["2012", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2012_2.html"], ["2012", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2012_1.html"], ["2011", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2011_2.html"], ["2011", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2011_1.html"], ["2010", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2010_1.html"]], "PRACTICE": [{"tex": "The vertex of $y=x^2-4x+1$ is $\\left(\\,\\boxed{\\mathrm{A}}\\,,\\ \\boxed{\\mathrm{B}}\\boxed{\\mathrm{C}}\\,\\right)$.", "ans": ["2", "-", "3"], "why": "y = (x − 2)² − 3, so the vertex is (2, −3). BC is not a two-digit number here: B is the minus sign and C is 3. Each box holds exactly one mark."}, {"tex": "Solve $3x+2=-4x+1$. Then $x=\\dfrac{\\boxed{\\mathrm{A}}\\boxed{\\mathrm{B}}}{\\boxed{\\mathrm{C}}}$.", "ans": ["-", "1", "7"], "why": "7x = −1, so x = −1/7. The sign always goes on the numerator, and fractions must be fully reduced."}, {"tex": "Simplify: $\\sqrt{72}=\\boxed{\\mathrm{A}}\\sqrt{\\boxed{\\mathrm{B}}}$", "ans": ["6", "2"], "why": "72 = 36 × 2, so √72 = 6√2. The number left inside the root must be as small as possible: 3√8 would be marked wrong."}, {"tex": "Evaluate: ${}_5\\mathrm{C}_2+{}_5\\mathrm{P}_2=\\boxed{\\mathrm{A}}\\boxed{\\mathrm{B}}$", "ans": ["3", "0"], "why": "₅C₂ = 10 and ₅P₂ = 20, so the answer is 30. Here AB really is a two-digit number."}, {"tex": "On $2\\le x\\le 4$, the minimum of $y=x^2-2x$ is $\\boxed{\\mathrm{A}}$.", "ans": ["0"], "why": "The vertex is at x = 1, outside the range. The function is increasing on 2 ≤ x ≤ 4, so the minimum is at x = 2: y = 0."}], "ELIG": [["visa", "Is your residence status 「留学」 (Student)?", "Family stay, dependant and other statuses are excluded."], ["shihi", "Are you privately financed, not on a government scholarship?", ""], ["lang", "EJU Japanese 200 or above, or JLPT N2 or above, or CEFR B2 in English?", "Reading, listening and listening-reading combined, out of 400."], ["gpa", "Is your GPA coefficient (成績評価係数) 2.30 or above?", "Your school calculates this."], ["money", "Is money sent from home ¥90,000 a month or less on average?", "Tuition is not counted. Rent is."], ["income", "If a supporter in Japan pays for you, is their yearly income under ¥5,000,000?", "Answer yes if you have no supporter in Japan."]], "JOURNEY": [{"t": "Learn how the EJU works", "s": "Two sittings a year, no pass mark, and an answer sheet that surprises most people the first time.", "tasks": [["See the exam dates", "#/study/eju/dates"], ["Practise the answer sheet", "#/study/eju/answers"], ["Try a free past paper", "#/study/eju/papers"]]}, {"t": "Choose your universities early", "s": "Your universities decide which subjects you sit and which maths course. Choose them before you choose your subjects, and save the ones you like to your list.", "tasks": [["Search every university in Japan", "#/schools"], ["Answer seven questions to find a fit", "#/schools/match"], ["See which admit you from abroad", "#/schools/pre"]]}, {"t": "Study for the subjects they ask for", "s": "Formulas, free official past papers, and the Japanese words that science and admissions pages use.", "tasks": [["Formulas for maths, physics and chemistry", "#/study"], ["Past papers, free from JASSO", "#/study/eju/papers"], ["Words you will meet", "#/study/terms"]]}, {"t": "Register and sit the EJU", "s": "Applications close months before the exam. The JASSO scholarship reservation is ticked on this same form.", "and": true, "tasks": [["Application windows and dates", "#/study/eju/dates"], ["Check the scholarship criteria before you apply", "#/scholarships/check"]]}, {"t": "Prepare your application", "s": "Documents take weeks, especially translations. Start them before you write anything.", "tasks": [["Documents checklist", "#/study/apply"], ["Write your statement of purpose", "#/study/apply/statement"]]}, {"t": "Take the university's own exam", "s": "Most universities add an interview, an essay, or a test of their own after the EJU.", "tasks": [["Practise the interview", "#/study/apply/interview"], ["Practise the essay", "#/study/apply/essay"]]}, {"t": "Find the money", "s": "The scholarships a student from Myanmar can apply for, before leaving or once in Japan, and whether you meet JASSO's criteria.", "tasks": [["Find scholarships you can apply for", "#/scholarships"], ["Check yourself against the JASSO criteria", "#/scholarships/check"], ["Read how MEXT works from Myanmar", "#/scholarships/guide"]]}], "FAQ": [["Do I send my EJU scores to universities myself?", "Usually not. Universities look up your scores through JASSO using the examinee number on your application, so that number must be exactly right. Some also ask for a copy of your examinee voucher or score report. The 募集要項 says which."], ["How long can I use a score?", "Up to two years, but each university decides which sittings it accepts. The 募集要項 lists them."], ["Can I sit the EJU more than once?", "Yes. It runs twice a year, in June and November. Which result counts is each university's rule."], ["Is there a pass mark?", "No. The EJU has no pass or fail. Each university decides what it wants, and expectations differ enormously between faculties."], ["Why isn't my score a percentage?", "Scores are equated: placed on a common scale so that the same number means the same level in every sitting, even if one paper was harder. Only the Japanese writing task is marked directly."], ["When do I choose Course 1 or Course 2 maths?", "On the day. You register only for “Mathematics”, then mark your course on the answer sheet and circle it. If it isn't marked correctly the paper isn't scored. Which course to take depends on what your universities require."], ["Can I sit Science and Japan and the World?", "Not both. You take one or the other, depending on what your universities ask for."], ["Can I take the exam in English?", "Every subject except Japanese can be taken in Japanese or English. You choose when you apply, so check first which your universities accept."], ["How do maths answers work?", "Each boxed letter (A, B, C and so on) is one mark: a minus sign or a single digit. Put signs on the numerator, reduce fractions fully, and keep the number inside a root as small as possible. The answer sheet trainer in Study, under EJU practice, lets you practise."], ["When are November 2026 results out?", "JASSO plans to publish them on 15 December 2026 at 00:00 Japan time, on EJU Online."], ["I haven't applied for November. What now?", "Applications for the November 2026 sitting closed on 30 July 2026. The next chance is the June 2027 sitting; JASSO hasn't published its dates yet."], ["Do I need the JLPT as well?", "Sometimes. Some faculties ask for it alongside the EJU, and the JASSO scholarship accepts either an EJU Japanese score of 200 or JLPT N2 as its language requirement."], ["What is pre-arrival admission?", "Some schools admit you on your EJU results while you are still in your home country, so you don't have to fly to Japan to sit an entrance exam. JASSO publishes the list; the Schools page shows it."], ["How much does the EJU cost?", "Fees differ for one subject and for two or more, and again for overseas sites. JASSO's fee page has the current amounts."], ["Where can I sit the exam?", "In Japan it runs in 17 prefectures. It also runs at overseas sites in Asia, each organised by a local partner with its own deadlines."], ["Did the syllabus change?", "From June 2026, Science, Japan and the World, and Mathematics follow revised syllabuses matched to Japan's new high-school curriculum. JASSO says the content itself did not substantially change."], ["Are past papers free?", "Twenty sittings from 2010 to 2021 are free on JASSO with answers. The four most recent don't include Japanese or Japan and the World yet. Newer papers are sold as books."], ["Are these really all the universities in Japan?", "The Schools page lists every national, public and private university that we could confirm is taking students for April 2027, plus graduate-only universities and one foreign university campus. Universities that teach only by correspondence, and those that have stopped taking new students, are left out. Each entry links to its official site, and most also to its record on NIC-Japan, the government's register of recognised institutions."], ["What does “Uses the EJU” mean on the Schools page?", "The university is on one of JASSO's lists of schools that use the EJU, both updated in September 2026. It does not tell you which faculties use it or which subjects they want. The 募集要項 does."], ["Do I need to speak Japanese to study at a Japanese university?", "For most degrees, yes. Some universities also offer degrees taught in English, with their own application and usually without the EJU. The “Some programmes in English” filter is a starting point, but check that the programme is an undergraduate degree taught fully in English."], ["What is the difference between the EJU and the JLPT?", "The JLPT only tests Japanese, at five levels from N5 to N1. The EJU is an admissions exam: Japanese plus the academic subjects your university asks for. Some universities want both, some accept either for Japanese."], ["Can I work part-time while I study?", "Yes, once you have permission to work (資格外活動許可): up to 28 hours a week, and up to 8 hours a day during your school's long holidays. New students can apply at the airport when they first arrive."], ["When does the academic year start?", "April, for most undergraduate programmes. Some universities also have a September or October start, mostly for programmes taught in English."], ["What is a 専門学校, and should I consider one?", "A vocational school: two to four years of hands-on training for a specific job, such as IT, design, cooking or care work. Most ask international applicants for Japanese at around JLPT N2, or a set period at a Japanese language school, rather than the EJU. It is a different path from a university degree, so compare where each leads before you choose."], ["Why is a university I know missing, or under a new name?", "Several universities change their names in April 2027, and others have merged or stopped taking new students. Each renamed university shows its old name, so searching for either name finds it."], ["How much does a year cost?", "National universities charge a standard ¥535,800 a year plus ¥282,000 when you enrol, and may charge up to 20% more. Private universities averaged ¥968,069 in tuition for students starting in 2025, plus other fees. Each university's 募集要項 gives its exact fees, and Scholarships shows the help that pays them."], ["Which scholarships can I apply for while still in Myanmar?", "A few. The MEXT scholarship through the Embassy and MAJA each April, JASSO's EJU reservation (tick the box when you register for the EJU in Yangon), exchange support through your university's partner agreement, and some master's scholarships such as ADB's and the World Bank's. Most others are applied for after you enrol in Japan. The Scholarships page lets you filter by where you apply from."], ["When do most scholarships take applications?", "Most private and local scholarships are applied for through your school after you enrol, often between March and May. Ask your school's international office early which ones it recommends students for, because many only take students from schools they choose."], ["Do I need an account to use this site?", "No. Everything works without one, and what you save stays in your browser. If you sign in with Google, your saved universities and scholarships, formula progress, starred words, ticks and drafts are kept in your account instead, so your phone and laptop show the same. Nothing you save is public, and you can delete it all from the account menu."], ["Can I read the blog in Burmese?", "Yes. Most posts are written in Burmese, with some in English or Japanese, and the Blog page lets you show one language at a time. Burmese posts use Unicode fonts, so they display correctly on any modern phone or computer without a Zawgyi font."]], "CHECKED_SCHOOLS": "2026-09-27", "TOP30": [["早稲田大学", 5541], ["東京大学", 4922], ["立命館大学", 3386], ["日本経済大学", 2948], ["立命館アジア太平洋大学", 2927], ["京都大学", 2836], ["東京福祉大学", 2744], ["大阪大学", 2644], ["九州大学", 2618], ["東海大学", 2453], ["京都情報大学院大学", 2389], ["東京科学大学", 2334], ["筑波大学", 2298], ["日本大学", 2287], ["東北大学", 2274], ["慶應義塾大学", 2195], ["北海道大学", 2052], ["名古屋大学", 2034], ["広島大学", 1919], ["東洋大学", 1810], ["東京国際大学", 1601], ["明治大学", 1596], ["拓殖大学", 1581], ["上智大学", 1503], ["帝京大学", 1405], ["関西大学", 1374], ["神戸大学", 1339], ["同志社大学", 1279], ["京都精華大学", 1207], ["大阪経済法科大学", 1194]], "UG15": ["立命館アジア太平洋大学", "日本経済大学", "早稲田大学", "東海大学", "立命館大学", "東京国際大学", "東京福祉大学", "日本大学", "東洋大学", "拓殖大学", "帝京大学", "京都精華大学", "流通科学大学", "明治大学", "大阪経済法科大学"], "UG5_2025": [["立命館アジア太平洋大学", 2809], ["東海大学", 2093], ["東京福祉大学", 2048], ["立命館大学", 1871], ["早稲田大学", 1846]], "SUBJ_FIELD": {"e": "Japanese, Maths Course 2, and Science (usually physics and chemistry).", "i": "Japanese, Maths Course 2, and Science (usually physics and chemistry).", "s": "Japanese, Maths Course 2, and Science (the two sciences closest to the course).", "m": "Japanese, Maths Course 2, and Science (chemistry with biology or physics).", "g": "Japanese, Maths Course 2, and Science (usually chemistry and biology).", "h": "Japanese and Science, often with maths. Nursing and health courses vary more than most.", "b": "Japanese, Japan and the World, and Maths Course 1. Some economics faculties ask for Course 2.", "l": "Japanese, Japan and the World, and often Maths Course 1.", "u": "Japanese, Japan and the World, and often Maths Course 1.", "n": "Japanese and Japan and the World, sometimes with Maths Course 1.", "d": "Japanese, then Japan and the World or Science depending on the course.", "a": "Japanese, often with a portfolio, audition or practical test of their own."}, "MONEY": {"natTuition": 535800, "natAdmission": 282000, "natCap": 642960, "privTuition": 968069, "privAdmission": 240365, "privFacilities": 172550, "privFirstYear": 1507647, "spend": 170000, "rent": 41000, "rentKanto": 51000}};
+var DATA_JSON = {"CHECKED": "2026-09-26", "SRC": {"schedule": "https://www.jasso.go.jp/ryugaku/eju/schedule.html", "guide": "https://www.jasso.go.jp/ryugaku/eju/about/eju_guide/2026.html", "subjects": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/subject.html", "answers": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/ans_method.html", "fee": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/examination_fee.html", "touka": "https://www.jasso.go.jp/ryugaku/eju/about/score/touka.html", "syllabus": "https://www.jasso.go.jp/ryugaku/eju/examinee/syllabus/index.html", "mathsyl": "https://www.jasso.go.jp/ryugaku/eju/examinee/syllabus/mathematics.html", "revision": "https://www.jasso.go.jp/ryugaku/eju/about/revision/rev_basic.html", "course": "https://www.jasso.go.jp/faq/ryugaku/eju/application_japan/1201436_2760.html", "past": "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/index.html", "useNP": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/uni_national.html", "usePriv": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/uni_private.html", "useAll": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/index.html", "pre": "https://www.jasso.go.jp/ryugaku/eju/examinee/prearrival/uni_national.html", "preScore": "https://www.jasso.go.jp/ryugaku/eju/examinee/prearrival/required_score.html", "online": "https://www.jasso.go.jp/ryugaku/eju/ejuonline/application/index.html", "shoreihi": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/about.html", "yoyakuEju": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/yoyaku_eju/index.html", "yoyakuPre": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/yoyaku_tonichimae.html", "overseas": "https://www.jasso.go.jp/ryugaku/eju/examinee/contact/asia.html", "popular": "https://www.studyinjapan.go.jp/ja/statistics/enrollment/data/2605291000.html", "popularPdf": "https://www.studyinjapan.go.jp/ja/_mt/2026/05/data2025z.pdf", "natFees": "https://laws.e-gov.go.jp/law/416M60000080016", "utFees": "https://www.u-tokyo.ac.jp/ja/admissions/tuition-fees/e03.html", "privFees": "https://www.mext.go.jp/a_menu/koutou/shinkou/07021403/1412031_00006.htm", "living": "https://www.studyinjapan.go.jp/ja/statistics/daily-life/data/2410311100.html", "work": "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html", "mext": "https://www.mext.go.jp/a_menu/koutou/ryugaku/06032818.htm", "student": "https://www.moj.go.jp/isa/applications/status/student.html", "coe": "https://www.moj.go.jp/isa/applications/procedures/16-1.html", "coeDigital": "https://www.moj.go.jp/isa/applications/procedures/10_00136.html", "nic": "https://www.nicjp.niad.ac.jp/en/qa/jp_system/recognized_institution.html", "nicBranch": "https://www.nicjp.niad.ac.jp/en/qa/jp_system/japan_branch_campus.html"}, "SESSIONS": [{"label": "June 2026", "exam": "2026-06-21", "open": "2026-02-16", "close": "2026-03-12", "voucher": "2026-05-22", "results": "2026-07-28"}, {"label": "November 2026", "exam": "2026-11-08", "open": "2026-07-06", "close": "2026-07-30", "voucher": "2026-10-16", "results": "2026-12-15"}, {"label": "June 2027", "exam": "2027-06-20", "open": "2027-02-15", "close": "2027-03-11", "voucher": "2027-05-21", "results": "2027-07-27"}, {"label": "November 2027", "exam": "2027-11-14", "open": "2027-07-12", "close": "2027-08-05", "voucher": "2027-10-22", "results": "2027-12-21"}], "SUBJECTS": [{"jp": "日本語", "en": "Japanese as a Foreign Language", "range": "0 to 400, plus 0 to 50 for writing", "detail": "Reading, listening and listening-reading are scored together out of 400. The writing task (記述) is scored separately out of 50.", "lang": "Japanese only"}, {"jp": "理科", "en": "Science", "range": "0 to 100 per subject", "detail": "Two of physics, chemistry and biology. Your faculty decides which two.", "lang": "Japanese or English"}, {"jp": "総合科目", "en": "Japan and the World", "range": "0 to 200", "detail": "Politics, economics, geography and history. Usually asked for by humanities faculties.", "lang": "Japanese or English"}, {"jp": "数学", "en": "Mathematics", "range": "0 to 200", "detail": "Course 1 (数学Iと数学A) or Course 2 (数学I、II、III、A、B、C). Science and engineering faculties usually ask for Course 2.", "lang": "Japanese or English"}], "RULES": [["Science or Japan and the World, never both.", "You cannot sit Science and Japan and the World in the same sitting.", "guide"], ["Choose your maths course on the answer sheet.", "You register only for “Mathematics”. On the day, mark Course 1 or Course 2 on the answer sheet and circle it. If it isn’t marked correctly, the paper isn’t scored.", "course"], ["Pick the question language when you apply.", "Every subject except Japanese can be sat in Japanese or English. Check which one your universities accept first.", "guide"], ["Scores are equated, not raw.", "Results are placed on a common scale so different sittings can be compared. Your score is not a percentage, and the writing task is the only part marked directly.", "touka"]], "PAPERS": [["2021", "1", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2021_1.html"], ["2020", "2", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2020_2.html"], ["2019", "1", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2019_1.html"], ["2018", "2", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2018_2.html"], ["2018", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2018_1.html"], ["2017", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2017_2.html"], ["2017", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2017_1.html"], ["2016", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2016_2.html"], ["2016", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2016_1.html"], ["2015", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2015_2.html"], ["2015", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2015_1.html"], ["2014", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2014_2.html"], ["2014", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2014_1.html"], ["2013", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2013_2.html"], ["2013", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2013_1.html"], ["2012", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2012_2.html"], ["2012", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2012_1.html"], ["2011", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2011_2.html"], ["2011", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2011_1.html"], ["2010", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2010_1.html"]], "PRACTICE": [{"tex": "The vertex of $y=x^2-4x+1$ is $\\left(\\,\\boxed{\\mathrm{A}}\\,,\\ \\boxed{\\mathrm{B}}\\boxed{\\mathrm{C}}\\,\\right)$.", "ans": ["2", "-", "3"], "why": "y = (x − 2)² − 3, so the vertex is (2, −3). BC is not a two-digit number here: B is the minus sign and C is 3. Each box holds exactly one mark."}, {"tex": "Solve $3x+2=-4x+1$. Then $x=\\dfrac{\\boxed{\\mathrm{A}}\\boxed{\\mathrm{B}}}{\\boxed{\\mathrm{C}}}$.", "ans": ["-", "1", "7"], "why": "7x = −1, so x = −1/7. The sign always goes on the numerator, and fractions must be fully reduced."}, {"tex": "Simplify: $\\sqrt{72}=\\boxed{\\mathrm{A}}\\sqrt{\\boxed{\\mathrm{B}}}$", "ans": ["6", "2"], "why": "72 = 36 × 2, so √72 = 6√2. The number left inside the root must be as small as possible: 3√8 would be marked wrong."}, {"tex": "Evaluate: ${}_5\\mathrm{C}_2+{}_5\\mathrm{P}_2=\\boxed{\\mathrm{A}}\\boxed{\\mathrm{B}}$", "ans": ["3", "0"], "why": "₅C₂ = 10 and ₅P₂ = 20, so the answer is 30. Here AB really is a two-digit number."}, {"tex": "On $2\\le x\\le 4$, the minimum of $y=x^2-2x$ is $\\boxed{\\mathrm{A}}$.", "ans": ["0"], "why": "The vertex is at x = 1, outside the range. The function is increasing on 2 ≤ x ≤ 4, so the minimum is at x = 2: y = 0."}], "ELIG": [["visa", "Is your residence status 「留学」 (Student)?", "Family stay, dependant and other statuses are excluded."], ["shihi", "Are you privately financed, not on a government scholarship?", ""], ["lang", "EJU Japanese 200 or above, or JLPT N2 or above, or CEFR B2 in English?", "Reading, listening and listening-reading combined, out of 400."], ["gpa", "Is your GPA coefficient (成績評価係数) 2.30 or above?", "Your school calculates this."], ["money", "Is money sent from home ¥90,000 a month or less on average?", "Tuition is not counted. Rent is."], ["income", "If a supporter in Japan pays for you, is their yearly income under ¥5,000,000?", "Answer yes if you have no supporter in Japan."]], "JOURNEY": [{"t": "Learn how the EJU works", "s": "Two sittings a year, no pass mark, and an answer sheet that surprises most people the first time.", "tasks": [["See the exam dates", "#/study/eju/dates"], ["Practise the answer sheet", "#/study/eju/answers"], ["Try a free past paper", "#/study/eju/papers"]]}, {"t": "Choose your universities early", "s": "Your universities decide which subjects you sit and which maths course. Choose them before you choose your subjects, and save the ones you like to your list.", "tasks": [["Search every university in Japan", "#/schools"], ["Answer seven questions to find a fit", "#/schools/match"], ["See which admit you from abroad", "#/schools/pre"]]}, {"t": "Study for the subjects they ask for", "s": "Formulas, free official past papers, and the Japanese words that science and admissions pages use.", "tasks": [["Formulas for maths, physics and chemistry", "#/study"], ["Past papers, free from JASSO", "#/study/eju/papers"], ["Words you will meet", "#/study/terms"]]}, {"t": "Register and sit the EJU", "s": "Applications close months before the exam. The JASSO scholarship reservation is ticked on this same form.", "and": true, "tasks": [["Application windows and dates", "#/study/eju/dates"], ["Check the scholarship criteria before you apply", "#/scholarships/check"]]}, {"t": "Prepare your application", "s": "Documents take weeks, especially translations. Start them before you write anything.", "tasks": [["Documents checklist", "#/study/apply"], ["Write your statement of purpose", "#/study/apply/statement"]]}, {"t": "Take the university's own exam", "s": "Most universities add an interview, an essay, or a test of their own after the EJU.", "tasks": [["Practise the interview", "#/study/apply/interview"], ["Practise the essay", "#/study/apply/essay"]]}, {"t": "Find the money", "s": "The scholarships a student from Myanmar can apply for, before leaving or once in Japan, and whether you meet JASSO's criteria.", "tasks": [["Find scholarships you can apply for", "#/scholarships"], ["Check yourself against the JASSO criteria", "#/scholarships/check"], ["Read how MEXT works from Myanmar", "#/scholarships/guide"]]}], "FAQ": [["Do I send my EJU scores to universities myself?", "Usually not. Universities look up your scores through JASSO using the examinee number on your application, so that number must be exactly right. Some also ask for a copy of your examinee voucher or score report. The 募集要項 says which."], ["How long can I use a score?", "Up to two years, but each university decides which sittings it accepts. The 募集要項 lists them."], ["Can I sit the EJU more than once?", "Yes. It runs twice a year, in June and November. Which result counts is each university's rule."], ["Is there a pass mark?", "No. The EJU has no pass or fail. Each university decides what it wants, and expectations differ enormously between faculties."], ["Why isn't my score a percentage?", "Scores are equated: placed on a common scale so that the same number means the same level in every sitting, even if one paper was harder. Only the Japanese writing task is marked directly."], ["When do I choose Course 1 or Course 2 maths?", "On the day. You register only for “Mathematics”, then mark your course on the answer sheet and circle it. If it isn't marked correctly the paper isn't scored. Which course to take depends on what your universities require."], ["Can I sit Science and Japan and the World?", "Not both. You take one or the other, depending on what your universities ask for."], ["Can I take the exam in English?", "Every subject except Japanese can be taken in Japanese or English. You choose when you apply, so check first which your universities accept."], ["How do maths answers work?", "Each boxed letter (A, B, C and so on) is one mark: a minus sign or a single digit. Put signs on the numerator, reduce fractions fully, and keep the number inside a root as small as possible. The answer sheet trainer in Study, under EJU practice, lets you practise."], ["When are November 2026 results out?", "JASSO plans to publish them on 15 December 2026 at 00:00 Japan time, on EJU Online."], ["I haven't applied for November. What now?", "Applications for the November 2026 sitting closed on 30 July 2026. The next chance is the June 2027 sitting; JASSO hasn't published its dates yet."], ["Do I need the JLPT as well?", "Sometimes. Some faculties ask for it alongside the EJU, and the JASSO scholarship accepts either an EJU Japanese score of 200 or JLPT N2 as its language requirement."], ["What is pre-arrival admission?", "Some schools admit you on your EJU results while you are still in your home country, so you don't have to fly to Japan to sit an entrance exam. JASSO publishes the list; the Schools page shows it."], ["How much does the EJU cost?", "Fees differ for one subject and for two or more, and again for overseas sites. JASSO's fee page has the current amounts."], ["Where can I sit the exam?", "In Japan it runs in 17 prefectures. It also runs at overseas sites in Asia, each organised by a local partner with its own deadlines."], ["Did the syllabus change?", "From June 2026, Science, Japan and the World, and Mathematics follow revised syllabuses matched to Japan's new high-school curriculum. JASSO says the content itself did not substantially change."], ["Are past papers free?", "Twenty sittings from 2010 to 2021 are free on JASSO with answers. The four most recent don't include Japanese or Japan and the World yet. Newer papers are sold as books."], ["Are these really all the universities in Japan?", "The Schools page lists every national, public and private university that we could confirm is taking students for April 2027, plus graduate-only universities and one foreign university campus. Universities that teach only by correspondence, and those that have stopped taking new students, are left out. Each entry links to its official site, and most also to its record on NIC-Japan, the government's register of recognised institutions."], ["What does “Uses the EJU” mean on the Schools page?", "The university is on one of JASSO's lists of schools that use the EJU, both updated in September 2026. It does not tell you which faculties use it or which subjects they want. The 募集要項 does."], ["Do I need to speak Japanese to study at a Japanese university?", "For most degrees, yes. Some universities also offer degrees taught in English, with their own application and usually without the EJU. The “Some programmes in English” filter is a starting point, but check that the programme is an undergraduate degree taught fully in English."], ["What is the difference between the EJU and the JLPT?", "The JLPT only tests Japanese, at five levels from N5 to N1. The EJU is an admissions exam: Japanese plus the academic subjects your university asks for. Some universities want both, some accept either for Japanese."], ["Can I work part-time while I study?", "Yes, once you have permission to work (資格外活動許可): up to 28 hours a week, and up to 8 hours a day during your school's long holidays. New students can apply at the airport when they first arrive."], ["When does the academic year start?", "April, for most undergraduate programmes. Some universities also have a September or October start, mostly for programmes taught in English."], ["What is a 専門学校, and should I consider one?", "A vocational school: two to four years of hands-on training for a specific job, such as IT, design, cooking or care work. Most ask international applicants for Japanese at around JLPT N2, or a set period at a Japanese language school, rather than the EJU. It is a different path from a university degree, so compare where each leads before you choose."], ["Why is a university I know missing, or under a new name?", "Several universities change their names in April 2027, and others have merged or stopped taking new students. Each renamed university shows its old name, so searching for either name finds it."], ["How much does a year cost?", "National universities charge a standard ¥535,800 a year plus ¥282,000 when you enrol, and may charge up to 20% more. Private universities averaged ¥968,069 in tuition for students starting in 2025, plus other fees. Each university's 募集要項 gives its exact fees, and Scholarships shows the help that pays them."], ["Which scholarships can I apply for while still in Myanmar?", "A few. The MEXT scholarship through the Embassy and MAJA each April, JASSO's EJU reservation (tick the box when you register for the EJU in Yangon), exchange support through your university's partner agreement, and some master's scholarships such as ADB's and the World Bank's. Most others are applied for after you enrol in Japan. The Scholarships page lets you filter by where you apply from."], ["When do most scholarships take applications?", "Most private and local scholarships are applied for through your school after you enrol, often between March and May. Ask your school's international office early which ones it recommends students for, because many only take students from schools they choose."], ["Do I need an account to use this site?", "No. Everything works without one, and what you save stays in your browser. If you sign in with Google, your saved universities and scholarships, formula progress, starred words, ticks and drafts are kept in your account instead, so your phone and laptop show the same. Nothing you save is public, and you can delete it all from the account menu."], ["Can I read the blog in Burmese?", "Yes. Most posts are written in Burmese, with some in English or Japanese, and the Blog page lets you show one language at a time. Burmese posts use Unicode fonts, so they display correctly on any modern phone or computer without a Zawgyi font."]], "CHECKED_SCHOOLS": "2026-09-27", "TOP30": [["早稲田大学", 5541], ["東京大学", 4922], ["立命館大学", 3386], ["日本経済大学", 2948], ["立命館アジア太平洋大学", 2927], ["京都大学", 2836], ["東京福祉大学", 2744], ["大阪大学", 2644], ["九州大学", 2618], ["東海大学", 2453], ["京都情報大学院大学", 2389], ["東京科学大学", 2334], ["筑波大学", 2298], ["日本大学", 2287], ["東北大学", 2274], ["慶應義塾大学", 2195], ["北海道大学", 2052], ["名古屋大学", 2034], ["広島大学", 1919], ["東洋大学", 1810], ["東京国際大学", 1601], ["明治大学", 1596], ["拓殖大学", 1581], ["上智大学", 1503], ["帝京大学", 1405], ["関西大学", 1374], ["神戸大学", 1339], ["同志社大学", 1279], ["京都精華大学", 1207], ["大阪経済法科大学", 1194]], "UG15": ["立命館アジア太平洋大学", "日本経済大学", "早稲田大学", "東海大学", "立命館大学", "東京国際大学", "東京福祉大学", "日本大学", "東洋大学", "拓殖大学", "帝京大学", "京都精華大学", "流通科学大学", "明治大学", "大阪経済法科大学"], "UG5_2025": [["立命館アジア太平洋大学", 2809], ["東海大学", 2093], ["東京福祉大学", 2048], ["立命館大学", 1871], ["早稲田大学", 1846]], "SUBJ_FIELD": {"e": "Japanese, Maths Course 2, and Science (usually physics and chemistry).", "i": "Japanese, Maths Course 2, and Science (usually physics and chemistry).", "s": "Japanese, Maths Course 2, and Science (the two sciences closest to the course).", "m": "Japanese, Maths Course 2, and Science (chemistry with biology or physics).", "g": "Japanese, Maths Course 2, and Science (usually chemistry and biology).", "h": "Japanese and Science, often with maths. Nursing and health courses vary more than most.", "b": "Japanese, Japan and the World, and Maths Course 1. Some economics faculties ask for Course 2.", "l": "Japanese, Japan and the World, and often Maths Course 1.", "u": "Japanese, Japan and the World, and often Maths Course 1.", "n": "Japanese and Japan and the World, sometimes with Maths Course 1.", "d": "Japanese, then Japan and the World or Science depending on the course.", "a": "Japanese, often with a portfolio, audition or practical test of their own."}, "MONEY": {"natTuition": 535800, "natAdmission": 282000, "natCap": 642960, "privTuition": 968069, "privAdmission": 240365, "privFacilities": 172550, "privFirstYear": 1507647, "spend": 170000, "rent": 41000, "rentKanto": 51000}};
 var PREF_EN = ["Hokkaido", "Aomori", "Iwate", "Miyagi", "Akita", "Yamagata", "Fukushima", "Ibaraki", "Tochigi", "Gunma", "Saitama", "Chiba", "Tokyo", "Kanagawa", "Niigata", "Toyama", "Ishikawa", "Fukui", "Yamanashi", "Nagano", "Gifu", "Shizuoka", "Aichi", "Mie", "Shiga", "Kyoto", "Osaka", "Hyogo", "Nara", "Wakayama", "Tottori", "Shimane", "Okayama", "Hiroshima", "Yamaguchi", "Tokushima", "Kagawa", "Ehime", "Kochi", "Fukuoka", "Saga", "Nagasaki", "Kumamoto", "Oita", "Miyazaki", "Kagoshima", "Okinawa"], PREF_JA = ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"], REG8 = [["Hokkaido", 1, 1], ["Tohoku", 2, 7], ["Kanto", 8, 14], ["Chubu", 15, 23], ["Kinki", 24, 30], ["Chugoku", 31, 35], ["Shikoku", 36, 39], ["Kyushu & Okinawa", 40, 47]];
 var VFIELDS = ["IT and games", "Anime and manga", "Design and architecture", "Fashion and beauty", "Music and performing arts", "Culinary and confectionery", "Health, care and sport", "Business and languages", "Tourism and hospitality", "Automotive and aviation", "Animals and environment", "Other"];
 /* Universities: [ja, en, type N/P/R/G/F, pref 1-47, flags (1 EJU, 2 admits from abroad, 4 English programmes, 8 professional, 16 planned, 32 new name from April 2027), fields (FIELDS codes, grouped from the April 2027 faculty line-up), url, englishUrl, oldName, oldNameEn, renamedYear, note, jassoRank, undergradRank] */
@@ -1512,7 +1659,7 @@ var U={q:0,marks:{},checked:{},
   open:{},faqOpen:-1,prev:null,undo:null,
   sq:"",slv:{},sfr:"",samt:0,sorg:{},smm:false,stu:false,ssort:"gov",spage:0,spanel:false};
 var R={r:"home",sub:"",a:""};
-var PER=30;
+var PER=30,FEW=10;
 
 var ICON={
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
@@ -1607,45 +1754,80 @@ function sheet(hero){
 }
 
 /* ================= HOME ================= */
-function home(){
-  var pre=SCH.filter(function(s){return s.fl&2}).length, eng=SCH.filter(function(s){return (s.fl&4)&&"NPRF".indexOf(s.t)>=0}).length;
-  return '<section class="hero"><div class="wrap in"><div>'+
-    '<h1>From the EJU to your acceptance letter.</h1>'+
-    '<p class="lede">Exam dates, '+nf(FORMULAS.length)+' formulas to practise with diagrams, past papers, every university in Japan, '+nf(SCHOL.length)+' scholarships open to students from Myanmar and every document you need, checked against official sources. Free.</p>'+
-    '<div class="acts"><a class="btn" href="#/home/steps">See the seven steps</a><a class="btn ghost" href="#/schools">Find a university</a></div>'+
-    '</div><div>'+sheet(true)+'</div></div></section>'+
-    '<section class="sec band" aria-labelledby="kd"><div class="wrap"><h2 id="kd" class="sr">Key dates</h2>'+datesStrip()+'</div></section>'+
-    '<section class="sec" id="steps" aria-labelledby="jh"><div class="wrap rail"><div class="lead"><h2 id="jh">Seven steps into a Japanese university</h2>'+
-    '<p class="intro">The whole route, in the order you need it. Open a step to see what to do, and mark it done when it is.</p></div><div>'+journey()+'</div></div></section>'+
-    '<section class="sec band" aria-labelledby="hs"><div class="wrap rail"><div class="lead"><h2 id="hs">Every university in Japan</h2>'+
-    '<p class="intro">'+nf(NUNI)+' universities taking undergraduates, with how each one uses the EJU. Save the ones you like and compare them side by side.</p></div><div>'+
-    '<form class="hsearch" data-form="hsearch" role="search"><div class="field"><label for="hq">Search by name, place or faculty</label><div class="searchbox">'+ICON.search+'<input class="inp" id="hq" type="search" placeholder="e.g. Fukuoka, 工学部, Ritsumeikan" autocomplete="off"></div></div><button class="btn" type="submit">Search</button></form>'+
-    '<ul class="qlinks">'+
-      '<li><a href="#/schools/pre">Admit you from abroad on your EJU results</a><span class="c">'+nf(pre)+'</span></li>'+
-      '<li><a href="#/schools" data-act="quick" data-v="en">Offer some programmes in English</a><span class="c">'+nf(eng)+'</span></li>'+
-      '<li><a href="#/schools/guide">Where international students study</a><span class="c">Top 30</span></li>'+
-      '<li><a href="#/schools/match">Answer seven questions to find a fit</a><span class="c">7 questions</span></li>'+
-    '</ul></div></div></section>'+
+function studyTile(v,fid,name,sub){return '<a class="stile" href="#/study" data-act="hsub" data-v="'+v+'"><span class="sfig" aria-hidden="true">'+figHTML(fid,{cap:false})+'</span><b>'+name+'</b><span>'+sub+'</span></a>'}
+function homeDate(){var s=nextSession();if(!s)return "";
+  var a=s.open&&days(s.open)>0?"Applications open "+fmtL(s.open)+" and close "+fmtL(s.close)+".":s.close&&days(s.close)>=0?"Applications are open until "+fmtL(s.close)+".":"Applications have closed.";
+  return '<p class="hdate"><b>Next EJU: '+fmtL(s.exam)+'</b> '+a+'</p>'}
+/* Study, scholarships and the rest, shown under the school list on the opening page */
+function homeRest(){
+  function c(v){return FM.filter(function(f){return inSubj(f,v)}).length}
+  return '<section class="sec band" aria-labelledby="hst"><div class="wrap"><div class="shead"><h2 id="hst">Study for the EJU</h2><a href="#/study">All '+nf(FORMULAS.length)+' formulas</a></div>'+
+    homeDate()+
+    '<div class="stiles">'+studyTile("m2",'t3-1',"Maths",c("m2")+" formulas")+studyTile("p",'p1-12',"Physics",c("p")+" formulas")+studyTile("c",'c10-4',"Chemistry",c("c")+" formulas")+'</div>'+
+    '<ul class="slinks"><li><a href="#/study/eju/papers">Past papers</a></li><li><a href="#/study/eju/answers">Answer sheet practice</a></li><li><a href="#/study/eju">EJU dates</a></li><li><a href="#/study/terms">Exam words</a></li><li><a href="#/study/apply">Application documents</a></li></ul></div></section>'+
     '<section class="sec" aria-labelledby="hsc"><div class="wrap rail"><div class="lead"><h2 id="hsc">Scholarships for students from Myanmar</h2>'+
-    '<p class="intro">'+nf(SCHOL.length)+' scholarships you can apply for, from MEXT and JASSO to private foundations and local governments, each linked to its official page.</p>'+
+    '<p class="intro">'+nf(SCHOL.length)+' you can apply for, each linked to its official page.</p>'+
     '<a class="btn ghost" href="#/scholarships">See all scholarships</a></div><div>'+
     '<ul class="qlinks sstart">'+
       '<li><a href="#/scholarships" data-act="squick" data-v="M">Apply from Myanmar, before you arrive</a><span class="c">'+nf(SCHOL.filter(function(s){return s.fr.indexOf("M")>=0}).length)+'</span></li>'+
       '<li><a href="#/scholarships" data-act="squick" data-v="mm">Name Myanmar in their rules</a><span class="c">'+nf(SCHOL.filter(function(s){return s.mm}).length)+'</span></li>'+
       '<li><a href="#/scholarships" data-act="squick" data-v="tu">Pay tuition as well</a><span class="c">'+nf(SCHOL.filter(function(s){return s.tu}).length)+'</span></li>'+
       '<li><a href="#/scholarships/check">Check yourself against the JASSO criteria</a><span class="c">6 questions</span></li>'+
-      '<li><a href="#/scholarships/saved">Your saved scholarships</a><span class="c">'+nf(Object.keys(S.sschol).length)+'</span></li>'+
     '</ul></div></div></section>'+
-    '<section class="sec band" id="hblog" aria-labelledby="hbh"><div class="wrap rail"><div class="lead"><h2 id="hbh">From the blog</h2>'+
-    '<p class="intro">Eric writes about EJU maths, choosing a university and life in Japan, mostly in Burmese, sometimes in English or Japanese.</p>'+
-    '<a class="btn ghost" href="#/blog">Read the blog</a></div><div id="hposts">'+homePosts()+'</div></div></section>'+
-    '<section class="sec"><div class="wrap rail"><div class="lead"><h2>Questions people ask first</h2><p class="intro"><a href="#/faq">All '+D.FAQ.length+' questions</a></p></div><div class="faq">'+faqList(D.FAQ.slice(0,5))+'</div></div></section>';
+    '<section class="sec band" aria-labelledby="hnew"><div class="wrap hsteps"><div><h2 id="hnew">New to all this?</h2><p>The whole route from the EJU to your acceptance letter, in seven steps.</p></div><a class="btn ghost" href="#/steps">See the seven steps</a></div></section>'+
+    '<section class="sec" id="hblog" aria-labelledby="hbh"><div class="wrap rail"><div class="lead"><h2 id="hbh">From the blog</h2></div><div id="hposts">'+homePosts()+'</div></div></section>'+
+    '<section class="sec"><div class="wrap rail"><div class="lead"><h2>Questions people ask first</h2><p class="intro"><a href="#/faq">All '+D.FAQ.length+' questions</a></p></div><div class="faq">'+faqList(D.FAQ.slice(0,3))+'</div></div></section>';
 }
+function stepsPage(){
+  return head("Seven steps into a Japanese university","The whole route, in the order you need it. Open a step to see what to do, and mark it done when it is.")+
+    '<div class="wrap" style="padding-top:28px;padding-bottom:60px">'+journey()+'</div>';
+}
+/* ---------- Home: find a university on a map of Japan ---------- */
+/* prefecture tiles: [column,row] by prefecture number, Hokkaido is two by two */
+var TILE=[[11,0],[11,2],[11,3],[11,4],[10,3],[10,4],[11,5],[12,6],[11,6],[10,6],[10,7],[12,7],[11,7],[10,8],[10,5],[8,5],[7,5],[7,6],[9,7],[9,6],[8,6],[9,8],[8,7],[7,8],[7,7],[6,7],[5,8],[5,7],[6,8],[6,9],[4,7],[3,7],[4,8],[3,8],[2,7],[4,11],[4,10],[3,10],[3,11],[1,8],[0,8],[0,9],[1,9],[2,8],[2,9],[1,10],[0,10]];
+/* names written in the sea beside the best known places: [text, column, row, columns wide, prefecture number] */
+var MAPNAMES=[["Tokyo",11,8,2,13],["Kyoto",5,6,2,26],["Osaka",4,9,2,27],["Aichi",8,8,1,23],["Fukuoka",0,7,2,40]];
+function homeRow(s){
+  var eng=s.e||(s.fl&32?s.oe:""),out=' target="_blank" rel="noopener"',tip='<span class="sr"> (opens in a new tab)</span>',nt=rowNotes(s);
+  var k=metaText(s).replace(/^(National|Public|Private) university,/,"$1,");
+  return '<li class="orow"><div><a class="un"'+(eng?'':' lang="ja"')+' href="'+esc(s.eu||shref(s))+'"'+out+'>'+esc(eng||s.j)+tip+'</a>'+
+    '<div class="osub">'+(eng?'<a class="uj" lang="ja" href="'+esc(shref(s))+'"'+out+'>'+esc(s.j)+tip+'</a>':'')+'<span>'+mix(k)+'</span></div>'+
+    (s.fl&2?'<span class="oab">Apply from abroad</span>':'')+'</div><div class="ua">'+saveBtn(s)+'</div>'+(nt?'<div class="onote">'+nt+'</div>':'')+'</li>';
+}
+/* the short list on Home: five schools, then a way to the full list */
+function homeList(){
+  var list=dFiltered(),n=list.length,act=activeList().length,shown=list.slice(0,5);
+  return '<div class="ocount"><span id="dcount" tabindex="-1" aria-live="polite">'+(act?'<b>'+nf(n)+'</b> '+(n===1?'university matches':'universities match'):'')+'</span>'+(act?'<button class="linkbtn" data-act="dclear">Clear</button>':'')+'</div>'+
+    (n?'<ul class="ohome">'+shown.map(homeRow).join("")+'</ul>':'<div class="oempty"><b>No university matches</b><p>Try another place or subject.</p></div>')+
+    (n>5?'<a class="btn oall" href="#/schools">See all '+nf(n)+' universities</a>':'<a class="btn ghost oall" href="#/schools">Open the full search</a>');
+}
+var OHI='Hi, I\'m Eric. I <a href="#/class">teach EJU maths</a> in Osaka, and I made this free guide for students who want to study in Japan.';
+/* On a phone the tiles are too small to hit one by one, so a tap picks the whole region there. */
+function mapByRegion(){return window.innerWidth<=600}
+function regName(r){return REG8[r][0].replace("Kinki","Kansai")}
+function homeMap(){
+  var c={},rc={},wide=!mapByRegion();prepQ();SCH.forEach(function(s){if(s.p&&dMatch(s,{reg:1,pref:1}))c[s.p]=(c[s.p]||0)+1});
+  REG8.forEach(function(g,k){for(var p=g[1];p<=g[2];p++)rc[k]=(rc[k]||0)+(c[p]||0)});
+  var h='<div class="omap" role="group" aria-label="Choose a place on the map">';
+  TILE.forEach(function(t,i){var p=i+1,n=c[p]||0,r=-1;REG8.forEach(function(g,k){if(p>=g[1]&&p<=g[2])r=k});
+    var nm=wide?PREF_EN[i]:regName(r),m=wide?n:rc[r];
+    var on=U.dpref?U.dpref===p:U.dreg===r,lv=!n?0:n>=40?4:n>=20?3:n>=10?2:1;
+    h+='<button data-act="omap" data-v="'+p+'" data-r="'+r+'" class="l'+lv+(on?' on':'')+'" aria-pressed="'+on+'" style="grid-column:'+(t[0]+1)+(p===1?'/span 2':'')+';grid-row:'+(t[1]+1)+(p===1?'/span 2':'')+'" data-n="'+nm+'" aria-label="'+nm+', '+plural(m,"university","universities")+'">'+(p===1?'<span>Hokkaido</span>':'')+'<i>'+n+'</i></button>'});
+  MAPNAMES.forEach(function(x){h+='<span class="mname" aria-hidden="true" style="grid-column:'+(x[1]+1)+'/span '+x[3]+';grid-row:'+(x[2]+1)+'">'+x[0]+'</span>'});
+  h+='</div><div class="oregs" role="group" aria-label="Choose an area">'+REG8.map(function(g,k){var on=U.dreg===k&&!U.dpref;return '<button data-act="omap" data-v="r'+k+'" data-r="'+k+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+regName(k).replace(/ (and|&) Okinawa/,"")+'<span>'+nf(rc[k])+'</span></button>'}).join("")+'</div>';
+  var nm=U.dpref?PREF_EN[U.dpref-1]:U.dreg>=0?regName(U.dreg):"";
+  return '<div class="omn">'+(nm?'<b>'+esc(nm)+'</b><span>Choose it again to see all of Japan.</span>':'<b>All of Japan</b><span>'+(wide?'Choose a place. The numbers show how many universities it has.':'Choose an area below.')+'</span>')+'</div>'+h;
+}
+function home(){
+  return '<div class="wrap oB"><div class="ohead"><h1>Find your university in Japan</h1><p class="ohi">'+OHI+'</p></div>'+
+    '<div class="obgrid"><div class="omapbox">'+homeMap()+'</div><div><div id="dout">'+dOut()+'</div></div></div></div>'+homeRest();
+}
+
 function homePosts(){
-  if(!BLOG.idx){blogIndex().then(function(){if(R.r==="home")repaint("hposts",homePosts)},function(){var s=document.getElementById("hblog");if(s)s.hidden=true});
+  if(!BLOG.idx){blogIndex().then(function(){if(document.getElementById("hposts"))repaint("hposts",homePosts)},function(){var s=document.getElementById("hblog");if(s)s.hidden=true});
     return '<div class="skel w"></div><div class="skel n"></div><div class="skel w"></div>'}
   var list=BLOG.idx.slice(0,3);
-  if(!list.length)return '<p class="muted">The first post is coming soon.</p>';
+  if(!list.length){setTimeout(function(){var s=document.getElementById("hblog");if(s)s.hidden=true},0);return ""}
   return '<ul class="hposts">'+list.map(function(p){return '<li><span class="pd">'+esc(pDate(p.date))+'</span><a href="#/blog/'+esc(p.slug)+'"'+langAttr(p.lang)+'>'+esc(p.title)+'</a><span class="pm">'+esc(BLANG[p.lang]||"")+(p.mins?', '+p.mins+' min read':'')+'</span></li>'}).join("")+'</ul>';
 }
 function datesStrip(){
@@ -3129,7 +3311,7 @@ function schools(){
   var cur=R.sub==="pre"?"":R.sub;
   var tabs=[["","Search"],["list","Your list"+(n?' <span class="n">('+n+')</span>':'')],["match","Find your fit"],["guide","Guide"]];
   var body=cur==="list"?listPage():cur==="match"?matchPage():cur==="guide"?guidePage():directory();
-  return head("Universities and schools","Every university in Japan that takes undergraduates, and how each one uses the EJU. Search, save the ones you like, and compare them side by side.")+
+  return head("Universities and schools","Every university in Japan that takes undergraduates. Save the ones you like and compare them.")+
     '<div class="wrap"><nav class="sub" aria-label="Schools sections">'+tabs.map(function(t){return sublink("#/schools"+(t[0]?"/"+t[0]:""),t[1],cur===t[0])}).join("")+'</nav>'+body+'</div>';
 }
 
@@ -3212,11 +3394,11 @@ function directory(){
   '</div>'+
   '<div class="fpanel" id="fpanel"'+(open?'':' hidden')+'><div id="fpin">'+fpanel()+'</div></div>'+
   '<div id="dout">'+dOut()+'</div>'+
-  '<div class="notes">'+
+  '<details class="about"><summary>About this list</summary><div class="notes">'+
     '<div><b>“Uses the EJU”</b>The university is on one of JASSO\'s lists of schools that use the EJU, both updated in September 2026. Which faculties, and which subjects, is in its '+J("募集要項")+'. '+ext(SRC.useNP,"National and public list")+', '+ext(SRC.usePriv,"private list")+'.</div>'+
     '<div><b>“Admits you from abroad”</b>It offers '+J("渡日前入学許可")+' (pre-arrival admission): a decision on your EJU results and documents while you are still in your home country. '+ext(SRC.pre,"JASSO list")+', '+ext(SRC.preScore,"scores they ask for")+'.</div>'+
     '<div><b>Where this list comes from</b>University guides for April 2027 entry, NIC-Japan\'s register of recognised institutions and JASSO\'s lists, checked on '+fmtL(D.CHECKED_SCHOOLS)+'. Fields are grouped from faculty and course names, so treat them as a guide. Each name opens the school\'s official site. <a href="#/schools/guide">Read the guide</a></div>'+
-  '</div>';
+  '</div></details>';
 }
 function fpanel(){
   prepQ();
@@ -3241,17 +3423,19 @@ function fpanel(){
     '<div class="foot2"><span class="small muted">Counts show how many match with your other choices.</span><button class="btn ghost sm" data-act="dclear">Clear all filters</button></div>';
 }
 function dOut(){
+  if(R.r==="home")return homeList();
   var list=dFiltered(), total=list.length, pages=Math.max(1,Math.ceil(total/PER));
   if(U.dpage>=pages)U.dpage=pages-1; if(U.dpage<0)U.dpage=0;
-  var from=U.dpage*PER, shown=list.slice(from,from+PER);
+  var few=!U.dfull&&U.dpage===0&&total>FEW, from=U.dpage*PER, shown=list.slice(from,from+(few?FEW:PER));
   var act=activeList();
   var h=act.length?'<div class="achips" role="group" aria-label="Active filters">'+act.map(function(a){return '<button class="achip" data-act="dunset" data-v="'+esc(a[0])+'" aria-label="Remove filter: '+esc(a[1])+'">'+mix(a[1])+'<span class="x" aria-hidden="true">'+ICON.x+'</span></button>'}).join("")+'<button class="linkbtn" data-act="dclear">Clear all</button></div>':'';
   var ts=typeSet(), unisOnly=!!ts&&ts.every(function(t){return UNI_TYPES[t]||t==="V"||t==="G"});
-  h+='<div class="dcount"><span id="dcount" tabindex="-1" aria-live="polite"><b>'+nf(total)+'</b> '+(unisOnly?(total===1?'university':'universities'):(total===1?'school':'schools'))+(total>PER?', showing '+nf(from+1)+' to '+nf(from+shown.length):'')+'</span>'+
-    (unisOnly&&!U.dtypes.J&&!U.dtypes.K&&!U.dtypes.S?'<button class="linkbtn" data-act="dother">Add colleges and vocational schools</button>':'')+'</div>';
+  h+='<div class="dcount"><span id="dcount" tabindex="-1" aria-live="polite"><b>'+nf(total)+'</b> '+(unisOnly?(total===1?'university':'universities'):(total===1?'school':'schools'))+(total>PER&&!few?', showing '+nf(from+1)+' to '+nf(from+shown.length):'')+'</span></div>';
   h+='<div class="frame">'+(total?'<ul>'+shown.map(function(s){return urow(s)}).join("")+'</ul>':
     '<div class="empty"><h3>No schools match</h3><p>Try fewer filters, or search in Japanese: some schools only have a Japanese name here.</p><button class="btn ghost sm" data-act="dclear">Clear all filters</button></div>')+
-    pager(total,U.dpage,"dpage")+'</div>';
+    (few||total<=PER?'':pager(total,U.dpage,"dpage"))+'</div>';
+  var oth=unisOnly&&!U.dtypes.J&&!U.dtypes.K&&!U.dtypes.S?'<button class="linkbtn" data-act="dother">Add colleges and vocational schools</button>':'';
+  if(few||oth)h+='<div class="hmore">'+(few?'<button class="btn" data-act="dmore">Show more</button>':'')+oth+'</div>';
   return h;
 }
 function pager(total,page,act){
@@ -3282,10 +3466,14 @@ function rowNotes(s){
   if(!s.uni&&s.t==="J"&&s.j==="帝京大学")n.push("JASSO lists this name under junior colleges.");
   return n.map(function(x){return '<div class="renote">'+mix(x)+'</div>'}).join("");
 }
+/* one slim row: the English name opens the English site (or the official one), the Japanese name opens the official site */
 function urow(s,extra){
-  return '<li class="urow"><div class="um">'+sname(s,"un")+sEng(s)+
-    '<div class="umeta">'+mix(metaText(s))+'</div>'+flagText(s)+rowNotes(s)+
-    '</div><div class="ua">'+(extra||saveBtn(s))+'</div></li>';
+  var eng=s.e||(s.fl&32?s.oe:""),nt=rowNotes(s),out=' target="_blank" rel="noopener"',tip='<span class="sr"> (opens in a new tab)</span>';
+  var nm=eng?'<a class="un" href="'+esc(s.eu||shref(s))+'"'+out+'>'+esc(eng)+tip+'</a><br><a class="uj" lang="ja" href="'+esc(shref(s))+'"'+out+'>'+esc(s.j)+tip+'</a>'
+    :'<a class="un" lang="ja" href="'+esc(s.eu||shref(s))+'"'+out+'>'+esc(s.j)+tip+'</a>';
+  var tg=(s.fl&2?'<span class="hl">Admits from abroad</span>':'')+(s.fl&4?'<span>Some in English</span>':'')+(s.uni&&"NPRF".indexOf(s.t)>=0&&!(s.fl&1)?'<span class="muted">Not on the EJU list</span>':'');
+  var mt=mix(metaText(s).replace(/^(National|Public|Private) university,/,"$1,"));
+  return '<li class="urow"><div class="um">'+nm+'<span class="mm"> '+mt+'</span></div><div class="umeta">'+mt+'</div><div class="tagx">'+tg+'</div><div class="ua">'+(extra||saveBtn(s))+'</div>'+(nt?'<div class="renotes" style="grid-column:1/-1">'+nt+'</div>':'')+'</li>';
 }
 
 /* ---------- your list: saved schools, status and compare ---------- */
@@ -3553,7 +3741,7 @@ function scholarshipsPage(){
   var ns=savedSchol().length;
   var tabs=[["","Search"],["saved","Saved"+(ns?' <span class="n">('+ns+')</span>':'')],["check","JASSO checker"],["guide","Guide"]];
   var body=cur==="check"?schCheck():cur==="guide"?schGuide():cur==="saved"?schSaved():schFind();
-  return head("Scholarships for students from Myanmar","Every scholarship we could confirm that a student from Myanmar can apply for, from MEXT and JASSO to private foundations and local governments. Each name opens its official page.")+
+  return head("Scholarships for students from Myanmar","Every one we could confirm you can apply for. Each name opens its official page.")+
     '<div class="wrap"><nav class="sub" aria-label="Scholarship sections">'+tabs.map(function(t){return sublink("#/scholarships"+(t[0]?"/"+t[0]:""),t[1],cur===t[0])}).join("")+'</nav>'+body+'</div>';
 }
 function schFind(){
@@ -3603,13 +3791,13 @@ function sSaveBtn(s,remove){var on=!!S.sschol[s.id];
   return '<button class="save" data-act="ssave" data-k="'+esc(s.id)+'" aria-pressed="'+on+'"><span class="ov" aria-hidden="true"></span><span>'+(on?'Saved':'Save')+'</span><span class="sr"> '+esc(s.en)+(on?', in your saved scholarships':' to your scholarships')+'</span></button>'}
 function srow(s,o){
   o=o||{};var f=[];
-  if(s.mm)f.push('<span class="fl hl">'+oval(true)+'<span>Names Myanmar</span></span>');
-  if(s.tu)f.push('<span class="fl">'+oval(true)+'<span>Pays tuition</span></span>');
-  if(s.fr.indexOf("M")>=0)f.push('<span class="fl">'+oval(true)+'<span>Apply from Myanmar</span></span>');
-  var en=s.en, sp=en.lastIndexOf(" ");
-  return '<li class="srow"><div class="sh"><a class="un" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(en.slice(0,sp+1))+'<span class="nw">'+esc(en.slice(sp+1))+ICO_EXT+'</span><span class="sr"> (official page, opens in a new tab)</span></a><span class="sja" lang="ja">'+esc(s.ja)+'</span></div>'+
-    '<div class="samt"><span class="big">'+esc(s.big)+'</span><span class="per">'+esc(s.per)+'</span><span class="sact">'+sSaveBtn(s,o.remove)+'</span></div>'+
-    '<div class="sb"><p class="swho">'+mix(s.who)+'</p><div class="umeta">'+esc(SORGN[s.org])+'. '+esc(sLevels(s))+'. '+esc(sHow(s))+'</div>'+(f.length?'<div class="uflags">'+f.join("")+'</div>':'')+'</div></li>';
+  if(s.mm)f.push("Names Myanmar in its rules.");
+  if(s.tu)f.push("Pays tuition.");
+  return '<li class="srow"><div class="sh"><a class="un" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.en)+'<span class="sr"> (official page, opens in a new tab)</span></a></div>'+
+    '<div class="samt"><span class="big">'+esc(s.big)+'</span><span class="per">'+esc(s.per)+'</span></div>'+
+    '<div class="ss">'+sSaveBtn(s,o.remove)+'</div>'+
+    '<div class="sb"><div class="tagx"><span>'+esc(sLevels(s))+'</span>'+(s.fr.indexOf("M")>=0?'<span class="hl">Apply from Myanmar</span>':'')+
+      '<details><summary>Details<span class="sr"> of '+esc(s.en)+'</span></summary><p class="swho">'+mix(s.who)+'</p><div class="umeta">'+esc(SORGN[s.org])+'. '+esc(sHow(s).replace(/\.$/,""))+'. '+f.join(" ")+'</div><span class="sja" lang="ja">'+esc(s.ja)+'</span></details></div></div></li>';
 }
 function schSaved(){
   var l=savedSchol();
@@ -4808,11 +4996,12 @@ function privacyPage(){
 }
 
 /* ================= router ================= */
-var PAGES={home:home,study:study,schools:schools,faq:faq,scholarships:scholarshipsPage,class:classPage,blog:blogPage,privacy:privacyPage,write:deskPage};
-var TITLES={home:"Wandering Eric: the EJU and admission guide",study:"Study | Wandering Eric",schools:"Universities and schools | Wandering Eric",faq:"Questions and answers | Wandering Eric",scholarships:"Scholarships for students from Myanmar | Wandering Eric",class:"EJU maths classes with Eric | Wandering Eric",blog:"Blog | Wandering Eric",write:"Your posts | Wandering Eric",privacy:"Privacy and your account | Wandering Eric"};
+var PAGES={home:home,steps:stepsPage,study:study,schools:schools,faq:faq,scholarships:scholarshipsPage,class:classPage,blog:blogPage,privacy:privacyPage,write:deskPage};
+var TITLES={steps:"The seven steps | Wandering Eric",home:"Wandering Eric: the EJU and admission guide",study:"Study | Wandering Eric",schools:"Universities and schools | Wandering Eric",faq:"Questions and answers | Wandering Eric",scholarships:"Scholarships for students from Myanmar | Wandering Eric",class:"EJU maths classes with Eric | Wandering Eric",blog:"Blog | Wandering Eric",write:"Your posts | Wandering Eric",privacy:"Privacy and your account | Wandering Eric"};
 /* Exam and Apply became Study tabs in October 2026 (their explanations were blog posts until v15); old links still land on the matching tool. */
 function oldRoute(h){
   var p=(h||"").replace(/^#\/?/,"").split("/"),s=p[1]||"",a=p[2]||"";
+  if(p[0]==="home"&&s==="steps")return "#/steps";
   if(p[0]==="exam")return "#/study/eju"+(s==="dates"||s==="answers"||s==="papers"?"/"+s:"");
   if(p[0]==="apply"){if(s==="money")return a==="visa"?"#/study/apply":"#/scholarships";return "#/study/apply"+(s==="statement"||s==="interview"||s==="essay"?"/"+s:"")}
   return null;
@@ -4982,6 +5171,8 @@ document.addEventListener("click",function(ev){
     case "allsteps":{var all=D.JOURNEY.every(function(_,x){return U.open[x]});D.JOURNEY.forEach(function(_,x){U.open[x]=!all});reJourney('[data-act="allsteps"]');break}
     case "done":{var d=+el.getAttribute("data-i");S.steps[d]=!S.steps[d];save();reJourney('[data-act="done"][data-i="'+d+'"]');break}
     /* ---- study ---- */
+    case "omap":{var mp=+v,mr=+el.getAttribute("data-r"),small=!mp||mapByRegion();if(small){if(U.dreg===mr){U.dreg=-1}else U.dreg=mr;U.dpref=0}else if(U.dpref===mp){U.dpref=0;U.dreg=-1}else{U.dreg=mr;U.dpref=mp}U.dpage=0;rerenderKeep();break}
+    case "hsub":U.fg=v;U.ftopic="";U.fc=0;U.fshow=false;U.quiz=null;U.fdeck=null;break;
     case "fsub":U.fg=v;U.ftopic="";U.fc=0;U.fshow=false;U.fknown=0;U.quiz=null;U.fdeck=null;rerenderKeep();break;
     case "fmode":U.fmode=v;U.fc=0;U.fshow=false;U.fknown=0;if(v==="quiz")U.quiz=null;if(v!=="cards")U.fdeck=null;rerenderKeep();break;
     case "flang":S.flang=v;save();rerenderKeep();break;
@@ -5015,7 +5206,8 @@ document.addEventListener("click",function(ev){
     case "dunset":dUnset(v);rerenderKeep();focusIn("#dcount");break;
     case "dclear":dReset();rerenderKeep();focusIn("#dq");break;
     case "dpanel":{var open=!!U.dpanel;U.dpanel=!open;var p=$("#fpanel");if(p){if(U.dpanel)p.removeAttribute("hidden");else p.setAttribute("hidden","")}el.setAttribute("aria-expanded",U.dpanel);break}
-    case "dpage":U.dpage=+v;rerenderKeep();var dc=$("#dcount");if(dc){dc.scrollIntoView({block:"start"});dc.focus({preventScroll:true})}break;
+    case "dmore":{U.dfull=true;rerenderKeep();var nx=$$("#dout .urow .un")[FEW];if(nx)nx.focus({preventScroll:true});break}
+    case "dpage":U.dfull=true;U.dpage=+v;rerenderKeep();var dc=$("#dcount");if(dc){dc.scrollIntoView({block:"start"});dc.focus({preventScroll:true})}break;
     case "save":{var had=!!S.saved[k],old1=S.saved[k];if(had)delete S.saved[k];else S.saved[k]={s:0,t:Date.now(),c:0};save();rerenderKeep('[data-act="save"][data-k="'+cssq(k)+'"]');
       var s4=BYKEY[k];toast(had?"Removed "+s4.j+" from your list.":"Saved "+s4.j+" to your list.",had?function(){S.saved[k]=old1;save();rerenderKeep()}:null);break}
     case "quick":ev.preventDefault();dReset();if(v==="en")U.den=true;goSchools();break;

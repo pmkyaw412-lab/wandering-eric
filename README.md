@@ -2,11 +2,13 @@
 
 The EJU and admission guide for students from Myanmar, with Eric's blog. One HTML file, no framework, published on GitHub Pages.
 
-- `index.html` is the whole site (v18). Routes are hash routes: `#/study` (with tabs `eju` and `apply`), `#/schools`, `#/scholarships`, `#/blog`, `#/faq`, `#/class`, `#/privacy`, and `#/write` (Eric's writing desk). The old `#/exam` and `#/apply` addresses redirect to their new homes (see `oldRoute` in `index.html`).
+- `index.html` is the whole site (v19). Routes are hash routes: `#/` (Home), `#/steps` (the seven steps; `#/home/steps` redirects there), `#/study` (with tabs `eju` and `apply`), `#/schools`, `#/scholarships`, `#/blog`, `#/faq`, `#/class`, `#/privacy`, and `#/write` (Eric's writing desk). The old `#/exam` and `#/apply` addresses redirect to their new homes (see `oldRoute` in `index.html`).
+- Home (v19) opens with a map of Japan made of prefecture squares (`TILE`, `homeMap()`), a list of five schools (`homeList()`), then Study, Scholarships, the seven steps, the blog and questions (`homeRest()`). A choice on the map sets the same filters as the Schools page (`U.dpref`, `U.dreg`), so See all carries it over. On phones a tap chooses a whole region.
+- The school list shows ten schools first, then pages of 30 after Show more (`FEW`, `PER`).
 - The school list is sorted by default by QS 2027 place, then by each university's highest-faculty 偏差値 (河合塾, from 日本の学校 and Kei-Net, collected October 2026; the `HEN` table in `index.html`), then north to south. The 偏差値 is used only for ordering and is never shown.
 - Study › Application has the documents checklist and three practice pages that are questions only: Statement (the five parts with tips, v17), Interview (every question in a set, v16) and Essay (shapes, a typical prompt and a time plan, v16). They have no typing boxes; a statement or essay typed before then stays in the student's record (`stmt`, `essay`) and the page offers to copy it out.
 - `posts/` holds blog posts written as Markdown files (empty since v15; posts are written in the site's writing desk). `media/` holds their images.
-- The blog and the writing desk use their own type (v15): Noto Sans, regular weight for reading, semi-bold for titles, in a column of about 70 characters, after Wait But Why. The rest of the site keeps Lexend.
+- The blog and the writing desk use their own type (v15): Noto Sans, regular weight for reading, semi-bold for titles, in a column of about 70 characters, after Wait But Why. The rest of the site keeps Lexend, and since v19 so does the Blog page's own title.
 - `scripts/build.mjs` copies everything into `dist/` and writes `dist/posts/index.json`, the list the Blog page reads. It also checks Burmese text for Zawgyi and converts it to Unicode.
 - `.github/workflows/pages.yml` runs that build on every push to `main` and publishes `dist/` to GitHub Pages.
 - `.pages.yml` describes the posts for Pages CMS, the writing dashboard.

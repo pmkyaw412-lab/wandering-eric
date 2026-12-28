@@ -451,6 +451,7 @@ with sync_playwright() as p:
         tb.bring_to_front()
         toggle_school(py, ks[0])
         ta.goto(BASE + "#/schools"); ta.wait_for_timeout(300)
+        ta.click('[data-act="dmore"]'); ta.wait_for_timeout(200)  # v19: the list opens with ten schools
         aks = ta.eval_on_selector_all('[data-act="save"]', "els=>els.map(e=>e.getAttribute('data-k'))")[2:11]
         # the student ticks documents in tab B while tab A keeps saving schools (each save rewrites the stored copy)
         for i in range(9):
