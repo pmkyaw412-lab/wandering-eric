@@ -1339,6 +1339,17 @@ body.blog .ahead .ameta{font-size:15px}
 /* the Blog page's own title matches the other pages; posts keep the plain reading font */
 body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-height:1.05;font-size:clamp(2.2rem,5vw,3.55rem)}
 @media (max-width:600px){body.blog #main .phead h1{font-size:1.9rem}}
+/* ---------- top bar buttons: soft circles, Classes in black on phones ---------- */
+.top .sbtn,.top .acct:not(.in){border:0;background:var(--desk);color:var(--ink);border-radius:22px}
+.top .sbtn:hover,.top .acct:not(.in):hover{background:var(--rule2)}
+.top .sbtn svg,.top .acct svg{width:21px;height:21px}
+.top .sbtn .lbl{color:var(--lead)}
+.top .sbtn kbd{background:#fff;border:0}
+.top .tcls,.top .tcls:hover{border:0;background:var(--ink);color:#fff;border-radius:22px;font-weight:600}
+.top .tcls[aria-current=page]{background:var(--hl);color:var(--ink)}
+@media (min-width:1180px){.top .sbtn{width:210px;padding:0 10px 0 16px}}
+@media (min-width:431px) and (max-width:900px){.top .tcls{padding:0 17px}}
+@media (min-width:360px) and (max-width:430px){.top .tcls{padding:0 14px;min-height:42px}.top .sbtn,.top .acct{width:42px;height:42px}}
 </style>
 </head>
 <body>
@@ -1356,7 +1367,7 @@ body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-heigh
       <a href="#/class" data-nav="class"><span>Classes</span></a>
     </nav>
     <a class="tcls" href="#/class" data-nav="class">Classes</a>
-    <button class="sbtn" data-act="search" aria-label="Search the guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span class="lbl">Search</span><kbd>/</kbd></button>
+    <button class="sbtn" data-act="search" aria-label="Search the guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.6 4.6"/></svg><span class="lbl">Search</span><kbd>/</kbd></button>
     <span id="acct"></span>
   </div>
 </header>
@@ -4064,7 +4075,7 @@ function acctBtn(){
   var u=FB.user;
   if(u){var img=u.photoURL?'<img src="'+esc(u.photoURL)+'" alt="" referrerpolicy="no-referrer">':'<span class="ini" aria-hidden="true">'+esc((u.displayName||u.email||"?").charAt(0).toUpperCase())+'</span>';
     return '<button class="acct in'+(FB.busy?' busy':'')+'" data-act="acct" aria-haspopup="dialog" aria-label="Your account, signed in as '+esc(u.displayName||u.email)+'" title="Your account">'+img+'</button>'}
-  return '<button class="acct'+(FB.busy?' busy':'')+'" data-act="acct" aria-haspopup="dialog" aria-label="'+(FB.busy?'Signing in':'Sign in with Google')+'" title="'+(FB.busy?'Signing in':'Sign in with Google')+'">'+ICON.user+'</button>';
+  return '<button class="acct'+(FB.busy?' busy':'')+'" data-act="acct" aria-haspopup="dialog" aria-label="'+(FB.busy?'Signing in':'Sign in with Google')+'" title="'+(FB.busy?'Signing in':'Sign in with Google')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.9-4 4-6 8-6s7.1 2 8 6"/></svg></button>';
 }
 function paintAcct(){var el=document.getElementById("acct");if(el)el.innerHTML=acctBtn()}
 function syncText(){return FB.syncing?'Fetching your saved items from your account.':FB.err?'Not syncing right now: '+FB.err:'Kept in your Google account, so your phone and laptop show the same.'}
