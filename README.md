@@ -89,6 +89,12 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - `sw.js` (a service worker, registered only on wanderingeric.org) keeps a copy of the last page that loaded, so the guide still opens with no connection. It always tries the network first, so a new version shows at once. It only handles the page itself, nothing else.
 - Body text size is set in `rem`, so it follows the text size a visitor chose in their browser.
 
+## v27
+
+- Scholarships checked again against official pages on 29 December 2026: 79 of the 104 entries in `SCHOL` corrected (mostly missing age limits and rules). The JEES Iuchi entry was replaced by a different award, the Iuchi Foundation's, with a new id (`iuchi-foundation`). Keep the `id` of every other entry: students' saved lists use it.
+- In `SCHOL`, `mm` now means the rules name Myanmar or Southeast Asia (ASEAN).
+- JASSO checker: language school and preparatory course students are no longer asked for N2 or EJU 200, and students still abroad can answer yes to the Student status question.
+
 ## v26
 
 - Find your fit: a long choice wraps inside a narrow phone instead of pushing the page wider (found by the Linux Chromium test at 320 px).
