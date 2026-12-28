@@ -88,3 +88,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 
 - `sw.js` (a service worker, registered only on wanderingeric.org) keeps a copy of the last page that loaded, so the guide still opens with no connection. It always tries the network first, so a new version shows at once. It only handles the page itself, nothing else.
 - Body text size is set in `rem`, so it follows the text size a visitor chose in their browser.
+
+## v26
+
+- Find your fit: a long choice wraps inside a narrow phone instead of pushing the page wider (found by the Linux Chromium test at 320 px).
