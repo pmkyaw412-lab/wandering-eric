@@ -1357,6 +1357,39 @@ body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-heigh
 @media (min-width:1180px){.top .sbtn{width:210px;padding:0 10px 0 16px}}
 @media (min-width:431px) and (max-width:900px){.top .tcls{padding:0 17px}}
 @media (min-width:360px) and (max-width:430px){.top .tcls{padding:0 14px;min-height:42px}.top .sbtn,.top .acct{width:42px;height:42px}}
+/* ---------- buttons everywhere: the same soft, round style as the top bar ---------- */
+.btn,.btn.sm{border:0;border-radius:26px;box-shadow:none;padding:0 22px;transition:background .12s}
+.btn.sm{padding:0 18px}
+.btn:active{transform:none;box-shadow:none;background:#000}
+.btn.ghost,.edtop .btn.ghost{border:0;background:#ECEDE9;box-shadow:none}
+.btn.ghost:hover,.edtop .btn.ghost:hover{background:var(--rule)}
+.btn.ghost:active{box-shadow:none;background:var(--rule)}
+:is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .btn.ghost{background:#fff}
+:is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .btn.ghost:hover{background:var(--rule2)}
+.btn.danger{box-shadow:none}
+.btn.danger:active{background:#7a1d18}
+.edtop .btn{border-radius:22px}
+.edtop .btn.ghost[aria-pressed=true]{background:var(--hl)}
+.chip,.chip.sm{border-color:transparent;border-radius:22px;background:#ECEDE9;padding:0 16px}
+.chip:hover,a.chip:hover{border-color:transparent;background:var(--rule)}
+:is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .chip:not([aria-pressed=true]):not([aria-current=page]){background:#fff}
+.chip[aria-pressed=true],.chip[aria-current=page],a.chip[aria-current=page]:hover{background:var(--hl);border-color:transparent}
+.mq .chip.zero{border-color:var(--soft);background:#fff}
+.achip{border-color:transparent;border-radius:22px;padding-left:16px}
+.achip .x{border-radius:50%}
+.save{border-color:transparent;border-radius:22px;background:#ECEDE9}
+.save:hover,.urow .save:hover,.srow .save:hover,.orow .save:hover{border-color:transparent;background:#ECEDE9}
+.seg{border:0;border-radius:22px;background:#ECEDE9;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:20px}
+.seg button[aria-pressed=true]{background:var(--hl)}
+.dtool .fbtn{border-radius:26px}
+.oregs button{border-color:transparent;border-radius:16px;background:#ECEDE9}
+/* a tap leaves :hover on in phones: keep the resting colour there */
+@media (hover:none){
+.btn.ghost:hover,.chip:not([aria-pressed=true]):not([aria-current=page]):hover{background:#ECEDE9}
+:is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .btn.ghost:hover{background:#fff}
+:is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .chip:not([aria-pressed=true]):not([aria-current=page]):hover{background:#fff}
+}
 </style>
 </head>
 <body>
