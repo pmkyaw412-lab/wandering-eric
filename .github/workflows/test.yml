@@ -3,7 +3,7 @@ name: Test the site
 on:
   push:
     branches: [main]
-    paths: ["index.html", "tests/**", ".github/workflows/test.yml"]
+    paths: ["index.html", "tests/**", "scripts/**", ".github/workflows/test.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,9 +18,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, browser: chromium }
-          - { os: ubuntu-latest, browser: firefox }
-          - { os: ubuntu-latest, browser: webkit }
+          - { os: ubuntu-24.04, browser: chromium }
+          - { os: ubuntu-24.04, browser: firefox }
+          - { os: ubuntu-24.04, browser: webkit }
           - { os: macos-latest, browser: webkit }
           - { os: windows-latest, browser: msedge }
           - { os: windows-latest, browser: firefox }

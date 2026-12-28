@@ -74,3 +74,12 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - `scripts/build.mjs` copies `index.html`, `count.js`, those files, `media/` and the posts into `dist/`. A new file beside `index.html` must be added to its list.
 - Blog shows in the menus only once a post is published (`blogSeen()`, `blogTab()`); until then the phone bar shows Questions in its place. Eric's two accounts always see it.
 - KaTeX and the web fonts are added by the script at the end of the page (`addHead()`), so a slow connection gets the page first. On a slow or data-saving connection the page is drawn at once and formulas are tidied when KaTeX arrives.
+
+## v24
+
+- Schools search: 京都 no longer matches 東京都 (`hasWord`). Opening Home from another page keeps only the place chosen on the map (`render`).
+- Home map: one Tab stop, arrow keys move between squares; on phones the squares are hidden from screen readers and the area buttons do the job.
+- Privacy page: names the companies that see a visitor's internet address, an age line, and "Clear everything saved on this device" (`cleardev`; only when signed out, because a signed-in device gets its items back from the account).
+- Sign-in sheet buttons stay in view on short screens. Sign-in and blog posts give up with a message after 25 to 30 seconds (`within`, `mdLoad`).
+- Name-to-formula quiz: a screen reader hears "Choice A" and the formula, and the name only after answering.
+- Page titles name the tab (`SUBT`).
