@@ -1408,6 +1408,27 @@ body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-heigh
 :is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .btn.ghost:hover{background:#fff}
 :is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .chip:not([aria-pressed=true]):not([aria-current=page]):hover{background:#fff}
 }
+/* ---------- about me, class fees ---------- */
+.about{display:flex;gap:40px;align-items:flex-start;padding:26px 0 40px;max-width:820px}
+.abwrap{padding-top:8px;padding-bottom:60px}
+.abph{flex:none;width:240px;height:240px;object-fit:cover;border-radius:24px;background:var(--desk)}
+.abtx{max-width:34em;color:var(--ink)}
+body.blog #main .abtx :is(h1,h2,h3,p){color:var(--ink)}
+body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
+.abtx h1,.abtx h2{margin-bottom:16px}
+.abtx h3{margin:28px 0 8px}
+.abtx .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.cfee{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--rule)}
+.cfee li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.cfee h3{margin:0 0 4px}
+.cfee p{margin:0;color:var(--lead)}
+.cfee b{flex:none;font-size:1.3rem;font-weight:600;font-variant-numeric:tabular-nums}
+.cgrp{padding-top:26px}.cgrp+.cgrp{padding-top:44px}.cgrp>h2{margin-bottom:10px}.cgrp .cfee{margin-top:16px}
+.cnote{margin:12px 0 0;color:var(--lead);font-size:15px}
+.cls .dl{margin-bottom:22px}
+.cls .ticket{margin-top:44px}
+.abwrap .about{padding-bottom:0}
+@media (max-width:640px){.about{flex-direction:column;gap:22px;padding-top:18px}.abph{width:132px;height:132px;border-radius:20px}}
 </style>
 </head>
 <body>
@@ -1462,6 +1483,7 @@ body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-heigh
         <li data-nav="blog"><a href="#/blog">Blog</a></li>
         <li><a href="#/study/eju/papers">Free past papers</a></li>
         <li><a href="#/steps">The seven steps</a></li>
+        <li><a href="#/blog/about">About me and contact</a></li>
         <li><a href="#/class">EJU maths classes with Eric</a></li>
         <li><a href="#/privacy">Privacy and your account</a></li>
       </ul>
@@ -1874,7 +1896,7 @@ function homeList(){
     (n?'<ul class="ohome">'+shown.map(homeRow).join("")+'</ul>':'<div class="oempty"><b>No university matches</b><p>Try another place or subject.</p></div>')+
     (n>5?'<a class="btn oall" href="#/schools">See all '+nf(n)+' universities</a>':'<a class="btn ghost oall" href="#/schools">Open the full search</a>');
 }
-var OHI='Hi, I\'m Eric. I <a href="#/class">teach EJU maths</a> in Osaka, and I made this free guide for students who want to study in Japan.';
+var OHI='Hi, <a href="#/blog/about">I\'m Eric</a>. I <a href="#/class">teach EJU maths</a> in Osaka, and I made this free guide for students who want to study in Japan. EJU is the exam many Japanese universities use to admit international students.';
 /* On a phone the tiles are too small to hit one by one, so a tap picks the whole region there. */
 function mapByRegion(){return window.innerWidth<=600}
 function regName(r){return REG8[r][0].replace("Kinki","Kansai")}
@@ -3933,13 +3955,30 @@ function goSch(){if(location.hash==="#/scholarships")render();else location.hash
 
 /* ================= CLASSES: Eric's EJU maths classes ================= */
 var CLASS={fb:"https://www.facebook.com/p/Wandering-Eric-61559440529169/",room:"https://classroom.google.com/c/ODg4NzU1NDgyNjEx?cjc=acflmjwb",code:"acflmjwb"};
+/* 2027 Part 1, fees set by Eric on 28 December 2026. rows: [name, who it is for, what is in it, fee in yen] */
+CLASS.groups=[
+  {t:"Introductory classes",d:"For starting out, or going back over the basics. We begin with what the EJU asks and Grade 10 maths, and work up to EJU questions. I explain how to think about a question, not only how to solve it.",rows:[
+    ["EJU Math Course 1","For business and social science",'Books: <span lang="ja">チャート式、ハイレベル数学コース1、行知学園数学コース1</span>',20000],
+    ["EJU Math Course 2","For science and engineering",'Books: <span lang="ja">チャート式、ハイレベル数学コース2、行知学園数学コース2</span>',25000]]},
+  {t:"Old question (OQ) classes",d:"For the last stretch before the exam. We go through real EJU questions, and how to find the way into each one.",rows:[
+    ["EJU Math Course 1","For business and social science","Past papers and 15 mock exams",20000],
+    ["EJU Math Course 2","For science and engineering","Past papers and 15 mock exams",20000]]}];
+function fbBtn(t,cls){return '<a class="btn'+(cls||"")+'" href="'+esc(CLASS.fb)+'" target="_blank" rel="noopener">'+t+ICO_EXT+'<span class="sr"> (opens in a new tab)</span></a>'}
 function classPage(){
   var steps=["Open the class and sign in with a Google account.","Choose Join when Google Classroom asks.","Find the sample lesson in the class."];
-  return head("EJU maths classes with Eric","Eric teaches maths for the EJU in Burmese, from Osaka. Watch a sample class first, then follow his Facebook page, Wandering Eric, for new lessons and courses.")+
+  return head("EJU maths classes with Eric","I teach maths for the EJU in Burmese, on video. These are the classes for the June and November 2027 exams.")+
   '<div class="wrap cls"><div class="read">'+
+    CLASS.groups.map(function(g){return '<section class="cgrp"><h2>'+esc(g.t)+'</h2><p class="intro">'+esc(g.d)+'</p><ul class="cfee">'+g.rows.map(function(c){
+      return '<li><div><h3>'+esc(c[0])+'</h3><p>'+esc(c[1])+'</p><p>'+c[2]+'</p></div><b>¥'+nf(c[3])+'</b></li>'}).join("")+'</ul></section>'}).join("")+
+    '<p class="cnote">The fee is the total for the class.</p>'+
+    '<section class="block"><h2>How the classes work</h2><dl class="dl">'+
+      '<div><dt>Times</dt><dd>No fixed times. Every lesson is a recording in Google Classroom, so you can watch around school and your part-time job.</dd></div>'+
+      '<div><dt>Questions</dt><dd>If a video doesn\'t make sense, ask me directly.</dd></div>'+
+      '<div><dt>To join</dt><dd>Send me a message on my Facebook page.</dd></div>'+
+    '</dl>'+fbBtn("Message me on Facebook")+'</section>'+
     '<section class="ticket" aria-labelledby="tkh">'+
       '<div class="tk-main"><h2 id="tkh">Watch a sample class</h2>'+
-        '<p>A recorded lesson in Google Classroom, so you can see how Eric teaches before you join a course.</p>'+
+        '<p>A recorded lesson in Google Classroom, so you can see how I teach before you join.</p>'+
         '<ol class="tk-steps">'+steps.map(function(t,i){return '<li><span class="ov tk-n" aria-hidden="true">'+(i+1)+'</span><span>'+esc(t)+'</span></li>'}).join("")+'</ol>'+
         (INAPP?'<p class="note inapp-note"><b>You are in an app\'s built-in browser.</b> Google doesn\'t allow signing in to Classroom here. Tap the app\'s menu (⋯ or ⋮) and choose Open in browser, or open the Google Classroom app and join with the class code below. <button class="linkbtn" data-act="copypage">Copy the link to this page</button></p>':'')+
         '<a class="btn" href="'+esc(CLASS.room)+'" target="_blank" rel="noopener">Open the sample class'+ICO_EXT+'<span class="sr"> in Google Classroom (opens in a new tab)</span></a>'+
@@ -3952,13 +3991,6 @@ function classPage(){
         '<p class="tk-s tk-ok" id="ccmsg" aria-live="polite"></p>'+
       '</div>'+
     '</section>'+
-    '<section class="block"><h2>How the classes work</h2><dl class="dl">'+
-      '<div><dt>Language</dt><dd>Burmese</dd></div>'+
-      '<div><dt>Live or on video</dt><dd>Join the live classes, or take the video class if your part-time job clashes with the live times.</dd></div>'+
-      '<div><dt>Times and fees</dt><dd>Each new course is announced on the Facebook page. Ask there for the details.</dd></div>'+
-    '</dl></section>'+
-    '<section class="block"><h2>Follow Wandering Eric</h2><p class="intro">Short clips from Eric\'s classes, one topic at a time, and news of each new course.</p>'+
-      '<a class="btn ghost" href="'+esc(CLASS.fb)+'" target="_blank" rel="noopener">Open Wandering Eric on Facebook'+ICO_EXT+'<span class="sr"> (opens in a new tab)</span></a></section>'+
     '<p class="src tie">Between classes, practise here: <a href="#/study">every EJU formula, with flashcards and a quiz</a>, and <a href="#/study/eju/papers">twenty free past papers</a>.</p>'+
   '</div></div>';
 }
@@ -4340,11 +4372,23 @@ function mdRender(src){
 }
 function pDate(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(x)?String(d):x.getDate()+" "+MON[x.getMonth()]+" "+x.getFullYear()}
 function pDateL(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(x)?String(d):fmtL(String(d).slice(0,10))}
+/* About me: shown on the Blog page and at #/blog/about. Set photo to a file in media/ to show his picture. */
+var ABOUT={photo:""};
+function aboutMe(own){var H=own?"h1":"h2";
+  return '<section class="about" id="about" aria-labelledby="abh">'+(ABOUT.photo?'<img class="abph" src="'+esc(ABOUT.photo)+'" alt="Eric" width="240" height="240">':'')+
+    '<div class="abtx"><'+H+' id="abh">About me</'+H+'>'+
+    '<p>Hi, I\'m Eric. I\'m from Myanmar and I live in Osaka.</p>'+
+    '<p>I came to university here by a less common road. I studied at a technical college in Nagano, <span lang="ja">長野高専</span>, then moved into the third year of engineering at Osaka University.</p>'+
+    '<p>Now I teach EJU maths in Burmese. I made this site because schools, scholarships and formulas were all in different places, and I wanted students to find them in one.</p>'+
+    '<h3>Contact me</h3><p>The easiest way is a message on my Facebook page. You can ask me about the EJU, my classes or this site.</p>'+
+    '<div class="acts">'+fbBtn("Message me on Facebook")+'<a class="btn ghost" href="#/class">See my classes</a></div></div></section>';
+}
 function blogPage(){
+  if(R.sub==="about")return '<div class="wrap abwrap">'+aboutMe(true)+'</div>';
   if(R.sub)return postPage(R.sub);
   blogIndex().then(function(){if(R.r==="blog"&&!R.sub)repaint("blogout",blogListOut)},function(){if(R.r==="blog"&&!R.sub)repaint("blogout",blogListOut)});
   return head("Blog","Notes from Eric on EJU maths, choosing a university and life in Japan. Mostly in Burmese, sometimes in English or Japanese.")+
-    '<div class="wrap" style="padding-bottom:60px">'+(isAdmin()?'<div class="adminbar"><span>'+ICON.pen+'You can write here.</span><div class="acts"><a class="btn sm" href="#/write/new">Write a post</a><a class="btn ghost sm" href="#/write">Your posts</a></div></div>':'')+'<div id="blogout">'+blogListOut()+'</div></div>';
+    '<div class="wrap" style="padding-bottom:60px">'+(isAdmin()?'<div class="adminbar"><span>'+ICON.pen+'You can write here.</span><div class="acts"><a class="btn sm" href="#/write/new">Write a post</a><a class="btn ghost sm" href="#/write">Your posts</a></div></div>':'')+aboutMe()+'<div id="blogout">'+blogListOut()+'</div></div>';
 }
 function blogListOut(){
   if(!BLOG.idx){if(BLOG.err)return '<p class="bempty">'+esc(BLOG.err)+'</p>';return '<div class="skel n"></div><div class="skel w"></div><div class="skel"></div><div class="skel w"></div>'}
@@ -5119,7 +5163,7 @@ function privacyPage(){
 /* ================= router ================= */
 var PAGES={home:home,steps:stepsPage,study:study,schools:schools,faq:faq,scholarships:scholarshipsPage,class:classPage,blog:blogPage,privacy:privacyPage,write:deskPage};
 var TITLES={steps:"The seven steps | Wandering Eric",home:"Wandering Eric: the EJU and admission guide",study:"Study | Wandering Eric",schools:"Universities and schools | Wandering Eric",faq:"Questions and answers | Wandering Eric",scholarships:"Scholarships for students from Myanmar | Wandering Eric",class:"EJU maths classes with Eric | Wandering Eric",blog:"Blog | Wandering Eric",write:"Your posts | Wandering Eric",privacy:"Privacy and your account | Wandering Eric"};
-var SUBT={study:{eju:"EJU practice",apply:"Application",terms:"Exam words",statement:"Statement",interview:"Interview",essay:"Essay"},schools:{list:"Your list",match:"Find your fit",guide:"Guide",pre:"Apply from abroad"},scholarships:{saved:"Saved",check:"JASSO checker",guide:"Guide"}};
+var SUBT={blog:{about:"About me"},study:{eju:"EJU practice",apply:"Application",terms:"Exam words",statement:"Statement",interview:"Interview",essay:"Essay"},schools:{list:"Your list",match:"Find your fit",guide:"Guide",pre:"Apply from abroad"},scholarships:{saved:"Saved",check:"JASSO checker",guide:"Guide"}};
 /* Exam and Apply became Study tabs in October 2026 (their explanations were blog posts until v15); old links still land on the matching tool. */
 function oldRoute(h){
   var p=(h||"").replace(/^#\/?/,"").split("/"),s=p[1]||"",a=p[2]||"";
@@ -5502,8 +5546,8 @@ function closeSearch(nav){document.getElementById("ovl").innerHTML="";if(!nav&&L
 var PAGESX=[["Formulas","Maths, physics, chemistry, with flashcards and quizzes","#/study"],["EJU practice","Exam dates, the answer sheet, free past papers","#/study/eju"],["Exam dates","Applications, vouchers, results","#/study/eju/dates"],["The answer sheet","Practise EJU-style answers","#/study/eju/answers"],["Past papers","Twenty free sittings","#/study/eju/papers"],["Words","Japanese for admissions and science","#/study/terms"],
   ["Documents checklist","What to prepare","#/study/apply"],["Statement of purpose","Five parts to answer, with tips","#/study/apply/statement"],["Interview practice","Real questions with tips","#/study/apply/interview"],["Essay practice","小論文 shapes and a time plan","#/study/apply/essay"],
   ["Universities and schools","Search every university in Japan","#/schools"],["Admits you from abroad","Pre-arrival admission","#/schools/pre"],["Your list","Saved schools, status and compare","#/schools/list"],["Find your fit","Seven questions","#/schools/match"],["Schools guide","Types of school, where international students go, the QS top 30","#/schools/guide"],["QS ranking","Top 30 universities in Japan, QS 2027","#/schools/guide"],
-  ["Scholarships",SCHOL.length+" open to students from Myanmar","#/scholarships"],["Saved scholarships","The ones you marked Save","#/scholarships/saved"],["JASSO scholarship checker","Six questions on the criteria","#/scholarships/check"],["Scholarships guide","MEXT from Myanmar, where to start","#/scholarships/guide"],["Seven steps","The whole route","#/steps"],["EJU maths classes","Eric's classes in Burmese, a sample class, his Facebook page","#/class"],
-  ["Blog","Eric's posts on EJU maths, universities and life in Japan","#/blog"],["Privacy and your account","What is kept, where, and how to delete it","#/privacy"]];
+  ["Scholarships",SCHOL.length+" open to students from Myanmar","#/scholarships"],["Saved scholarships","The ones you marked Save","#/scholarships/saved"],["JASSO scholarship checker","Six questions on the criteria","#/scholarships/check"],["Scholarships guide","MEXT from Myanmar, where to start","#/scholarships/guide"],["Seven steps","The whole route","#/steps"],["EJU maths classes","Classes in Burmese, fees, a sample class","#/class"],
+  ["About me and contact","Who Eric is, and how to message him","#/blog/about"],["Blog","Eric's posts on EJU maths, universities and life in Japan","#/blog"],["Privacy and your account","What is kept, where, and how to delete it","#/privacy"]];
 /* v24: the map is one Tab stop; the arrow keys move between its squares */
 document.addEventListener("keydown",function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest(".omap button"):null,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];
