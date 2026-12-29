@@ -163,9 +163,6 @@ hr{border:0;border-top:1px solid var(--rule);margin:32px 0}
 .sbtn svg{width:18px;height:18px;flex:none}
 .sbtn kbd{margin-left:auto;font:500 12px/1 var(--f);border:1px solid var(--rule);border-radius:5px;padding:4px 7px;color:var(--lead)}
 .tabs{display:none}
-/* v23: Blog shows in the menus only once there is a post; until then the phone bar has Questions in its place */
-html:not(.hasblog) [data-nav=blog]{display:none!important}
-html.hasblog .tabs a[data-nav=faq]{display:none}
 
 /* ---------- buttons, chips, inputs ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:600 16px/1.1 var(--f);letter-spacing:-.005em;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #000;transition:transform .07s,box-shadow .07s,background .12s;-webkit-tap-highlight-color:transparent}
@@ -472,7 +469,7 @@ p.more{margin:8px 0 56px;padding-top:18px;border-top:1px solid var(--rule);color
   .top .in{height:58px;gap:12px}
   .nav,.sbtn .lbl,.sbtn kbd{display:none}
   .sbtn{min-width:0;width:44px;height:44px;padding:0;justify-content:center;border-radius:12px}
-  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);transition:transform .2s ease}
+  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);transition:transform .2s ease}
   html.nobar .tabs{transform:translateY(100%)}
   @media (prefers-reduced-motion:reduce){.tabs{transition:none}}
   .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;text-decoration:none;font-size:12px;font-weight:500;color:var(--lead);-webkit-tap-highlight-color:transparent}
@@ -954,7 +951,7 @@ h1:lang(my),h2:lang(my),h3:lang(my),h4:lang(my){line-height:1.45;letter-spacing:
   .acct.in img,.acct.in .ini{width:32px;height:32px}
 }
 @media (max-width:374px){.top .in{gap:6px}.tcls{padding:0 9px}}
-@media (max-width:420px){.tabs a{font-size:11px;letter-spacing:0}}
+@media (max-width:420px){.tabs{grid-template-columns:repeat(6,auto)}.tabs a{font-size:11px;letter-spacing:0}}
 
 /* account menu and sign-in sheet */
 .acmenu{position:fixed;z-index:70;top:72px;right:28px;width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 96px);overflow:auto;background:#fff;border:1px solid var(--rule);border-radius:16px;padding:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 18px 48px rgba(0,0,0,.14)}
@@ -4343,7 +4340,7 @@ function acctBtn(){
     return '<button class="acct in'+(FB.busy?' busy':'')+'" data-act="acct" aria-haspopup="dialog" aria-label="Your account, signed in as '+esc(u.displayName||u.email)+'" title="Your account">'+img+'</button>'}
   return '<button class="acct'+(FB.busy?' busy':'')+'" data-act="acct" aria-haspopup="dialog" aria-label="'+(FB.busy?'Signing in':'Sign in with Google')+'" title="'+(FB.busy?'Signing in':'Sign in with Google')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.9-4 4-6 8-6s7.1 2 8 6"/></svg></button>';
 }
-function paintAcct(){var el=document.getElementById("acct");if(el)el.innerHTML=acctBtn();blogTab()}
+function paintAcct(){var el=document.getElementById("acct");if(el)el.innerHTML=acctBtn()}
 function syncText(){return FB.syncing?'Fetching your saved items from your account.':FB.err?'Not syncing right now: '+FB.err:'Kept in your Google account, so your phone and laptop show the same.'}
 function syncNotes(){$$(".synced>span").forEach(function(s){s.textContent=syncText()})}
 function syncNote(what){
@@ -4407,10 +4404,6 @@ function acctMenu(){
 var BLOG={idx:null,err:"",load:null,posts:{},lang:"",md:null,cloudErr:""};
 var BLANG={my:"မြန်မာ",en:"English",ja:"日本語"};
 var MARKED_URL="https://cdn.jsdelivr.net/npm/marked@18.0.13/lib/marked.umd.js", MARKED_SRI="sha384-Jy8qDMspJASzATgFngF2ompIKy0StbCcvuTE65mxDm/E0/YSIF6Ndc+5V7bbwRcw";
-/* v23: remember whether the blog has a post, so the Blog tab is there (or not) from the first paint next time */
-var BLOGKEY="wandering-eric:hasblog";
-function blogSeen(on){try{if(on)localStorage.setItem(BLOGKEY,"1");else localStorage.removeItem(BLOGKEY)}catch(e){}blogTab()}
-function blogTab(){var on=false;try{on=localStorage.getItem(BLOGKEY)==="1"}catch(e){}document.documentElement.classList.toggle("hasblog",on||isAdmin())}
 function langAttr(l){return l&&l!=="en"?' lang="'+esc(l)+'"':''}
 function blogIndex(){
   if(BLOG.idx)return Promise.resolve(BLOG.idx);if(BLOG.load)return BLOG.load;
@@ -4429,7 +4422,7 @@ function blogIndex(){
     var list=files.filter(function(p){return !over[p.slug]});
     c.forEach(function(p){if(p.status!=="published"||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p._id))return;list.push(cloudEntry(p))});
     list.sort(function(a,b){return String(b.when||b.date||"").localeCompare(String(a.when||a.date||""))||a.slug.localeCompare(b.slug)});
-    BLOG.idx=list;BLOG.err="";BLOG.load=null;blogSeen(list.length>0);return list;
+    BLOG.idx=list;BLOG.err="";BLOG.load=null;return list;
   });
   BLOG.load.then(null,function(e){BLOG.err=location.protocol==="file:"?"Posts load when the site is online.":"Couldn't load the posts. Check your connection, then reload the page.";BLOG.load=null});
   return BLOG.load;
@@ -4530,7 +4523,7 @@ function blogListOut(){
   var langs=["my","en","ja"].filter(function(l){return counts[l]});
   var list=BLOG.lang?all.filter(function(p){return p.lang===BLOG.lang}):all;
   var h=langs.length>1?'<div class="chips scrollx bfilt" role="group" aria-label="Language"><button class="chip" data-act="blang" data-v="" aria-pressed="'+(!BLOG.lang)+'">All <span class="n">'+all.length+'</span></button>'+langs.map(function(l){return '<button class="chip" data-act="blang" data-v="'+l+'" aria-pressed="'+(BLOG.lang===l)+'"'+langAttr(l)+'>'+esc(BLANG[l])+' <span class="n">'+counts[l]+'</span></button>'}).join("")+'</div>':'';
-  if(!all.length)return h+'<p class="bempty">The first post is coming soon. Follow <a href="https://www.facebook.com/p/Wandering-Eric-61559440529169/" target="_blank" rel="noopener">Wandering Eric on Facebook</a> to hear when it is up.</p>';
+  if(!all.length)return h+'<p class="bempty">More vlogs and posts are coming soon. Follow <a href="https://www.facebook.com/p/Wandering-Eric-61559440529169/" target="_blank" rel="noopener">Wandering Eric on Facebook</a> to hear when they are up.</p>';
   h+='<p class="dcount" style="padding-top:12px"><span>'+plural(list.length,"post")+'</span></p><ol class="posts">'+list.map(function(p){
     var cov=p.cover?'<a href="/blog?p='+esc(p.slug)+'" tabindex="-1" aria-hidden="true"><img class="pc" '+imgSrc(p.cover)+' alt="" loading="lazy"></a>':'';
     return '<li class="post"><div class="pd"><span>'+esc(pDate(p.date))+'</span></div><div><h3'+langAttr(p.lang)+'><a href="/blog?p='+esc(p.slug)+'">'+esc(p.title)+'</a></h3>'+(p.summary?'<p class="ps"'+langAttr(p.lang)+'>'+esc(p.summary)+'</p>':'')+
@@ -5309,7 +5302,6 @@ function parse(){
 function render(){
   WR.clean();SHOWN=WR.here();
   var prev=R; R=parse(); U.prev=prev;
-  blogTab();
   if(R.r==="home"&&prev&&prev.r!=="home"){var kp=U.dpref,kr=U.dreg;dReset();U.dpref=kp;U.dreg=kr}
   if($("#ovl").firstElementChild)closeSearch(true);
   if(CONFIRMX)CONFIRMX(false);

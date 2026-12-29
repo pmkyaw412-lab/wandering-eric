@@ -72,7 +72,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - The head of `index.html` holds the link-preview tags (`og:` tags) and the short description. The preview picture is `og-v2.png` (1200 x 630; `og-v1.png`, the yellow one, stays for links shared before v37). Facebook keeps pictures by address, so a new picture needs a new name (`og-v3.png`) and the tag changed to match; then press "Scrape Again" in Facebook's Sharing Debugger.
 - `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` are the icons. White oval on black (v35). When you change them, raise the `?v=` number in the head of `index.html` so browsers fetch the new ones. `404.html` sends a mistyped address such as `/Schools` or `/eju` to the right page, or to Home. `robots.txt` allows everything.
 - `scripts/build.mjs` copies `index.html`, `count.js`, those files, `media/` and the posts into `dist/`. A new file beside `index.html` must be added to its list.
-- Blog shows in the menus only once a post is published (`blogSeen()`, `blogTab()`); until then the phone bar shows Questions in its place. Eric's two accounts always see it.
+- Blog is always in the menus (v41, Eric's wish; from v23 to v40 it was hidden until the first post). With no posts it shows About me and a line that more vlogs and posts are coming. The phone bar has six items.
 - KaTeX and the web fonts are added by the script at the end of the page (`addHead()`), so a slow connection gets the page first. On a slow or data-saving connection the page is drawn at once and formulas are tidied when KaTeX arrives.
 
 ## v24
