@@ -20,7 +20,7 @@ with sync_playwright() as p:
             if n[0] <= lose: route.abort()
             elif lose: route.continue_()
             else: held.append(route)
-        pg.route("**/app.js*", h)
+        pg.route("**/site.js*", h)
         pg.goto(BASE + hash, wait_until="commit"); pg.wait_for_selector(".tabs")
         def go():
             for _ in range(50):

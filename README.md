@@ -136,4 +136,5 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - What is only known later (a blog post, a draft, a name from an old link) goes after `?p=` on the page above it, because GitHub Pages can only answer for files that exist when the site is built.
 - In the code, write links as `href="/schools"`; a press on one is handled in the page without loading it again (`WR.open`). From code use `goTo("schools")`. Addresses of files must start with `/` (`/media/x.png`, `/posts/index.json`), because a page can be several levels deep.
 - `sw.js` keeps one copy of the page, whichever was opened last, and shows it for every address when there is no connection. A new top-level page must be added to the pattern there too.
+- The published script is `site.js`; `app.js` is a copy for pages kept from before v34.
 - `tests/linktest.py` checks all of this. In the tests, `hx.py` stands in for GitHub Pages (`/schools` is `schools.html`, an unknown address gets `404.html`).

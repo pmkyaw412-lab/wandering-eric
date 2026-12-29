@@ -127,16 +127,17 @@ async function splitPage() {
   const { draw, titles, subt } = pretendBrowser(js);
   const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error("index.html: expected exactly one " + a.slice(0, 80)); return s.replace(a, () => b); };
   const v = createHash("sha256").update(js).digest("hex").slice(0, 10);
-  // the name stays app.js, so a page kept from an earlier version still finds its script; ?v= gets past old copies.
+  // v34: the script is called site.js, and app.js stays as a copy of it: a page kept from an earlier version still finds its
+  // script, and an earlier sw.js cannot answer for the new one with its old copy. The name now stays the same; ?v= gets past old copies.
   // If it fails to arrive, try once more, then say so.
-  const tag = `<script>function appFail(){var d=document;if(window.__again){d.documentElement.className="wait";var p=d.querySelector("#main .loading");if(p)p.textContent="The guide could not finish loading. Check your connection, then reload the page.";return}window.__again=1;setTimeout(function(){var s=d.createElement("script");s.src="/app.js?v=${v}&again";s.onerror=appFail;d.body.appendChild(s)},1500)}</script>\n<script defer src="/app.js?v=${v}" onerror="appFail()"></script>\n`;
+  const tag = `<script>function appFail(){var d=document;if(window.__again){d.documentElement.className="wait";var p=d.querySelector("#main .loading");if(p)p.textContent="The guide could not finish loading. Check your connection, then reload the page.";return}window.__again=1;setTimeout(function(){var s=d.createElement("script");s.src="/site.js?v=${v}&again";s.onerror=appFail;d.body.appendChild(s)},1500)}</script>\n<script defer src="/site.js?v=${v}" onerror="appFail()"></script>\n`;
   const bare = once(once(src, blocks[0][0], "@@APP@@"), blocks[1][0], "");
   const main = '<main id="main" tabindex="-1">';
   const page = (html) => once(once(bare, "@@APP@@", tag), main, main + '<div id="pre">' + html + "</div>");
 
   const home = draw("home");
   if (!/<h1>/.test(home) || !/class="omap"/.test(home) || !/class="ohome"/.test(home) || home.length < 10000) throw new Error("Home could not be drawn during the build");
-  await writeFile(path.join(out, "app.js"), js);
+  for (const f of ["site.js", "app.js"]) await writeFile(path.join(out, f), js);
   await writeFile(path.join(out, "index.html"), page(home));
 
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
