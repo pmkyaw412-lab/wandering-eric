@@ -125,6 +125,8 @@ async function splitPage() {
   for (const r of all) if (!PAGES[r.split("/")[0]]) throw new Error(`/${r} has no line in PAGES (scripts/build.mjs)`);
   const js = route[1] + blocks.map((b) => b[1]).join("\n");
   const { draw, titles, subt } = pretendBrowser(js);
+  const PHOTO = (/var ABOUT=\{[^}]*real:"([^"]+)"/.exec(js) || [])[1];
+  if (!PHOTO) throw new Error("index.html: ABOUT.real (Eric's photo) was not found");
   const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error("index.html: expected exactly one " + a.slice(0, 80)); return s.replace(a, () => b); };
   const v = createHash("sha256").update(js).digest("hex").slice(0, 10);
   // v36: the script is called site.js, and app.js stays as a copy of it: a page kept from an earlier version still finds its
@@ -158,13 +160,19 @@ async function splitPage() {
       if (!rx.test(p)) throw new Error("index.html: no meta " + k);
       p = p.replace(rx, () => `<meta ${k} content="${esc(val)}">`);
     }
+    // v39: tells Google whose photo is on About me (the picture's label itself is ABOUT.alt in index.html)
+    if (r === "blog/about") p = once(p, "</head>", `<script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org", "@type": "ProfilePage", url: `${SITE}/${r}`, primaryImageOfPage: `${SITE}${PHOTO}`,
+      mainEntity: { "@type": "Person", name: "Eric", alternateName: "Wandering Eric", jobTitle: "EJU maths teacher", image: `${SITE}${PHOTO}`, url: `${SITE}/${r}`, sameAs: ["https://www.facebook.com/p/Wandering-Eric-61559440529169/"] },
+    })}</script>\n</head>`);
     if (o.hide) p = once(p, '<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"');
     await mkdir(path.dirname(path.join(out, r)), { recursive: true });
     await writeFile(path.join(out, r + ".html"), p);
     if (r === "schools") await writeFile(path.join(out, "school.html"), p); // /school opens Schools; the address becomes /schools
   }
-  await writeFile(path.join(out, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    ["", ...Object.keys(PAGES).filter((r) => !PAGES[r].hide)].map((r) => `<url><loc>${SITE}/${r}</loc></url>\n`).join("") + "</urlset>\n");
+  await writeFile(path.join(out, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
+    ["", ...Object.keys(PAGES).filter((r) => !PAGES[r].hide)].map((r) => `<url><loc>${SITE}/${r}</loc></url>\n`).join("") +
+    `<url><loc>${SITE}/blog/about</loc><image:image><image:loc>${SITE}${PHOTO}</image:loc></image:image></url>\n` + "</urlset>\n");
   console.log(`Home ${Math.round(home.length / 1024)} KB, app.js ${Math.round(js.length / 1024)} KB, ${all.length} more pages`);
 }
 // Runs the site's own code against a pretend browser, only to get each page's HTML as a new visitor on a phone sees it

@@ -142,3 +142,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - `sw.js` keeps one copy of the page, whichever was opened last, and shows it for every address when there is no connection. A new top-level page must be added to the pattern there too.
 - The published script is `site.js`; `app.js` is a copy for pages kept from before v36.
 - `tests/linktest.py` checks all of this. In the tests, `hx.py` stands in for GitHub Pages (`/schools` is `schools.html`, an unknown address gets `404.html`).
+
+## v39
+
+- On About me the chibi is a button: a press shows Eric's real photo (`ABOUT.real`), another press the chibi. The photo's label for Google Images and screen readers is `ABOUT.alt`. The build also names the photo in `sitemap.xml` and in a short description of the page for search engines (`application/ld+json` on `/blog/about`). Keep a clear file name when the photo changes.

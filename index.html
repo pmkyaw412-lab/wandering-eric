@@ -1480,7 +1480,19 @@ body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-heigh
 .about{padding:14px 0 40px}
 .abwrap{padding-top:8px;padding-bottom:60px}
 .abhi{position:relative;overflow:hidden;display:flex;align-items:center;min-height:148px;margin-bottom:34px;padding:16px 210px 16px 36px;border-radius:24px;background:var(--desk)}
-.abhi img{position:absolute;right:48px;bottom:0;width:136px;height:auto}
+/* the chibi is a button: a press shows his photo in its place, and back (v39) */
+.abpic{position:absolute;right:48px;bottom:0;width:136px;height:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.abpic:focus-visible{border-radius:24px}
+.abpic img{position:absolute;transition:opacity .22s ease,transform .32s cubic-bezier(.2,.8,.3,1)}
+.abpic .c{left:0;bottom:0;width:100%;height:auto;transform-origin:50% 100%}
+.abpic .r{left:50%;top:50%;width:122px;height:122px;margin:-61px 0 0 -61px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.1);opacity:0;transform:scale(.86)}
+.abpic[aria-pressed=true] .c{opacity:0;transform:translateY(14px)}
+.abpic[aria-pressed=true] .r{opacity:1;transform:none}
+.abpic i{position:absolute;left:-10px;bottom:12px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+.abpic i svg{width:16px;height:16px}
+.abpic[aria-pressed=true] i{transform:rotate(180deg)}
+@media (hover:hover){.abpic:hover .c{transform:translateY(-3px) scale(1.02)}.abpic[aria-pressed=true]:hover .c{transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.abpic img,.abpic i{transition:none}}
 .abtx{color:var(--ink)}
 body.blog #main .about :is(h1,h2,h3,p){color:var(--ink)}
 body.blog #main .abhi :is(h1,h2){font-family:var(--f);letter-spacing:-.026em;font-size:34px;line-height:1.12;margin:0}
@@ -1498,7 +1510,7 @@ body.blog #main .abhi p{text-wrap:balance;margin:6px 0 0;font-size:16px;line-hei
 .cls .dl{margin-bottom:22px}
 .cls .ticket{margin-top:44px}
 .abwrap .about{padding-bottom:0}
-@media (max-width:640px){.about{padding-top:4px}.abhi{min-height:116px;margin-bottom:22px;padding:14px 122px 14px 18px;border-radius:20px}.abhi img{right:14px;width:104px}body.blog #main .abhi :is(h1,h2){font-size:24px}body.blog #main .abhi p{font-size:14.5px}}
+@media (max-width:640px){.about{padding-top:4px}.abhi{min-height:116px;margin-bottom:22px;padding:14px 122px 14px 18px;border-radius:20px}.abpic{right:14px;width:104px}.abpic .r{width:96px;height:96px;margin:-48px 0 0 -48px}.abpic i{left:-8px;bottom:8px;width:28px;height:28px}body.blog #main .abhi :is(h1,h2){font-size:24px}body.blog #main .abhi p{font-size:14.5px}}
 /* English under a Japanese word (v29) */
 .pen{display:block;font-size:14px;font-weight:400;color:var(--lead)}
 /* ---------- Study: subject, search and one Filters button ---------- */
@@ -4490,12 +4502,12 @@ function mdRender(src){
 function pDate(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(x)?String(d):x.getDate()+" "+MON[x.getMonth()]+" "+x.getFullYear()}
 function pDateL(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(x)?String(d):fmtL(String(d).slice(0,10))}
 /* About me: shown on the Blog page and at /blog/about. photo is a cut-out picture in media/ (v38: the close-up chibi). */
-var ABOUT={photo:"/media/chibi-eric-soft.webp"};
+var ABOUT={photo:"/media/chibi-eric-soft.webp",real:"/media/eric-eju-maths-teacher.webp",alt:"Eric, the EJU maths teacher behind Wandering Eric"};
 function aboutMe(own){var H=own?"h1":"h2";
   /* v34: the h2 or h1 is the greeting in the banner; "About me" stays the page title and the label for screen readers */
   return '<section class="about" id="about" aria-label="About me">'+
     '<div class="abhi"><div><'+H+' id="abh">Hi, I\'m Eric.</'+H+'><p>I\'m from Myanmar and I live in Osaka.</p></div>'+
-    (ABOUT.photo?'<img src="'+esc(ABOUT.photo)+'" alt="Cartoon of Eric smiling" width="440" height="433" decoding="async">':'')+'</div>'+
+    (ABOUT.photo?'<button type="button" class="abpic" data-act="abpic" aria-pressed="false" aria-label="Cartoon of Eric. Show my real photo"><img class="c" src="'+esc(ABOUT.photo)+'" alt="Cartoon of Eric from Wandering Eric" width="440" height="433" decoding="async"><img class="r" src="'+esc(ABOUT.real)+'" alt="'+esc(ABOUT.alt)+'" width="600" height="600" decoding="async"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></i></button>':'')+'</div>'+
     '<div class="abtx"><div>'+
     '<p>I came to university here by a less common road. I studied at a technical college in Nagano, <span lang="ja">長野高専</span>, then moved into the third year of engineering at Osaka University. I received the MEXT scholarship in 2020.</p>'+
     '<p>Now I teach EJU maths in Burmese. I made this site because schools, scholarships and formulas were all in different places, and I wanted students to find them in one.</p></div>'+
@@ -5441,6 +5453,7 @@ document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-act]"); if(!el)return;
   var a=el.getAttribute("data-act"), v=el.getAttribute("data-v"), k=el.getAttribute("data-k");
   switch(a){
+    case "abpic":{var on=el.getAttribute("aria-pressed")!=="true";el.setAttribute("aria-pressed",on);el.setAttribute("aria-label",on?"Photo of Eric. Show the cartoon":"Cartoon of Eric. Show my real photo");return}
     case "skip":ev.preventDefault();$("#main").focus();break;
     case "mark":{var q=+el.getAttribute("data-q"),b=+el.getAttribute("data-b"),m=U.marks[q]||(U.marks[q]=[]);m[b]=m[b]===v?undefined:v;U.checked[q]=false;
       var sh=el.closest(".sheet"),hero=sh.getAttribute("data-sheet")==="h";sh.outerHTML=sheet(hero);
