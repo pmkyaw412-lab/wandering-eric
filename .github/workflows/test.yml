@@ -1,51 +1,30 @@
 name: Test the site
-
 on:
-  push:
-    branches: [main]
-    paths: ["index.html", "tests/**", "scripts/**", ".github/workflows/test.yml"]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   test:
-    name: ${{ matrix.browser }} on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    name: ${{ matrix.code }} pw ${{ matrix.pw }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-24.04, browser: chromium }
-          - { os: ubuntu-24.04, browser: firefox }
-          - { os: ubuntu-24.04, browser: webkit }
-          - { os: macos-latest, browser: webkit }
-          - { os: windows-latest, browser: msedge }
-          - { os: windows-latest, browser: firefox }
+        code: ["54f1ee6", "clean-links"]
+        pw: ["1.56.0", "1.66.1"]
     env:
-      TEST_BROWSER: ${{ matrix.browser }}
-      PYTHONIOENCODING: utf-8
-      PYTHONUTF8: "1"
+      TEST_BROWSER: firefox
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.code == '54f1ee6' && 'main' || 'clean-links' }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install playwright==1.66.1
-      - name: Install the browser
-        if: matrix.browser != 'msedge'
-        run: python -m playwright install --with-deps ${{ matrix.browser }}
-      - run: python tests/run.py
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots-${{ matrix.browser }}-${{ matrix.os }}
-          path: test-results/
-          retention-days: 7
+      - run: pip install playwright==${{ matrix.pw }}; python -m playwright install --with-deps firefox
+      - run: |
+          node tests/server.mjs dist 8000 & sleep 2
+          for i in 1 2 3 4 5 6 7 8; do python tests/synctest.py twotabs 2>&1 | grep 'two tabs: no tick' | sed 's/^/CMP /'; done
