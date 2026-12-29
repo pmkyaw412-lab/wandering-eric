@@ -1,10 +1,12 @@
 """Shared Playwright helpers: a browser context that behaves like the live site, offline.
 CDN files come from the local test server, Firebase is the fake in fake/, Firestore REST goes to the fake backend."""
 import json, os, re, urllib.request
+from urllib.parse import urlsplit
 
 BASE = "http://localhost:8000/"
 LOCAL = "http://localhost:8000"
 LOCAL_CDN = os.environ.get("LOCAL_CDN") == "1"  # offline sandbox: serve KaTeX, marked and fonts from node_modules
+DIST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dist")
 BROWSER = os.environ.get("TEST_BROWSER", "chromium")  # chromium, firefox, webkit or msedge
 
 
@@ -39,6 +41,13 @@ def install_routes(ctx, blocked=None):
     def handler(route, request):
         url = request.url
         if url.startswith(LOCAL):
+            path = urlsplit(url).path
+            if request.resource_type == "document" and path != "/" and "." not in path.rsplit("/", 1)[1]:
+                # as GitHub Pages does: /schools is schools.html, and an address without a file gets 404.html
+                f = os.path.join(DIST, *path[1:].split("/")) + ".html"
+                ok = not path.endswith("/") and os.path.isfile(f)
+                with open(f if ok else os.path.join(DIST, "404.html"), encoding="utf-8") as h:
+                    return route.fulfill(status=200 if ok else 404, content_type="text/html; charset=utf-8", body=h.read())
             return route.continue_()
         for rx, tpl in MAP:
             m = rx.match(url)

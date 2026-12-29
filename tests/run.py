@@ -36,6 +36,7 @@ try:
     for d in DEVICES:
         step("pages on " + d, [os.path.join(HERE, "sweep.py"), d, OUT])
     step("first seconds", [os.path.join(HERE, "starttest.py")])
+    step("addresses", [os.path.join(HERE, "linktest.py")])
     step("language button", [os.path.join(HERE, "langtest.py")])
     step("sign-in and sync", [os.path.join(HERE, "synctest.py")])
     print("\nAll checks passed." if not failed else "\nFailed: " + ", ".join(failed))

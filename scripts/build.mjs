@@ -96,7 +96,7 @@ console.log(`${posts.length} post${posts.length === 1 ? "" : "s"} listed in dist
 
 /* v28: index.html stays the one file to edit. What is published is split so phones show the first screen quickly:
    dist/index.html (the styles and a ready-made Home), one such file for each page in PAGES (so /schools is a real
-   address with its own title and description), and dist/app.js (all the code and data).
+   address with its own title and description; v33: also for /schools/list and the like), and dist/app.js (all the code and data).
    Anything unexpected stops the build, which leaves the site that is already live untouched. */
 async function splitPage() {
   const SITE = "https://wanderingeric.org";
@@ -110,46 +110,61 @@ async function splitPage() {
     steps: { d: "The whole route from the EJU to an acceptance letter from a Japanese university, in seven steps." },
     blog: { text: false, d: "About Eric, who made Wandering Eric and teaches EJU maths in Osaka, and how to contact him." },
     privacy: { d: "What Wandering Eric keeps, where it is kept, and how to delete it." },
+    write: { text: false, hide: true, d: "Eric's writing desk." }, // not for search engines
   };
   const src = (await readFile(path.join(root, "index.html"), "utf8")).replace(/\r\n/g, "\n");
   const at = src.indexOf('<div id="toast"');
   const blocks = [...src.slice(at).matchAll(/<script>\n([\s\S]*?)<\/script>\n/g)];
   if (at < 0 || blocks.length !== 2) throw new Error(`index.html: expected 2 script blocks after #toast, found ${blocks.length}`);
-  const js = blocks.map((b) => b[1]).join("\n");
-  const { draw, titles } = pretendBrowser(js);
+  // v33: the addresses of the site, from the list in the <head>. The same code goes into app.js as well.
+  const route = /\/\*route\*\/\n([\s\S]*?)\/\*end route\*\/\n/.exec(src);
+  const list = route && /var PAGES="([^"]+)"\.split/.exec(route[1]);
+  if (!list) throw new Error("index.html: the list of addresses in the <head> was not found");
+  const all = list[1].split(" ");
+  for (const r of Object.keys(PAGES)) if (!all.includes(r)) throw new Error(`/${r} is missing from the list of addresses in the <head>`);
+  for (const r of all) if (!PAGES[r.split("/")[0]]) throw new Error(`/${r} has no line in PAGES (scripts/build.mjs)`);
+  const js = route[1] + blocks.map((b) => b[1]).join("\n");
+  const { draw, titles, subt } = pretendBrowser(js);
   const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error("index.html: expected exactly one " + a.slice(0, 80)); return s.replace(a, () => b); };
   const v = createHash("sha256").update(js).digest("hex").slice(0, 10);
   // the name stays app.js, so a page kept from an earlier version still finds its script; ?v= gets past old copies.
   // If it fails to arrive, try once more, then say so.
-  const tag = (dir) => `<script>function appFail(){var d=document;if(window.__again){d.documentElement.className="wait";var p=d.querySelector("#main .loading");if(p)p.textContent="The guide could not finish loading. Check your connection, then reload the page.";return}window.__again=1;setTimeout(function(){var s=d.createElement("script");s.src="${dir}app.js?v=${v}&again";s.onerror=appFail;d.body.appendChild(s)},1500)}</script>\n<script defer src="${dir}app.js?v=${v}" onerror="appFail()"></script>\n`;
+  const tag = `<script>function appFail(){var d=document;if(window.__again){d.documentElement.className="wait";var p=d.querySelector("#main .loading");if(p)p.textContent="The guide could not finish loading. Check your connection, then reload the page.";return}window.__again=1;setTimeout(function(){var s=d.createElement("script");s.src="/app.js?v=${v}&again";s.onerror=appFail;d.body.appendChild(s)},1500)}</script>\n<script defer src="/app.js?v=${v}" onerror="appFail()"></script>\n`;
   const bare = once(once(src, blocks[0][0], "@@APP@@"), blocks[1][0], "");
   const main = '<main id="main" tabindex="-1">';
-  const page = (dir, html) => once(once(bare, "@@APP@@", tag(dir)), main, main + '<div id="pre">' + html + "</div>");
+  const page = (html) => once(once(bare, "@@APP@@", tag), main, main + '<div id="pre">' + html + "</div>");
 
   const home = draw("home");
   if (!/<h1>/.test(home) || !/class="omap"/.test(home) || !/class="ohome"/.test(home) || home.length < 10000) throw new Error("Home could not be drawn during the build");
   await writeFile(path.join(out, "app.js"), js);
-  await writeFile(path.join(out, "index.html"), page("", home));
+  await writeFile(path.join(out, "index.html"), page(home));
 
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  for (const [r, o] of Object.entries(PAGES)) {
+  for (const r of all) {
+    const [top, sub, a] = r.split("/");
+    // a page inside a section (/schools/list) has its own title; its text comes with app.js
+    const o = sub ? { ...PAGES[top], text: false } : PAGES[top];
+    const st = sub && (subt[top] || {})[sub === "apply" && a ? a : sub];
+    const title = (st ? st + " | " : "") + titles[top];
     const html = o.text === false ? "" : draw(r);
     if (o.text !== false && !/<h1>/.test(html)) throw new Error(`The page ${r} could not be drawn during the build`);
-    let p = once(page("/", html), '<html lang="en">', `<html lang="en" data-at="${r}">`);
-    p = p.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(titles[r])}</title>`);
+    let p = once(page(html), '<html lang="en">', `<html lang="en" data-at="${r}">`);
+    p = p.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
     p = once(p, `<link rel="canonical" href="${SITE}/">`, `<link rel="canonical" href="${SITE}/${r}">`);
     p = once(p, `<meta property="og:url" content="${SITE}/">`, `<meta property="og:url" content="${SITE}/${r}">`);
-    for (const [k, val] of [['name="description"', o.d], ['property="og:title"', titles[r]], ['property="og:description"', o.d], ['name="twitter:title"', titles[r]], ['name="twitter:description"', o.d]]) {
+    for (const [k, val] of [['name="description"', o.d], ['property="og:title"', title], ['property="og:description"', o.d], ['name="twitter:title"', title], ['name="twitter:description"', o.d]]) {
       const rx = new RegExp(`<meta ${k} content="[^"]*">`);
       if (!rx.test(p)) throw new Error("index.html: no meta " + k);
       p = p.replace(rx, () => `<meta ${k} content="${esc(val)}">`);
     }
-    for (const f of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) p = once(p, `href="${f}"`, `href="/${f}"`);
+    if (o.hide) p = once(p, '<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"');
+    await mkdir(path.dirname(path.join(out, r)), { recursive: true });
     await writeFile(path.join(out, r + ".html"), p);
+    if (r === "schools") await writeFile(path.join(out, "school.html"), p); // /school opens Schools; the address becomes /schools
   }
   await writeFile(path.join(out, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    ["", ...Object.keys(PAGES)].map((r) => `<url><loc>${SITE}/${r}</loc></url>\n`).join("") + "</urlset>\n");
-  console.log(`Home ${Math.round(home.length / 1024)} KB, app.js ${Math.round(js.length / 1024)} KB, ${Object.keys(PAGES).length} more pages`);
+    ["", ...Object.keys(PAGES).filter((r) => !PAGES[r].hide)].map((r) => `<url><loc>${SITE}/${r}</loc></url>\n`).join("") + "</urlset>\n");
+  console.log(`Home ${Math.round(home.length / 1024)} KB, app.js ${Math.round(js.length / 1024)} KB, ${all.length} more pages`);
 }
 // Runs the site's own code against a pretend browser, only to get each page's HTML as a new visitor on a phone sees it
 function pretendBrowser(js) {
@@ -157,11 +172,12 @@ function pretendBrowser(js) {
     get: (t, k) => (k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? [][Symbol.iterator] : k === "length" ? 0 : k === "then" ? undefined : any),
     set: () => true, has: () => true, apply: () => any, construct: () => any,
   });
-  let pages, titles;
-  const win = { innerWidth: 390, addEventListener() {}, __PRE: (f, t) => { pages = f; titles = t; }, location: { hash: "", hostname: "", href: "" } };
+  let pages, titles, subt;
+  const win = { innerWidth: 390, addEventListener() {}, __PRE: (f, t, s) => { pages = f; titles = t; subt = s; }, location: { pathname: "/", search: "", hash: "", hostname: "", href: "" } };
   const ctx = { window: win, document: any, navigator: { userAgent: "" }, location: win.location, history: {}, setTimeout() {}, clearTimeout() {}, fetch: () => new Promise(() => {}), console };
+  Object.defineProperty(ctx, "WR", { get: () => win.WR });
   vm.runInNewContext(js, ctx, { filename: "app.js" });
   if (!pages) throw new Error("app.js did not reach its start");
   // the exam date depends on the day, so it keeps its space but stays hidden until the visitor's browser fills it in
-  return { titles, draw: (r) => pages(r).replace('<p class="hdate">', '<p class="hdate" style="visibility:hidden">') };
+  return { titles, subt, draw: (r) => pages(r).replace('<p class="hdate">', '<p class="hdate" style="visibility:hidden">') };
 }

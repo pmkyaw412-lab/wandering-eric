@@ -25,7 +25,7 @@ with sync_playwright() as p:
 
     g = page(); diff = []
     for r in ROUTES:
-        g.goto(BASE + "#/" + r); up(g); g.wait_for_timeout(200); a, t = g.evaluate(SNAP), g.title()
+        g.goto(BASE + r); up(g); g.wait_for_timeout(200); a, t = g.evaluate(SNAP), g.title()
         g.click("#lang"); g.wait_for_function("() => document.documentElement.lang === 'ja'"); g.wait_for_timeout(200)
         if not isja(head(g)): diff.append(r + " heading not Japanese")
         g.click("#lang"); g.wait_for_function("() => document.documentElement.lang === 'en'"); g.wait_for_timeout(200)
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     for w in (320, 360, 390, 768, 1024, 1280):
         g = page(w); g.goto(BASE); up(g); g.click("#lang"); g.wait_for_function("() => document.documentElement.lang === 'ja'"); wide = []
         for r in ROUTES:
-            g.goto(BASE + "#/" + r); g.wait_for_timeout(250)
+            g.goto(BASE + r); g.wait_for_timeout(250)
             if g.evaluate("document.documentElement.scrollWidth > innerWidth + 1"): wide.append(r or "home")
         check(f"Japanese fits at {w} px {wide} {g.errs[:1]}", not wide and not g.errs)
 

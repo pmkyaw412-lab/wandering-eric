@@ -311,7 +311,7 @@ with sync_playwright() as p:
         toggle_school(pa, ks[0]); pa.wait_for_timeout(400); sign_in(pa); pa.wait_for_timeout(1500); A.close()
         Bc, pb = device(p, b, None, errs=errs); pb.set_viewport_size({"width": 1366, "height": 768})
         pb.goto(BASE); pb.wait_for_timeout(300)
-        toggle_school(pb, ks[1]) if pb.url.endswith("#/schools") else None
+        toggle_school(pb, ks[1]) if pb.url.endswith("/schools") else None
         pb.goto(BASE + "#/schools"); pb.wait_for_timeout(300); toggle_school(pb, ks[1]); pb.wait_for_timeout(400)
         sign_in(pb); pb.wait_for_timeout(1800)
         l = set(local(pb).get("saved", {}).keys()); c = set(((cloud() or {}).get("saved") or {}).keys())
@@ -490,12 +490,12 @@ with sync_playwright() as p:
         ta.goto(BASE + "#/study/terms"); ta.wait_for_timeout(400)
         ta.locator("#tq").click(); ta.keyboard.type("kansei", delay=20)
         toggle_school(py, ks[0]); ta.wait_for_timeout(2800)  # the phone's save arrives while the laptop is in the search box
-        link = ta.locator('#main a[href="#/study/apply"]').first
+        link = ta.locator('#main a[href="/study/apply"]').first
         link.evaluate("e=>e.scrollIntoView({block:'center'})"); ta.wait_for_timeout(100)
         box = link.bounding_box()
         ta.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); ta.mouse.down(); ta.wait_for_timeout(120); ta.mouse.up()
         ta.wait_for_timeout(500)
-        check("first click after typing still works when a sync was waiting", ta.evaluate("location.hash") == "#/study/apply", ta.evaluate("location.hash"))
+        check("first click after typing still works when a sync was waiting", ta.evaluate("location.pathname") == "/study/apply", ta.evaluate("location.pathname"))
         check("clickafter: no script errors", not real_errors(errs), real_errors(errs))
         X.close(); Y.close()
 

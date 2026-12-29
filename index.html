@@ -9,15 +9,66 @@
 if(window.top!==window.self&&/(^|\.)github\.io$|(^|\.)wanderingeric\.org$/.test(location.hostname)){document.documentElement.style.display="none";try{window.top.location.href=window.self.location.href}catch(e){}}</script>
 <script>/* kept apart so that a browser too old for import() still runs the rest of the site */
 window.__imp=function(u){return import(u)}</script>
-<script>/* v28: the published pages already contain their text (scripts/build.mjs), so they can be read before app.js arrives.
-   wanderingeric.org/schools is a real page; its address becomes /#/schools here, before anything else loads.
+<script>
+/*route*/
+/* v33: clean addresses. A page's address is /schools/list, with no #. Every old address with a # still opens and is
+   changed to the clean one. PAGES are the addresses the build writes as real files; anything below them that is only
+   known later (a blog post, a draft) goes after ?p= on the page above it, e.g. /blog?p=my-post, so a refresh or a shared
+   link always finds a real page. The build copies this block into app.js too, for a page kept from an older version. */
+if(!window.WR)window.WR=(function(){
+  var PAGES="steps study study/eju study/eju/dates study/eju/answers study/eju/papers study/terms study/apply study/apply/statement study/apply/interview study/apply/essay schools schools/pre schools/list schools/match schools/guide scholarships scholarships/saved scholarships/check scholarships/guide class blog blog/about faq privacy write".split(" ");
+  var ALIAS={school:"schools",university:"schools",universities:"schools",scholarship:"scholarships",eju:"study/eju",questions:"faq",classes:"class"};
+  function has(r){return PAGES.indexOf(r)>=0}
+  /* "/exam/dates", "/School/" and so on as the page's own name: "study/eju/dates", "schools"; Home is "" */
+  function fix(r){
+    r=String(r||"").replace(/^[#\/]+|\/+$/g,"");
+    var p=r.split("/"),t=p[0].toLowerCase(),s=p[1]||"";p[0]=t;
+    if(t==="home")return s==="steps"?"steps":"";
+    if(t==="exam")return "study/eju"+(s==="dates"||s==="answers"||s==="papers"?"/"+s:"");
+    if(t==="apply"){if(s==="money")return p[2]==="visa"?"study/apply":"scholarships";return "study/apply"+(s==="statement"||s==="interview"||s==="essay"?"/"+s:"")}
+    return Object.prototype.hasOwnProperty.call(ALIAS,t)?ALIAS[t]:p.join("/")}
+  function path(p,q){var m=/[?&]p=([^&]*)/.exec(q||"");
+    return fix(p.replace(/^\/wandering-eric(?=\/|$)/,"").replace(/\.html$/,"").replace(/\/index$/,"/").replace(/\/+$/,"")+(m&&m[1]?"/"+m[1].replace(/%2F/gi,"/"):""))}
+  /* the page an old address with a # asks for, or null */
+  function old(h){h=h||"";if(/^#\//.test(h)||has(h.slice(1).split(/[\/?]/)[0]))return fix(h.split("?")[0]);return null}
+  function here(){var h=old(location.hash);return h===null?path(location.pathname||"/",location.search):h}
+  function addr(r){
+    var p=fix(r).split("/"),i,b,q;
+    for(i=p.length;i>0;i--){b=p.slice(0,i).join("/");if(has(b)){q=p.slice(i).join("/").replace(/[&#?+]/g,encodeURIComponent);return "/"+b+(q?"?p="+q:"")}}
+    return "/"}
+  /* the page a link on the site leads to, or null when it leads anywhere else */
+  function read(h){
+    h=String(h||"");if(h.charAt(0)==="#")return old(h);
+    var m=/^(\/(?!\/)[^?#]*)(\?[^#]*)?(#.*)?$/.exec(h);if(!m)return null;
+    var o=old(m[3]);if(o!==null)return o;
+    o=path(m[1],m[2]);return m[1]==="/"||has(o.split("/")[0])?o:null}
+  /* puts the clean address in the address bar, keeping anything else after the ? (Facebook adds some) */
+  function clean(){
+    var a=addr(here()),q=(location.search||"").replace(/^\?/,"").split("&").filter(function(x){return x&&!/^p=/.test(x)}).join("&");
+    if(q)a+=(a.indexOf("?")<0?"?":"&")+q;
+    if(old(location.hash)!==null||a!==location.pathname+location.search)try{history.replaceState(history.state,"",a)}catch(e){}}
+  function push(r){try{history.pushState(null,"",addr(r));return true}catch(e){location.href=addr(r);return false}}
+  var W={fix:fix,old:old,here:here,addr:addr,read:read,clean:clean,push:push,
+    /* until app.js has started: the address changes at once and the loading line shows; app.js then draws that page */
+    open:function(r){if(addr(r)!==addr(here()))push(r);if(W.wait)W.wait()}};
+  /* runs after the page's own click handlers, so one of them can still keep a link from leading anywhere */
+  window.addEventListener("click",function(e){
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    var a=e.target&&e.target.closest&&e.target.closest("a[href]");
+    if(!a||a.target||a.isContentEditable)return;
+    var r=read(a.getAttribute("href"));if(r===null)return;
+    e.preventDefault();W.open(r,a.hasAttribute("data-act"))});
+  return W})();
+/*end route*/
+/* v28: the published pages already contain their text (scripts/build.mjs), so they can be read before app.js arrives.
    data-at is the page the file holds: any other address shows the loading line until the script is here.
    A button tapped early is remembered and pressed again after the start. */
-(function(){var d=document.documentElement,at=d.getAttribute("data-at")||"";
-if(at){try{history.replaceState(null,"","/"+location.search+(location.hash||"#/"+at))}catch(e){}}
+(function(){var d=document.documentElement,at=d.getAttribute("data-at")||"";WR.clean();
 var lang="en";try{lang=localStorage.getItem("wandering-eric:lang")||"en"}catch(e){} /* the ready-made page is in English; a reader of another language waits for theirs */
-function pick(){d.classList.toggle("wait",lang!=="en"||location.hash.replace(/^#?\/?/,"")!==at)}pick();
-window.addEventListener("hashchange",function(){if(!window.__up){pick();window.scrollTo(0,0)}});
+function pick(){d.classList.toggle("wait",lang!=="en"||WR.here()!==at)}pick();
+WR.wait=function(){pick();window.scrollTo(0,0)};
+function moved(){if(!window.__up&&!(location.hash&&WR.old(location.hash)===null)){WR.clean();WR.wait()}}
+window.addEventListener("popstate",moved);window.addEventListener("hashchange",moved);
 document.addEventListener("click",function(e){if(window.__up)return;var b=e.target.closest&&e.target.closest("button[data-act]");if(b)window.__tap=b},true)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wandering Eric: the EJU and admission guide</title>
@@ -36,9 +87,9 @@ document.addEventListener("click",function(e){if(window.__up)return;var b=e.targ
 <meta name="twitter:title" content="Wandering Eric: EJU and Japan university guide for students from Myanmar">
 <meta name="twitter:description" content="Free EJU and Japan university guide for students from Myanmar: exam dates, 450+ formulas, 750+ universities, 100+ scholarships and Eric's EJU maths classes.">
 <meta name="twitter:image" content="https://wanderingeric.org/og-v1.png">
-<link rel="icon" href="favicon.ico" sizes="32x32">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1499,20 +1550,20 @@ html[lang=ja] :is(.fgroup h3 .e,.pen){display:none}
 </style>
 </head>
 <body>
-<a class="skip" href="#/" data-act="skip">Skip to content</a>
+<a class="skip" href="#main" data-act="skip">Skip to content</a>
 <header class="top">
   <div class="in">
-    <a class="brand" href="#/"><span class="mk" aria-hidden="true"></span><span><b lang="en">Wandering Eric</b><span>EJU and admission guide</span></span></a>
+    <a class="brand" href="/"><span class="mk" aria-hidden="true"></span><span><b lang="en">Wandering Eric</b><span>EJU and admission guide</span></span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#/" data-nav="home"><span>Home</span></a>
-      <a href="#/schools" data-nav="schools"><span>Schools</span></a>
-      <a href="#/study" data-nav="study"><span>Study</span></a>
-      <a href="#/scholarships" data-nav="scholarships"><span>Scholarships</span></a>
-      <a href="#/blog" data-nav="blog"><span>Blog</span></a>
-      <a href="#/faq" data-nav="faq"><span>Questions</span></a>
-      <a href="#/class" data-nav="class"><span>Classes</span></a>
+      <a href="/" data-nav="home"><span>Home</span></a>
+      <a href="/schools" data-nav="schools"><span>Schools</span></a>
+      <a href="/study" data-nav="study"><span>Study</span></a>
+      <a href="/scholarships" data-nav="scholarships"><span>Scholarships</span></a>
+      <a href="/blog" data-nav="blog"><span>Blog</span></a>
+      <a href="/faq" data-nav="faq"><span>Questions</span></a>
+      <a href="/class" data-nav="class"><span>Classes</span></a>
     </nav>
-    <a class="tcls" href="#/class" data-nav="class">Classes</a>
+    <a class="tcls" href="/class" data-nav="class">Classes</a>
     <button class="lbtn" id="lang" data-act="lang" data-v="ja" data-noi18n lang="ja" aria-label="日本語で見る" title="日本語で見る">日本語</button>
     <button class="sbtn" data-act="search" aria-label="Search the guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.6 4.6"/></svg><span class="lbl">Search</span><kbd>/</kbd></button>
     <span id="acct"></span>
@@ -1526,7 +1577,7 @@ html[lang=ja] :is(.fgroup h3 .e,.pen){display:none}
     <div>
       <h2>About this guide</h2>
       <p>I'm Eric, and I teach EJU maths in Osaka. I check the exam dates against JASSO's own pages, last on 28 December 2026, the university list on 29 December 2026 and the scholarships on 29 December 2026. Always confirm with each university's <span lang="ja">募集要項</span> (admissions guidelines) before you apply.</p>
-      <p>Your saved items stay in this browser, and also in your own account if you sign in with Google. Visits are counted without cookies. No ads. <a href="#/privacy">Privacy</a></p>
+      <p>Your saved items stay in this browser, and also in your own account if you sign in with Google. Visits are counted without cookies. No ads. <a href="/privacy">Privacy</a></p>
       <p><a href="https://www.facebook.com/p/Wandering-Eric-61559440529169/" target="_blank" rel="noopener">Wandering Eric on Facebook<span class="sr"> (opens in a new tab)</span></a></p>
     </div>
     <div>
@@ -1544,35 +1595,35 @@ html[lang=ja] :is(.fgroup h3 .e,.pen){display:none}
     <div>
       <h2>This site</h2>
       <ul>
-        <li><a href="#/faq">Questions and answers</a></li>
-        <li><a href="#/schools/match">Find a university that fits</a></li>
-        <li><a href="#/schools/list">Your list</a></li>
-        <li><a href="#/scholarships">Scholarships for students from Myanmar</a></li>
-        <li data-nav="blog"><a href="#/blog">Blog</a></li>
-        <li><a href="#/study/eju/papers">Free past papers</a></li>
-        <li><a href="#/steps">The seven steps</a></li>
-        <li><a href="#/blog/about">About me and contact</a></li>
-        <li><a href="#/class">My EJU maths classes</a></li>
-        <li><a href="#/privacy">Privacy and your account</a></li>
+        <li><a href="/faq">Questions and answers</a></li>
+        <li><a href="/schools/match">Find a university that fits</a></li>
+        <li><a href="/schools/list">Your list</a></li>
+        <li><a href="/scholarships">Scholarships for students from Myanmar</a></li>
+        <li data-nav="blog"><a href="/blog">Blog</a></li>
+        <li><a href="/study/eju/papers">Free past papers</a></li>
+        <li><a href="/steps">The seven steps</a></li>
+        <li><a href="/blog/about">About me and contact</a></li>
+        <li><a href="/class">My EJU maths classes</a></li>
+        <li><a href="/privacy">Privacy and your account</a></li>
       </ul>
     </div>
   </div>
 </footer>
 
 <nav class="tabs" aria-label="Main">
-  <a href="#/" data-nav="home"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></span>Home</a>
-  <a href="#/schools" data-nav="schools"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M4 9.5h16L12 4zM6 9.5V17M10 9.5V17M14 9.5V17M18 9.5V17M4.5 17h15"/></svg></span>Schools</a>
-  <a href="#/study" data-nav="study"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 8h7" stroke-linecap="round"/></svg></span>Study</a>
-  <a href="#/scholarships" data-nav="scholarships"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.6c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11"/><path d="M21.5 9v5.5"/></svg></span>Scholarships</a>
-  <a href="#/blog" data-nav="blog"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h12.5a1 1 0 0 1 1 1V19a1.5 1.5 0 0 0 3 0V9h-3"/><path d="M19 20.5H5.5A1.5 1.5 0 0 1 4 19V4.5"/><path d="M7.5 8.5h6.5M7.5 12h6.5M7.5 15.5h4"/></svg></span>Blog</a>
-  <a href="#/faq" data-nav="faq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M9.4 9.6a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2"/><path d="M12 17.1v.1"/></svg></span>Questions</a>
+  <a href="/" data-nav="home"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></span>Home</a>
+  <a href="/schools" data-nav="schools"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M4 9.5h16L12 4zM6 9.5V17M10 9.5V17M14 9.5V17M18 9.5V17M4.5 17h15"/></svg></span>Schools</a>
+  <a href="/study" data-nav="study"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 8h7" stroke-linecap="round"/></svg></span>Study</a>
+  <a href="/scholarships" data-nav="scholarships"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.6c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11"/><path d="M21.5 9v5.5"/></svg></span>Scholarships</a>
+  <a href="/blog" data-nav="blog"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h12.5a1 1 0 0 1 1 1V19a1.5 1.5 0 0 0 3 0V9h-3"/><path d="M19 20.5H5.5A1.5 1.5 0 0 1 4 19V4.5"/><path d="M7.5 8.5h6.5M7.5 12h6.5M7.5 15.5h4"/></svg></span>Blog</a>
+  <a href="/faq" data-nav="faq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M9.4 9.6a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2"/><path d="M12 17.1v.1"/></svg></span>Questions</a>
 </nav>
 <div id="ovl"></div>
 <div id="dlg"></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
-var DATA_JSON = {"CHECKED": "2026-09-26", "SRC": {"schedule": "https://www.jasso.go.jp/ryugaku/eju/schedule.html", "guide": "https://www.jasso.go.jp/ryugaku/eju/about/eju_guide/2026.html", "subjects": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/subject.html", "answers": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/ans_method.html", "fee": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/examination_fee.html", "touka": "https://www.jasso.go.jp/ryugaku/eju/about/score/touka.html", "syllabus": "https://www.jasso.go.jp/ryugaku/eju/examinee/syllabus/index.html", "mathsyl": "https://www.jasso.go.jp/ryugaku/eju/examinee/syllabus/mathematics.html", "revision": "https://www.jasso.go.jp/ryugaku/eju/about/revision/rev_basic.html", "course": "https://www.jasso.go.jp/faq/ryugaku/eju/application_japan/1201436_2760.html", "past": "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/index.html", "useNP": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/uni_national.html", "usePriv": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/uni_private.html", "useAll": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/index.html", "pre": "https://www.jasso.go.jp/ryugaku/eju/examinee/prearrival/uni_national.html", "preScore": "https://www.jasso.go.jp/ryugaku/eju/examinee/prearrival/required_score.html", "online": "https://www.jasso.go.jp/ryugaku/eju/ejuonline/application/index.html", "shoreihi": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/about.html", "yoyakuEju": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/yoyaku_eju/index.html", "yoyakuPre": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/yoyaku_tonichimae.html", "overseas": "https://www.jasso.go.jp/ryugaku/eju/examinee/contact/asia.html", "popular": "https://www.studyinjapan.go.jp/ja/statistics/enrollment/data/2605291000.html", "popularPdf": "https://www.studyinjapan.go.jp/ja/_mt/2026/05/data2025z.pdf", "natFees": "https://laws.e-gov.go.jp/law/416M60000080016", "utFees": "https://www.u-tokyo.ac.jp/ja/admissions/tuition-fees/e03.html", "privFees": "https://www.mext.go.jp/a_menu/koutou/shinkou/07021403/1412031_00006.htm", "living": "https://www.studyinjapan.go.jp/ja/statistics/daily-life/data/2410311100.html", "work": "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html", "mext": "https://www.mext.go.jp/a_menu/koutou/ryugaku/06032818.htm", "student": "https://www.moj.go.jp/isa/applications/status/student.html", "coe": "https://www.moj.go.jp/isa/applications/procedures/16-1.html", "coeDigital": "https://www.moj.go.jp/isa/applications/procedures/10_00136.html", "nic": "https://www.nicjp.niad.ac.jp/en/qa/jp_system/recognized_institution.html", "nicBranch": "https://www.nicjp.niad.ac.jp/en/qa/jp_system/japan_branch_campus.html"}, "SESSIONS": [{"label": "June 2026", "exam": "2026-06-21", "open": "2026-02-16", "close": "2026-03-12", "voucher": "2026-05-22", "results": "2026-07-28"}, {"label": "November 2026", "exam": "2026-11-08", "open": "2026-07-06", "close": "2026-07-30", "voucher": "2026-10-16", "results": "2026-12-15"}, {"label": "June 2027", "exam": "2027-06-20", "open": "2027-02-15", "close": "2027-03-11", "voucher": "2027-05-21", "results": "2027-07-27"}, {"label": "November 2027", "exam": "2027-11-14", "open": "2027-07-12", "close": "2027-08-05", "voucher": "2027-10-22", "results": "2027-12-21"}], "SUBJECTS": [{"jp": "日本語", "en": "Japanese as a Foreign Language", "range": "0 to 400, plus 0 to 50 for writing", "detail": "Reading, listening and listening-reading are scored together out of 400. The writing task (記述) is scored separately out of 50.", "lang": "Japanese only"}, {"jp": "理科", "en": "Science", "range": "0 to 100 per subject", "detail": "Two of physics, chemistry and biology. Your faculty decides which two.", "lang": "Japanese or English"}, {"jp": "総合科目", "en": "Japan and the World", "range": "0 to 200", "detail": "Politics, economics, geography and history. Usually asked for by humanities faculties.", "lang": "Japanese or English"}, {"jp": "数学", "en": "Mathematics", "range": "0 to 200", "detail": "Course 1 (数学Iと数学A, Maths I and A) or Course 2 (数学I、II、III、A、B、C, Maths I to III and A to C). Science and engineering faculties usually ask for Course 2.", "lang": "Japanese or English"}], "RULES": [["Science or Japan and the World, never both.", "You cannot sit Science and Japan and the World in the same sitting.", "guide"], ["Choose your maths course on the answer sheet.", "You register only for “Mathematics”. On the day, mark Course 1 or Course 2 on the answer sheet and circle it. If it isn’t marked correctly, the paper isn’t scored.", "course"], ["Pick the question language when you apply.", "Every subject except Japanese can be sat in Japanese or English. Check which one your universities accept first.", "guide"], ["Scores are equated, not raw.", "Results are placed on a common scale so different sittings can be compared. Your score is not a percentage, and the writing task is the only part marked directly.", "touka"]], "PAPERS": [["2021", "1", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2021_1.html"], ["2020", "2", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2020_2.html"], ["2019", "1", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2019_1.html"], ["2018", "2", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2018_2.html"], ["2018", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2018_1.html"], ["2017", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2017_2.html"], ["2017", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2017_1.html"], ["2016", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2016_2.html"], ["2016", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2016_1.html"], ["2015", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2015_2.html"], ["2015", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2015_1.html"], ["2014", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2014_2.html"], ["2014", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2014_1.html"], ["2013", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2013_2.html"], ["2013", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2013_1.html"], ["2012", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2012_2.html"], ["2012", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2012_1.html"], ["2011", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2011_2.html"], ["2011", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2011_1.html"], ["2010", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2010_1.html"]], "PRACTICE": [{"tex": "The vertex of $y=x^2-4x+1$ is $\\left(\\,\\boxed{\\mathrm{A}}\\,,\\ \\boxed{\\mathrm{B}}\\boxed{\\mathrm{C}}\\,\\right)$.", "ans": ["2", "-", "3"], "why": "y = (x − 2)² − 3, so the vertex is (2, −3). BC is not a two-digit number here: B is the minus sign and C is 3. Each box holds exactly one mark."}, {"tex": "Solve $3x+2=-4x+1$. Then $x=\\dfrac{\\boxed{\\mathrm{A}}\\boxed{\\mathrm{B}}}{\\boxed{\\mathrm{C}}}$.", "ans": ["-", "1", "7"], "why": "7x = −1, so x = −1/7. The sign always goes on the numerator, and fractions must be fully reduced."}, {"tex": "Simplify: $\\sqrt{72}=\\boxed{\\mathrm{A}}\\sqrt{\\boxed{\\mathrm{B}}}$", "ans": ["6", "2"], "why": "72 = 36 × 2, so √72 = 6√2. The number left inside the root must be as small as possible: 3√8 would be marked wrong."}, {"tex": "Evaluate: ${}_5\\mathrm{C}_2+{}_5\\mathrm{P}_2=\\boxed{\\mathrm{A}}\\boxed{\\mathrm{B}}$", "ans": ["3", "0"], "why": "₅C₂ = 10 and ₅P₂ = 20, so the answer is 30. Here AB really is a two-digit number."}, {"tex": "On $2\\le x\\le 4$, the minimum of $y=x^2-2x$ is $\\boxed{\\mathrm{A}}$.", "ans": ["0"], "why": "The vertex is at x = 1, outside the range. The function is increasing on 2 ≤ x ≤ 4, so the minimum is at x = 2: y = 0."}], "ELIG": [["visa", "Is your residence status 「留学」 (Student), or will it be when you enrol in Japan?", "Still abroad and coming on a Student visa? Answer yes. Family stay, dependant and other statuses are excluded."], ["shihi", "Are you privately financed, not on a government scholarship?", ""], ["lang", "EJU Japanese 200 or above, or JLPT N2 or above, or CEFR B2 in English?", "The EJU score is reading, listening and listening-reading combined, out of 400. Language schools, 留学生別科 (Japanese courses run by a university) and university preparatory courses don't need this: answer yes if you go to one."], ["gpa", "Is your GPA coefficient (成績評価係数) 2.30 or above?", "Last year's grades. Your school calculates this."], ["money", "Is money sent from home ¥90,000 a month or less on average?", "Tuition is not counted. Rent is."], ["income", "If a supporter in Japan pays for you, is their yearly income under ¥5,000,000?", "Answer yes if you have no supporter in Japan."]], "JOURNEY": [{"t": "Learn how the EJU works", "s": "Two sittings a year, no pass mark, and an answer sheet that surprises most people the first time.", "tasks": [["See the exam dates", "#/study/eju/dates"], ["Practise the answer sheet", "#/study/eju/answers"], ["Try a free past paper", "#/study/eju/papers"]]}, {"t": "Choose your universities early", "s": "Your universities decide which subjects you sit and which maths course. Choose them before you choose your subjects, and save the ones you like to your list.", "tasks": [["Search every university in Japan", "#/schools"], ["Answer seven questions to find a fit", "#/schools/match"], ["See where you can apply from abroad", "#/schools/pre"]]}, {"t": "Study for the subjects they ask for", "s": "Formulas, free official past papers, and the Japanese words that science and admissions pages use.", "tasks": [["Formulas for maths, physics and chemistry", "#/study"], ["Past papers, free from JASSO", "#/study/eju/papers"], ["Words you will meet", "#/study/terms"]]}, {"t": "Register and sit the EJU", "s": "Applications close months before the exam. The JASSO scholarship reservation is ticked on this same form.", "and": true, "tasks": [["Application windows and dates", "#/study/eju/dates"], ["Check the scholarship criteria before you apply", "#/scholarships/check"]]}, {"t": "Prepare your application", "s": "Documents take weeks, especially translations. Start them before you write anything.", "tasks": [["Documents checklist", "#/study/apply"], ["Write your statement of purpose", "#/study/apply/statement"]]}, {"t": "Take the university's own exam", "s": "Most universities add an interview, an essay, or a test of their own after the EJU.", "tasks": [["Practise the interview", "#/study/apply/interview"], ["Practise the essay", "#/study/apply/essay"]]}, {"t": "Find the money", "s": "The scholarships a student from Myanmar can apply for, before leaving or once in Japan, and whether you meet JASSO's criteria.", "tasks": [["Find scholarships you can apply for", "#/scholarships"], ["Check yourself against the JASSO criteria", "#/scholarships/check"], ["Read how MEXT works from Myanmar", "#/scholarships/guide"]]}], "FAQ": [["Do I send my EJU scores to universities myself?", "Usually not. Universities look up your scores through JASSO using the examinee number on your application, so that number must be exactly right. Some also ask for a copy of your examinee voucher or score report. The 募集要項 (admissions guidelines) says which."], ["How long can I use a score?", "Up to two years, but each university decides which sittings it accepts. The 募集要項 (admissions guidelines) lists them."], ["Can I sit the EJU more than once?", "Yes. It runs twice a year, in June and November. Which result counts is each university's rule."], ["Is there a pass mark?", "No. The EJU has no pass or fail. Each university decides what it wants, and expectations differ enormously between faculties."], ["Why isn't my score a percentage?", "Scores are equated: placed on a common scale so that the same number means the same level in every sitting, even if one paper was harder. Only the Japanese writing task is marked directly."], ["When do I choose Course 1 or Course 2 maths?", "On the day. You register only for “Mathematics”, then mark your course on the answer sheet and circle it. If it isn't marked correctly the paper isn't scored. Which course to take depends on what your universities require."], ["Can I sit Science and Japan and the World?", "Not both. You take one or the other, depending on what your universities ask for."], ["Can I take the exam in English?", "Every subject except Japanese can be taken in Japanese or English. You choose when you apply, so check first which your universities accept."], ["How do maths answers work?", "Each boxed letter (A, B, C and so on) is one mark: a minus sign or a single digit. Put signs on the numerator, reduce fractions fully, and keep the number inside a root as small as possible. The answer sheet trainer in Study, under EJU practice, lets you practise."], ["When do EJU results come out?", "About five weeks after each exam, on EJU Online, at 00:00 Japan time. Results of the November 2026 exam were set for 15 December 2026. For the June 2027 exam JASSO plans 27 July 2027."], ["I missed the November 2026 exam. What now?", "The next exam is on 20 June 2027. Applications are open from 15 February to 11 March 2027, on EJU Online. After that comes the exam on 14 November 2027."], ["Do I need the JLPT as well?", "Sometimes. Some faculties ask for it alongside the EJU, and the JASSO scholarship accepts either an EJU Japanese score of 200 or JLPT N2 as its language requirement."], ["What is pre-arrival admission?", "Some schools admit you on your EJU results while you are still in your home country, so you don't have to fly to Japan to sit an entrance exam. JASSO publishes the list; the Schools page shows it."], ["How much does the EJU cost?", "Fees differ for one subject and for two or more, and again for overseas sites. JASSO's fee page has the current amounts."], ["Where can I sit the exam?", "In Japan it runs in 17 prefectures. It also runs at overseas sites in Asia, each organised by a local partner with its own deadlines."], ["Did the syllabus change?", "From June 2026, Science, Japan and the World, and Mathematics follow revised syllabuses matched to Japan's new high-school curriculum. JASSO says the content itself did not substantially change."], ["Are past papers free?", "Twenty sittings from 2010 to 2021 are free on JASSO with answers. The four most recent don't include Japanese or Japan and the World yet. Newer papers are sold as books."], ["Are these really all the universities in Japan?", "The Schools page lists every national, public and private university that I could confirm is taking students for April 2027, plus graduate-only universities and one foreign university campus. Universities that teach only by correspondence, and those that have stopped taking new students, are left out. Each entry links to its official site, and most also to its record on NIC-Japan, the government's register of recognised institutions."], ["What does “Uses the EJU” mean on the Schools page?", "The university is on one of JASSO's lists of schools that use the EJU, updated in October 2026 (national and public) and December 2026 (private). It does not tell you which faculties use it or which subjects they want. The 募集要項 (admissions guidelines) does."], ["Do I need to speak Japanese to study at a Japanese university?", "For most degrees, yes. Some universities also offer degrees taught in English, with their own application and usually without the EJU. The “Some programmes in English” filter is a starting point, but check that the programme is an undergraduate degree taught fully in English."], ["What is the difference between the EJU and the JLPT?", "The JLPT only tests Japanese, at five levels from N5 to N1. The EJU is an admissions exam: Japanese plus the academic subjects your university asks for. Some universities want both, some accept either for Japanese."], ["Can I work part-time while I study?", "Yes, once you have permission to work (資格外活動許可): up to 28 hours a week, and up to 8 hours a day during your school's long holidays. New students can apply at the airport when they first arrive."], ["When does the academic year start?", "April, for most undergraduate programmes. Some universities also have a September or October start, mostly for programmes taught in English."], ["What is a 専門学校 (vocational school), and should I consider one?", "A vocational school: two to four years of hands-on training for a specific job, such as IT, design, cooking or care work. Most ask international applicants for Japanese at around JLPT N2, or a set period at a Japanese language school, rather than the EJU. It is a different path from a university degree, so compare where each leads before you choose."], ["Why is a university I know missing, or under a new name?", "Several universities change their names in April 2027, and others have merged or stopped taking new students. Each renamed university shows its old name, so searching for either name finds it."], ["How much does a year cost?", "National universities charge a standard ¥535,800 a year plus ¥282,000 when you enrol, and may charge up to 20% more. Private universities averaged ¥968,069 in tuition for students starting in 2025, plus other fees. Each university's 募集要項 (admissions guidelines) gives its exact fees, and Scholarships shows the help that pays them."], ["Which scholarships can I apply for while still in Myanmar?", "A few. The MEXT scholarship through the Embassy and MAJA each April, JASSO's EJU reservation (tick the box when you register for the EJU in Yangon), exchange support through your university's partner agreement, and some master's scholarships such as ADB's and the World Bank's. Most others are applied for after you enrol in Japan. The Scholarships page lets you filter by where you apply from."], ["When do most scholarships take applications?", "Most private and local scholarships are applied for through your school after you enrol, often between March and May. Ask your school's international office early which ones it recommends students for, because many only take students from schools they choose."], ["Do I need an account to use this site?", "No. Everything works without one, and what you save stays in your browser. If you sign in with Google, your saved universities and scholarships, formula progress, starred words, and ticks are kept in your account as well, so your phone and laptop show the same. Nothing you save is public, and you can delete it all from the account menu."], ["Can I read the blog in Burmese?", "Yes. Most posts are written in Burmese, with some in English or Japanese, and the Blog page lets you show one language at a time. Burmese posts use Unicode fonts, so they display correctly on any modern phone or computer without a Zawgyi font."]], "CHECKED_SCHOOLS": "2026-12-29", "TOP30": [["早稲田大学", 5541], ["東京大学", 4922], ["立命館大学", 3386], ["日本経済大学", 2948], ["立命館アジア太平洋大学", 2927], ["京都大学", 2836], ["東京福祉大学", 2744], ["大阪大学", 2644], ["九州大学", 2618], ["東海大学", 2453], ["京都情報大学院大学", 2389], ["東京科学大学", 2334], ["筑波大学", 2298], ["日本大学", 2287], ["東北大学", 2274], ["慶應義塾大学", 2195], ["北海道大学", 2052], ["名古屋大学", 2034], ["広島大学", 1919], ["東洋大学", 1810], ["東京国際大学", 1601], ["明治大学", 1596], ["拓殖大学", 1581], ["上智大学", 1503], ["帝京大学", 1405], ["関西大学", 1374], ["神戸大学", 1339], ["同志社大学", 1279], ["京都精華大学", 1207], ["大阪経済法科大学", 1194]], "UG15": ["立命館アジア太平洋大学", "日本経済大学", "早稲田大学", "東海大学", "立命館大学", "東京国際大学", "東京福祉大学", "日本大学", "東洋大学", "拓殖大学", "帝京大学", "京都精華大学", "流通科学大学", "明治大学", "大阪経済法科大学"], "UG5_2025": [["立命館アジア太平洋大学", 2809], ["東海大学", 2093], ["東京福祉大学", 2048], ["立命館大学", 1871], ["早稲田大学", 1846]], "SUBJ_FIELD": {"e": "Japanese, Maths Course 2, and Science (usually physics and chemistry).", "i": "Japanese, Maths Course 2, and Science (usually physics and chemistry).", "s": "Japanese, Maths Course 2, and Science (the two sciences closest to the course).", "m": "Japanese, Maths Course 2, and Science (chemistry with biology or physics).", "g": "Japanese, Maths Course 2, and Science (usually chemistry and biology).", "h": "Japanese and Science, often with maths. Nursing and health courses vary more than most.", "b": "Japanese, Japan and the World, and Maths Course 1. Some economics faculties ask for Course 2.", "l": "Japanese, Japan and the World, and often Maths Course 1.", "u": "Japanese, Japan and the World, and often Maths Course 1.", "n": "Japanese and Japan and the World, sometimes with Maths Course 1.", "d": "Japanese, then Japan and the World or Science depending on the course.", "a": "Japanese, often with a portfolio, audition or practical test of their own."}, "MONEY": {"natTuition": 535800, "natAdmission": 282000, "natCap": 642960, "privTuition": 968069, "privAdmission": 240365, "privFacilities": 172550, "privFirstYear": 1507647, "spend": 170000, "rent": 41000, "rentKanto": 51000}};
+var DATA_JSON = {"CHECKED": "2026-09-26", "SRC": {"schedule": "https://www.jasso.go.jp/ryugaku/eju/schedule.html", "guide": "https://www.jasso.go.jp/ryugaku/eju/about/eju_guide/2026.html", "subjects": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/subject.html", "answers": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/ans_method.html", "fee": "https://www.jasso.go.jp/ryugaku/eju/examinee/procedure/examination_fee.html", "touka": "https://www.jasso.go.jp/ryugaku/eju/about/score/touka.html", "syllabus": "https://www.jasso.go.jp/ryugaku/eju/examinee/syllabus/index.html", "mathsyl": "https://www.jasso.go.jp/ryugaku/eju/examinee/syllabus/mathematics.html", "revision": "https://www.jasso.go.jp/ryugaku/eju/about/revision/rev_basic.html", "course": "https://www.jasso.go.jp/faq/ryugaku/eju/application_japan/1201436_2760.html", "past": "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/index.html", "useNP": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/uni_national.html", "usePriv": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/uni_private.html", "useAll": "https://www.jasso.go.jp/ryugaku/eju/examinee/use/index.html", "pre": "https://www.jasso.go.jp/ryugaku/eju/examinee/prearrival/uni_national.html", "preScore": "https://www.jasso.go.jp/ryugaku/eju/examinee/prearrival/required_score.html", "online": "https://www.jasso.go.jp/ryugaku/eju/ejuonline/application/index.html", "shoreihi": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/about.html", "yoyakuEju": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/yoyaku_eju/index.html", "yoyakuPre": "https://www.jasso.go.jp/ryugaku/scholarship_j/shoreihi/yoyaku_tonichimae.html", "overseas": "https://www.jasso.go.jp/ryugaku/eju/examinee/contact/asia.html", "popular": "https://www.studyinjapan.go.jp/ja/statistics/enrollment/data/2605291000.html", "popularPdf": "https://www.studyinjapan.go.jp/ja/_mt/2026/05/data2025z.pdf", "natFees": "https://laws.e-gov.go.jp/law/416M60000080016", "utFees": "https://www.u-tokyo.ac.jp/ja/admissions/tuition-fees/e03.html", "privFees": "https://www.mext.go.jp/a_menu/koutou/shinkou/07021403/1412031_00006.htm", "living": "https://www.studyinjapan.go.jp/ja/statistics/daily-life/data/2410311100.html", "work": "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html", "mext": "https://www.mext.go.jp/a_menu/koutou/ryugaku/06032818.htm", "student": "https://www.moj.go.jp/isa/applications/status/student.html", "coe": "https://www.moj.go.jp/isa/applications/procedures/16-1.html", "coeDigital": "https://www.moj.go.jp/isa/applications/procedures/10_00136.html", "nic": "https://www.nicjp.niad.ac.jp/en/qa/jp_system/recognized_institution.html", "nicBranch": "https://www.nicjp.niad.ac.jp/en/qa/jp_system/japan_branch_campus.html"}, "SESSIONS": [{"label": "June 2026", "exam": "2026-06-21", "open": "2026-02-16", "close": "2026-03-12", "voucher": "2026-05-22", "results": "2026-07-28"}, {"label": "November 2026", "exam": "2026-11-08", "open": "2026-07-06", "close": "2026-07-30", "voucher": "2026-10-16", "results": "2026-12-15"}, {"label": "June 2027", "exam": "2027-06-20", "open": "2027-02-15", "close": "2027-03-11", "voucher": "2027-05-21", "results": "2027-07-27"}, {"label": "November 2027", "exam": "2027-11-14", "open": "2027-07-12", "close": "2027-08-05", "voucher": "2027-10-22", "results": "2027-12-21"}], "SUBJECTS": [{"jp": "日本語", "en": "Japanese as a Foreign Language", "range": "0 to 400, plus 0 to 50 for writing", "detail": "Reading, listening and listening-reading are scored together out of 400. The writing task (記述) is scored separately out of 50.", "lang": "Japanese only"}, {"jp": "理科", "en": "Science", "range": "0 to 100 per subject", "detail": "Two of physics, chemistry and biology. Your faculty decides which two.", "lang": "Japanese or English"}, {"jp": "総合科目", "en": "Japan and the World", "range": "0 to 200", "detail": "Politics, economics, geography and history. Usually asked for by humanities faculties.", "lang": "Japanese or English"}, {"jp": "数学", "en": "Mathematics", "range": "0 to 200", "detail": "Course 1 (数学Iと数学A, Maths I and A) or Course 2 (数学I、II、III、A、B、C, Maths I to III and A to C). Science and engineering faculties usually ask for Course 2.", "lang": "Japanese or English"}], "RULES": [["Science or Japan and the World, never both.", "You cannot sit Science and Japan and the World in the same sitting.", "guide"], ["Choose your maths course on the answer sheet.", "You register only for “Mathematics”. On the day, mark Course 1 or Course 2 on the answer sheet and circle it. If it isn’t marked correctly, the paper isn’t scored.", "course"], ["Pick the question language when you apply.", "Every subject except Japanese can be sat in Japanese or English. Check which one your universities accept first.", "guide"], ["Scores are equated, not raw.", "Results are placed on a common scale so different sittings can be compared. Your score is not a percentage, and the writing task is the only part marked directly.", "touka"]], "PAPERS": [["2021", "1", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2021_1.html"], ["2020", "2", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2020_2.html"], ["2019", "1", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2019_1.html"], ["2018", "2", 1, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2018_2.html"], ["2018", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2018_1.html"], ["2017", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2017_2.html"], ["2017", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2017_1.html"], ["2016", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2016_2.html"], ["2016", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2016_1.html"], ["2015", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2015_2.html"], ["2015", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2015_1.html"], ["2014", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2014_2.html"], ["2014", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2014_1.html"], ["2013", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2013_2.html"], ["2013", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2013_1.html"], ["2012", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2012_2.html"], ["2012", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2012_1.html"], ["2011", "2", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2011_2.html"], ["2011", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2011_1.html"], ["2010", "1", 0, "https://www.jasso.go.jp/ryugaku/eju/examinee/pastpaper_sample/pastpaper_2010_1.html"]], "PRACTICE": [{"tex": "The vertex of $y=x^2-4x+1$ is $\\left(\\,\\boxed{\\mathrm{A}}\\,,\\ \\boxed{\\mathrm{B}}\\boxed{\\mathrm{C}}\\,\\right)$.", "ans": ["2", "-", "3"], "why": "y = (x − 2)² − 3, so the vertex is (2, −3). BC is not a two-digit number here: B is the minus sign and C is 3. Each box holds exactly one mark."}, {"tex": "Solve $3x+2=-4x+1$. Then $x=\\dfrac{\\boxed{\\mathrm{A}}\\boxed{\\mathrm{B}}}{\\boxed{\\mathrm{C}}}$.", "ans": ["-", "1", "7"], "why": "7x = −1, so x = −1/7. The sign always goes on the numerator, and fractions must be fully reduced."}, {"tex": "Simplify: $\\sqrt{72}=\\boxed{\\mathrm{A}}\\sqrt{\\boxed{\\mathrm{B}}}$", "ans": ["6", "2"], "why": "72 = 36 × 2, so √72 = 6√2. The number left inside the root must be as small as possible: 3√8 would be marked wrong."}, {"tex": "Evaluate: ${}_5\\mathrm{C}_2+{}_5\\mathrm{P}_2=\\boxed{\\mathrm{A}}\\boxed{\\mathrm{B}}$", "ans": ["3", "0"], "why": "₅C₂ = 10 and ₅P₂ = 20, so the answer is 30. Here AB really is a two-digit number."}, {"tex": "On $2\\le x\\le 4$, the minimum of $y=x^2-2x$ is $\\boxed{\\mathrm{A}}$.", "ans": ["0"], "why": "The vertex is at x = 1, outside the range. The function is increasing on 2 ≤ x ≤ 4, so the minimum is at x = 2: y = 0."}], "ELIG": [["visa", "Is your residence status 「留学」 (Student), or will it be when you enrol in Japan?", "Still abroad and coming on a Student visa? Answer yes. Family stay, dependant and other statuses are excluded."], ["shihi", "Are you privately financed, not on a government scholarship?", ""], ["lang", "EJU Japanese 200 or above, or JLPT N2 or above, or CEFR B2 in English?", "The EJU score is reading, listening and listening-reading combined, out of 400. Language schools, 留学生別科 (Japanese courses run by a university) and university preparatory courses don't need this: answer yes if you go to one."], ["gpa", "Is your GPA coefficient (成績評価係数) 2.30 or above?", "Last year's grades. Your school calculates this."], ["money", "Is money sent from home ¥90,000 a month or less on average?", "Tuition is not counted. Rent is."], ["income", "If a supporter in Japan pays for you, is their yearly income under ¥5,000,000?", "Answer yes if you have no supporter in Japan."]], "JOURNEY": [{"t": "Learn how the EJU works", "s": "Two sittings a year, no pass mark, and an answer sheet that surprises most people the first time.", "tasks": [["See the exam dates", "/study/eju/dates"], ["Practise the answer sheet", "/study/eju/answers"], ["Try a free past paper", "/study/eju/papers"]]}, {"t": "Choose your universities early", "s": "Your universities decide which subjects you sit and which maths course. Choose them before you choose your subjects, and save the ones you like to your list.", "tasks": [["Search every university in Japan", "/schools"], ["Answer seven questions to find a fit", "/schools/match"], ["See where you can apply from abroad", "/schools/pre"]]}, {"t": "Study for the subjects they ask for", "s": "Formulas, free official past papers, and the Japanese words that science and admissions pages use.", "tasks": [["Formulas for maths, physics and chemistry", "/study"], ["Past papers, free from JASSO", "/study/eju/papers"], ["Words you will meet", "/study/terms"]]}, {"t": "Register and sit the EJU", "s": "Applications close months before the exam. The JASSO scholarship reservation is ticked on this same form.", "and": true, "tasks": [["Application windows and dates", "/study/eju/dates"], ["Check the scholarship criteria before you apply", "/scholarships/check"]]}, {"t": "Prepare your application", "s": "Documents take weeks, especially translations. Start them before you write anything.", "tasks": [["Documents checklist", "/study/apply"], ["Write your statement of purpose", "/study/apply/statement"]]}, {"t": "Take the university's own exam", "s": "Most universities add an interview, an essay, or a test of their own after the EJU.", "tasks": [["Practise the interview", "/study/apply/interview"], ["Practise the essay", "/study/apply/essay"]]}, {"t": "Find the money", "s": "The scholarships a student from Myanmar can apply for, before leaving or once in Japan, and whether you meet JASSO's criteria.", "tasks": [["Find scholarships you can apply for", "/scholarships"], ["Check yourself against the JASSO criteria", "/scholarships/check"], ["Read how MEXT works from Myanmar", "/scholarships/guide"]]}], "FAQ": [["Do I send my EJU scores to universities myself?", "Usually not. Universities look up your scores through JASSO using the examinee number on your application, so that number must be exactly right. Some also ask for a copy of your examinee voucher or score report. The 募集要項 (admissions guidelines) says which."], ["How long can I use a score?", "Up to two years, but each university decides which sittings it accepts. The 募集要項 (admissions guidelines) lists them."], ["Can I sit the EJU more than once?", "Yes. It runs twice a year, in June and November. Which result counts is each university's rule."], ["Is there a pass mark?", "No. The EJU has no pass or fail. Each university decides what it wants, and expectations differ enormously between faculties."], ["Why isn't my score a percentage?", "Scores are equated: placed on a common scale so that the same number means the same level in every sitting, even if one paper was harder. Only the Japanese writing task is marked directly."], ["When do I choose Course 1 or Course 2 maths?", "On the day. You register only for “Mathematics”, then mark your course on the answer sheet and circle it. If it isn't marked correctly the paper isn't scored. Which course to take depends on what your universities require."], ["Can I sit Science and Japan and the World?", "Not both. You take one or the other, depending on what your universities ask for."], ["Can I take the exam in English?", "Every subject except Japanese can be taken in Japanese or English. You choose when you apply, so check first which your universities accept."], ["How do maths answers work?", "Each boxed letter (A, B, C and so on) is one mark: a minus sign or a single digit. Put signs on the numerator, reduce fractions fully, and keep the number inside a root as small as possible. The answer sheet trainer in Study, under EJU practice, lets you practise."], ["When do EJU results come out?", "About five weeks after each exam, on EJU Online, at 00:00 Japan time. Results of the November 2026 exam were set for 15 December 2026. For the June 2027 exam JASSO plans 27 July 2027."], ["I missed the November 2026 exam. What now?", "The next exam is on 20 June 2027. Applications are open from 15 February to 11 March 2027, on EJU Online. After that comes the exam on 14 November 2027."], ["Do I need the JLPT as well?", "Sometimes. Some faculties ask for it alongside the EJU, and the JASSO scholarship accepts either an EJU Japanese score of 200 or JLPT N2 as its language requirement."], ["What is pre-arrival admission?", "Some schools admit you on your EJU results while you are still in your home country, so you don't have to fly to Japan to sit an entrance exam. JASSO publishes the list; the Schools page shows it."], ["How much does the EJU cost?", "Fees differ for one subject and for two or more, and again for overseas sites. JASSO's fee page has the current amounts."], ["Where can I sit the exam?", "In Japan it runs in 17 prefectures. It also runs at overseas sites in Asia, each organised by a local partner with its own deadlines."], ["Did the syllabus change?", "From June 2026, Science, Japan and the World, and Mathematics follow revised syllabuses matched to Japan's new high-school curriculum. JASSO says the content itself did not substantially change."], ["Are past papers free?", "Twenty sittings from 2010 to 2021 are free on JASSO with answers. The four most recent don't include Japanese or Japan and the World yet. Newer papers are sold as books."], ["Are these really all the universities in Japan?", "The Schools page lists every national, public and private university that I could confirm is taking students for April 2027, plus graduate-only universities and one foreign university campus. Universities that teach only by correspondence, and those that have stopped taking new students, are left out. Each entry links to its official site, and most also to its record on NIC-Japan, the government's register of recognised institutions."], ["What does “Uses the EJU” mean on the Schools page?", "The university is on one of JASSO's lists of schools that use the EJU, updated in October 2026 (national and public) and December 2026 (private). It does not tell you which faculties use it or which subjects they want. The 募集要項 (admissions guidelines) does."], ["Do I need to speak Japanese to study at a Japanese university?", "For most degrees, yes. Some universities also offer degrees taught in English, with their own application and usually without the EJU. The “Some programmes in English” filter is a starting point, but check that the programme is an undergraduate degree taught fully in English."], ["What is the difference between the EJU and the JLPT?", "The JLPT only tests Japanese, at five levels from N5 to N1. The EJU is an admissions exam: Japanese plus the academic subjects your university asks for. Some universities want both, some accept either for Japanese."], ["Can I work part-time while I study?", "Yes, once you have permission to work (資格外活動許可): up to 28 hours a week, and up to 8 hours a day during your school's long holidays. New students can apply at the airport when they first arrive."], ["When does the academic year start?", "April, for most undergraduate programmes. Some universities also have a September or October start, mostly for programmes taught in English."], ["What is a 専門学校 (vocational school), and should I consider one?", "A vocational school: two to four years of hands-on training for a specific job, such as IT, design, cooking or care work. Most ask international applicants for Japanese at around JLPT N2, or a set period at a Japanese language school, rather than the EJU. It is a different path from a university degree, so compare where each leads before you choose."], ["Why is a university I know missing, or under a new name?", "Several universities change their names in April 2027, and others have merged or stopped taking new students. Each renamed university shows its old name, so searching for either name finds it."], ["How much does a year cost?", "National universities charge a standard ¥535,800 a year plus ¥282,000 when you enrol, and may charge up to 20% more. Private universities averaged ¥968,069 in tuition for students starting in 2025, plus other fees. Each university's 募集要項 (admissions guidelines) gives its exact fees, and Scholarships shows the help that pays them."], ["Which scholarships can I apply for while still in Myanmar?", "A few. The MEXT scholarship through the Embassy and MAJA each April, JASSO's EJU reservation (tick the box when you register for the EJU in Yangon), exchange support through your university's partner agreement, and some master's scholarships such as ADB's and the World Bank's. Most others are applied for after you enrol in Japan. The Scholarships page lets you filter by where you apply from."], ["When do most scholarships take applications?", "Most private and local scholarships are applied for through your school after you enrol, often between March and May. Ask your school's international office early which ones it recommends students for, because many only take students from schools they choose."], ["Do I need an account to use this site?", "No. Everything works without one, and what you save stays in your browser. If you sign in with Google, your saved universities and scholarships, formula progress, starred words, and ticks are kept in your account as well, so your phone and laptop show the same. Nothing you save is public, and you can delete it all from the account menu."], ["Can I read the blog in Burmese?", "Yes. Most posts are written in Burmese, with some in English or Japanese, and the Blog page lets you show one language at a time. Burmese posts use Unicode fonts, so they display correctly on any modern phone or computer without a Zawgyi font."]], "CHECKED_SCHOOLS": "2026-12-29", "TOP30": [["早稲田大学", 5541], ["東京大学", 4922], ["立命館大学", 3386], ["日本経済大学", 2948], ["立命館アジア太平洋大学", 2927], ["京都大学", 2836], ["東京福祉大学", 2744], ["大阪大学", 2644], ["九州大学", 2618], ["東海大学", 2453], ["京都情報大学院大学", 2389], ["東京科学大学", 2334], ["筑波大学", 2298], ["日本大学", 2287], ["東北大学", 2274], ["慶應義塾大学", 2195], ["北海道大学", 2052], ["名古屋大学", 2034], ["広島大学", 1919], ["東洋大学", 1810], ["東京国際大学", 1601], ["明治大学", 1596], ["拓殖大学", 1581], ["上智大学", 1503], ["帝京大学", 1405], ["関西大学", 1374], ["神戸大学", 1339], ["同志社大学", 1279], ["京都精華大学", 1207], ["大阪経済法科大学", 1194]], "UG15": ["立命館アジア太平洋大学", "日本経済大学", "早稲田大学", "東海大学", "立命館大学", "東京国際大学", "東京福祉大学", "日本大学", "東洋大学", "拓殖大学", "帝京大学", "京都精華大学", "流通科学大学", "明治大学", "大阪経済法科大学"], "UG5_2025": [["立命館アジア太平洋大学", 2809], ["東海大学", 2093], ["東京福祉大学", 2048], ["立命館大学", 1871], ["早稲田大学", 1846]], "SUBJ_FIELD": {"e": "Japanese, Maths Course 2, and Science (usually physics and chemistry).", "i": "Japanese, Maths Course 2, and Science (usually physics and chemistry).", "s": "Japanese, Maths Course 2, and Science (the two sciences closest to the course).", "m": "Japanese, Maths Course 2, and Science (chemistry with biology or physics).", "g": "Japanese, Maths Course 2, and Science (usually chemistry and biology).", "h": "Japanese and Science, often with maths. Nursing and health courses vary more than most.", "b": "Japanese, Japan and the World, and Maths Course 1. Some economics faculties ask for Course 2.", "l": "Japanese, Japan and the World, and often Maths Course 1.", "u": "Japanese, Japan and the World, and often Maths Course 1.", "n": "Japanese and Japan and the World, sometimes with Maths Course 1.", "d": "Japanese, then Japan and the World or Science depending on the course.", "a": "Japanese, often with a portfolio, audition or practical test of their own."}, "MONEY": {"natTuition": 535800, "natAdmission": 282000, "natCap": 642960, "privTuition": 968069, "privAdmission": 240365, "privFacilities": 172550, "privFirstYear": 1507647, "spend": 170000, "rent": 41000, "rentKanto": 51000}};
 var PREF_EN = ["Hokkaido", "Aomori", "Iwate", "Miyagi", "Akita", "Yamagata", "Fukushima", "Ibaraki", "Tochigi", "Gunma", "Saitama", "Chiba", "Tokyo", "Kanagawa", "Niigata", "Toyama", "Ishikawa", "Fukui", "Yamanashi", "Nagano", "Gifu", "Shizuoka", "Aichi", "Mie", "Shiga", "Kyoto", "Osaka", "Hyogo", "Nara", "Wakayama", "Tottori", "Shimane", "Okayama", "Hiroshima", "Yamaguchi", "Tokushima", "Kagawa", "Ehime", "Kochi", "Fukuoka", "Saga", "Nagasaki", "Kumamoto", "Oita", "Miyazaki", "Kagoshima", "Okinawa"], PREF_JA = ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"], REG8 = [["Hokkaido", 1, 1], ["Tohoku", 2, 7], ["Kanto", 8, 14], ["Chubu", 15, 23], ["Kinki", 24, 30], ["Chugoku", 31, 35], ["Shikoku", 36, 39], ["Kyushu & Okinawa", 40, 47]];
 var VFIELDS = ["IT and games", "Anime and manga", "Design and architecture", "Fashion and beauty", "Music and performing arts", "Culinary and confectionery", "Health, care and sport", "Business and languages", "Tourism and hospitality", "Automotive and aviation", "Animals and environment", "Other"];
 /* Universities: [ja, en, type N/P/R/G/F, pref 1-47, flags (1 EJU, 2 admits from abroad, 4 English programmes, 8 professional, 16 planned, 32 new name from April 2027), fields (FIELDS codes, grouped from the April 2027 faculty line-up), url, englishUrl, oldName, oldNameEn, renamedYear, note, jassoRank, undergradRank] */
@@ -1675,7 +1726,6 @@ var DOC_ITEMS = [
 (function(){
 "use strict";
 var D=DATA_JSON, SRC=D.SRC;
-(D.JOURNEY||[]).forEach(function(st){(st.tasks||[]).forEach(function(t){var n=oldRoute(t[1]);if(n)t[1]=n})});
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -1911,35 +1961,35 @@ function sheet(hero){
     '<p class="how">Each lettered box is one mark: a minus sign or a single digit. Fill one oval in each row, then check.</p>'+
     '<div class="qtext">'+mtex(P.tex)+'</div><div class="rows">'+rows+'</div>'+
     '<div class="sfoot"><button class="btn sm" data-act="check" data-q="'+i+'">Check answers</button>'+
-    (hero?'<a class="linkbtn" href="#/study/eju/answers" data-act="more">Practise four more</a>'
+    (hero?'<a class="linkbtn" href="/study/eju/answers" data-act="more">Practise four more</a>'
          :'<button class="btn ghost sm" data-act="qnext">Next question</button><button class="linkbtn" data-act="qclear" data-q="'+i+'">Rub out</button>')+
     '</div>'+v+'</div>';
 }
 
 /* ================= HOME ================= */
-function studyTile(v,fid,name,sub){return '<a class="stile" href="#/study" data-act="hsub" data-v="'+v+'"><span class="sfig" aria-hidden="true">'+figHTML(fid,{cap:false})+'</span><b>'+name+'</b><span>'+sub+'</span></a>'}
+function studyTile(v,fid,name,sub){return '<a class="stile" href="/study" data-act="hsub" data-v="'+v+'"><span class="sfig" aria-hidden="true">'+figHTML(fid,{cap:false})+'</span><b>'+name+'</b><span>'+sub+'</span></a>'}
 function homeDate(){var s=nextSession();if(!s)return "";
   var a=s.open&&days(s.open)>0?"Applications open "+fmtL(s.open)+" and close "+fmtL(s.close)+".":s.close&&days(s.close)>=0?"Applications are open until "+fmtL(s.close)+".":"Applications have closed.";
   return '<p class="hdate"><b>Next EJU: '+fmtL(s.exam)+'</b> '+a+'</p>'}
 /* Study, scholarships and the rest, shown under the school list on the opening page */
 function homeRest(){
   function c(v){return FM.filter(function(f){return inSubj(f,v)}).length}
-  return '<section class="sec band" aria-labelledby="hst"><div class="wrap"><div class="shead"><h2 id="hst">Study for the EJU</h2><a href="#/study">All '+nf(FORMULAS.length)+' formulas</a></div>'+
+  return '<section class="sec band" aria-labelledby="hst"><div class="wrap"><div class="shead"><h2 id="hst">Study for the EJU</h2><a href="/study">All '+nf(FORMULAS.length)+' formulas</a></div>'+
     homeDate()+
     '<div class="stiles">'+studyTile("m2",'t3-1',"Maths",c("m2")+" formulas")+studyTile("p",'p1-12',"Physics",c("p")+" formulas")+studyTile("c",'c10-4',"Chemistry",c("c")+" formulas")+'</div>'+
-    '<ul class="slinks"><li><a href="#/study/eju/papers">Past papers</a></li><li><a href="#/study/eju/answers">Answer sheet practice</a></li><li><a href="#/study/eju">EJU dates</a></li><li><a href="#/study/terms">Exam words</a></li><li><a href="#/study/apply">Application documents</a></li></ul></div></section>'+
+    '<ul class="slinks"><li><a href="/study/eju/papers">Past papers</a></li><li><a href="/study/eju/answers">Answer sheet practice</a></li><li><a href="/study/eju">EJU dates</a></li><li><a href="/study/terms">Exam words</a></li><li><a href="/study/apply">Application documents</a></li></ul></div></section>'+
     '<section class="sec" aria-labelledby="hsc"><div class="wrap rail"><div class="lead"><h2 id="hsc">Scholarships for students from Myanmar</h2>'+
     '<p class="intro">'+nf(SCHOL.length)+' you can apply for, each linked to its official page.</p>'+
-    '<a class="btn ghost" href="#/scholarships">See all scholarships</a></div><div>'+
+    '<a class="btn ghost" href="/scholarships">See all scholarships</a></div><div>'+
     '<ul class="qlinks sstart">'+
-      '<li><a href="#/scholarships" data-act="squick" data-v="M">Apply from Myanmar, before you arrive</a><span class="c">'+nf(SCHOL.filter(function(s){return s.fr.indexOf("M")>=0}).length)+'</span></li>'+
-      '<li><a href="#/scholarships" data-act="squick" data-v="mm">Name Myanmar in their rules</a><span class="c">'+nf(SCHOL.filter(function(s){return s.mm}).length)+'</span></li>'+
-      '<li><a href="#/scholarships" data-act="squick" data-v="tu">Pay tuition as well</a><span class="c">'+nf(SCHOL.filter(function(s){return s.tu}).length)+'</span></li>'+
-      '<li><a href="#/scholarships/check">Check yourself against the JASSO criteria</a><span class="c">6 questions</span></li>'+
+      '<li><a href="/scholarships" data-act="squick" data-v="M">Apply from Myanmar, before you arrive</a><span class="c">'+nf(SCHOL.filter(function(s){return s.fr.indexOf("M")>=0}).length)+'</span></li>'+
+      '<li><a href="/scholarships" data-act="squick" data-v="mm">Name Myanmar in their rules</a><span class="c">'+nf(SCHOL.filter(function(s){return s.mm}).length)+'</span></li>'+
+      '<li><a href="/scholarships" data-act="squick" data-v="tu">Pay tuition as well</a><span class="c">'+nf(SCHOL.filter(function(s){return s.tu}).length)+'</span></li>'+
+      '<li><a href="/scholarships/check">Check yourself against the JASSO criteria</a><span class="c">6 questions</span></li>'+
     '</ul></div></div></section>'+
-    '<section class="sec band" aria-labelledby="hnew"><div class="wrap hsteps"><div><h2 id="hnew">New to all this?</h2><p>The whole route from the EJU to your acceptance letter, in seven steps.</p></div><a class="btn ghost" href="#/steps">See the seven steps</a></div></section>'+
+    '<section class="sec band" aria-labelledby="hnew"><div class="wrap hsteps"><div><h2 id="hnew">New to all this?</h2><p>The whole route from the EJU to your acceptance letter, in seven steps.</p></div><a class="btn ghost" href="/steps">See the seven steps</a></div></section>'+
     '<section class="sec" id="hblog" aria-labelledby="hbh"><div class="wrap rail"><div class="lead"><h2 id="hbh">From the blog</h2></div><div id="hposts">'+homePosts()+'</div></div></section>'+
-    '<section class="sec"><div class="wrap rail"><div class="lead"><h2>Questions people ask first</h2><p class="intro"><a href="#/faq">All '+D.FAQ.length+' questions</a></p></div><div class="faq">'+faqList(D.FAQ.slice(0,3))+'</div></div></section>';
+    '<section class="sec"><div class="wrap rail"><div class="lead"><h2>Questions people ask first</h2><p class="intro"><a href="/faq">All '+D.FAQ.length+' questions</a></p></div><div class="faq">'+faqList(D.FAQ.slice(0,3))+'</div></div></section>';
 }
 function stepsPage(){
   return head("Seven steps into a Japanese university","The whole route, in the order you need it. Open a step to see what to do, and mark it done when it is.")+
@@ -1962,9 +2012,9 @@ function homeList(){
   var list=dFiltered(),n=list.length,act=activeList().length,shown=list.slice(0,5);
   return '<div class="ocount"><span id="dcount" tabindex="-1" aria-live="polite">'+(act?'<b>'+nf(n)+'</b> '+(n===1?'university matches':'universities match'):'')+'</span>'+(act?'<button class="linkbtn" data-act="dclear">Clear</button>':'')+'</div>'+
     (n?'<ul class="ohome">'+shown.map(homeRow).join("")+'</ul>':'<div class="oempty"><b>No university matches</b><p>Try another place or subject.</p></div>')+
-    (n>5?'<a class="btn oall" href="#/schools">See all '+nf(n)+' universities</a>':'<a class="btn ghost oall" href="#/schools">Open the full search</a>');
+    (n>5?'<a class="btn oall" href="/schools">See all '+nf(n)+' universities</a>':'<a class="btn ghost oall" href="/schools">Open the full search</a>');
 }
-var OHI='Hi, <a href="#/blog/about">I\'m Eric</a>. I <a href="#/class">teach EJU maths</a> in Osaka, and I made this free guide for students who want to study in Japan. EJU is the exam many Japanese universities use to admit international students.';
+var OHI='Hi, <a href="/blog/about">I\'m Eric</a>. I <a href="/class">teach EJU maths</a> in Osaka, and I made this free guide for students who want to study in Japan. EJU is the exam many Japanese universities use to admit international students.';
 /* On a phone the tiles are too small to hit one by one, so a tap picks the whole region there. */
 function mapByRegion(){return window.innerWidth<=600}
 function regName(r){return REG8[r][0].replace("Kinki","Kansai")}
@@ -1991,7 +2041,7 @@ function homePosts(){
     return '<div class="skel w"></div><div class="skel n"></div><div class="skel w"></div>'}
   var list=BLOG.idx.slice(0,3);
   if(!list.length){setTimeout(function(){var s=document.getElementById("hblog");if(s)s.hidden=true},0);return ""}
-  return '<ul class="hposts">'+list.map(function(p){return '<li><span class="pd">'+esc(pDate(p.date))+'</span><a href="#/blog/'+esc(p.slug)+'"'+langAttr(p.lang)+'>'+esc(p.title)+'</a><span class="pm">'+esc(BLANG[p.lang]||"")+(p.mins?', '+p.mins+' min read':'')+'</span></li>'}).join("")+'</ul>';
+  return '<ul class="hposts">'+list.map(function(p){return '<li><span class="pd">'+esc(pDate(p.date))+'</span><a href="/blog?p='+esc(p.slug)+'"'+langAttr(p.lang)+'>'+esc(p.title)+'</a><span class="pm">'+esc(BLANG[p.lang]||"")+(p.mins?', '+p.mins+' min read':'')+'</span></li>'}).join("")+'</ul>';
 }
 function datesStrip(){
   var s=nextSession(),k=D.SESSIONS.indexOf(s),nx=k>=0?D.SESSIONS[k+1]:null,wait=null;
@@ -3345,7 +3395,7 @@ function study(){
   var t=["terms","eju","apply"].indexOf(R.sub)>=0?R.sub:"formulas";
   var tabs=[["","Formulas","formulas"],["eju","EJU<span class=\"wide\"> practice</span>","eju"],["apply","Application","apply"],["terms","Words","terms"]];
   return head("Study","Every formula for EJU maths, physics and chemistry.").replace("wrap phead","wrap phead sthead")+
-  '<div class="wrap stwrap"><nav class="sub" aria-label="Study sections">'+tabs.map(function(x){return sublink("#/study"+(x[0]?"/"+x[0]:""),x[1],t===x[2])}).join("")+'</nav>'+
+  '<div class="wrap stwrap"><nav class="sub" aria-label="Study sections">'+tabs.map(function(x){return sublink("/study"+(x[0]?"/"+x[0]:""),x[1],t===x[2])}).join("")+'</nav>'+
   (t==="formulas"?formulas():t==="terms"?terms():t==="eju"?ejuTools():appTools())+'</div>';
 }
 function formulas(){
@@ -3499,7 +3549,7 @@ function schools(){
   var tabs=[["","Search"],["list","Your list"+(n?' <span class="n">('+n+')</span>':'')],["match","Find your fit"],["guide","Guide"]];
   var body=cur==="list"?listPage():cur==="match"?matchPage():cur==="guide"?guidePage():directory();
   return head("Universities and schools","Every university in Japan that takes undergraduates. Save the ones you like and compare them.")+
-    '<div class="wrap"><nav class="sub" aria-label="Schools sections">'+tabs.map(function(t){return sublink("#/schools"+(t[0]?"/"+t[0]:""),t[1],cur===t[0])}).join("")+'</nav>'+body+'</div>';
+    '<div class="wrap"><nav class="sub" aria-label="Schools sections">'+tabs.map(function(t){return sublink("/schools"+(t[0]?"/"+t[0]:""),t[1],cur===t[0])}).join("")+'</nav>'+body+'</div>';
 }
 
 /* ---------- filtering ---------- */
@@ -3584,7 +3634,7 @@ function directory(){
   '<details class="about"><summary>About this list</summary><div class="notes">'+
     '<div><b>“Uses the EJU”</b>The university is on one of JASSO\'s lists of schools that use the EJU, updated in October 2026 (national and public) and December 2026 (private). Which faculties, and which subjects, is in its '+J("募集要項")+' (admissions guidelines). '+ext(SRC.useNP,"National and public list")+', '+ext(SRC.usePriv,"private list")+'.</div>'+
     '<div><b>“Apply from abroad”</b>It offers '+J("渡日前入学許可")+' (pre-arrival admission): a decision on your EJU results and documents while you are still in your home country. '+ext(SRC.pre,"JASSO list")+', '+ext(SRC.preScore,"scores they ask for")+'.</div>'+
-    '<div><b>Where this list comes from</b>University guides for April 2027 entry, and the MEXT, NIC-Japan and JASSO lists, last checked on '+fmtL(D.CHECKED_SCHOOLS)+'. Fields are grouped from faculty and course names, so treat them as a guide. Each name opens the school\'s official site. <a href="#/schools/guide">Read the guide</a></div>'+
+    '<div><b>Where this list comes from</b>University guides for April 2027 entry, and the MEXT, NIC-Japan and JASSO lists, last checked on '+fmtL(D.CHECKED_SCHOOLS)+'. Fields are grouped from faculty and course names, so treat them as a guide. Each name opens the school\'s official site. <a href="/schools/guide">Read the guide</a></div>'+
   '</div></details>';
 }
 function fpanel(){
@@ -3667,7 +3717,7 @@ function savedList(){return Object.keys(S.saved).filter(function(k){return BYKEY
 function cmpList(){var l=savedList(),c=l.filter(function(s){return S.saved[s.k].c});return (c.length?c:l).slice(0,4)}
 function listPage(){
   var l=savedList();
-  if(!l.length)return storeWarn()+syncNote("list")+'<div class="frame"><div class="empty"><h3>Your list is empty</h3><p>Save universities and schools from the search'+(FB.user?'. They are kept in your Google account, so you can compare them side by side and track where you apply on any device.':'. They stay here in this browser, so you can compare them side by side and track where you apply.')+'</p><a class="btn" href="#/schools">Search universities</a></div></div>';
+  if(!l.length)return storeWarn()+syncNote("list")+'<div class="frame"><div class="empty"><h3>Your list is empty</h3><p>Save universities and schools from the search'+(FB.user?'. They are kept in your Google account, so you can compare them side by side and track where you apply on any device.':'. They stay here in this browser, so you can compare them side by side and track where you apply.')+'</p><a class="btn" href="/schools">Search universities</a></div></div>';
   var nc=l.filter(function(s){return S.saved[s.k].c}).length;
   var h=storeWarn()+syncNote("list")+'<div class="ltool"><div class="seg" role="group" aria-label="View"><button data-act="lview" data-v="list" aria-pressed="'+(U.lview==="list")+'">List</button><button data-act="lview" data-v="compare" aria-pressed="'+(U.lview==="compare")+'">Compare</button></div>'+
     '<div class="acts"><button class="btn ghost sm" data-act="lcopy">Copy the list</button><button class="btn ghost sm" data-act="lcsv">Download CSV</button><button class="linkbtn" data-act="lclear">Remove all</button></div></div>'+
@@ -3814,7 +3864,7 @@ function appTools(){
   var tabs=[["","Documents"],["statement","Statement"],["interview","Interview"],["essay","Essay"]];
   var t=["statement","interview","essay"].indexOf(R.a)>=0?R.a:"";
   var body=t==="statement"?statement():t==="interview"?interview():t==="essay"?essay():docs();
-  return '<nav class="chips scrollx apptabs" aria-label="Application practice">'+tabs.map(function(x){return '<a class="chip" href="#/study/apply'+(x[0]?"/"+x[0]:"")+'"'+(t===x[0]?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join("")+'</nav>'+
+  return '<nav class="chips scrollx apptabs" aria-label="Application practice">'+tabs.map(function(x){return '<a class="chip" href="/study/apply'+(x[0]?"/"+x[0]:"")+'"'+(t===x[0]?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join("")+'</nav>'+
     body;
 }
 function docs(){
@@ -3928,7 +3978,7 @@ function scholarshipsPage(){
   var tabs=[["","Search"],["saved","Saved"+(ns?' <span class="n">('+ns+')</span>':'')],["check","JASSO checker"],["guide","Guide"]];
   var body=cur==="check"?schCheck():cur==="guide"?schGuide():cur==="saved"?schSaved():schFind();
   return head("Scholarships for students from Myanmar","Every one I could confirm you can apply for. Each name opens its official page.")+
-    '<div class="wrap"><nav class="sub" aria-label="Scholarship sections">'+tabs.map(function(t){return sublink("#/scholarships"+(t[0]?"/"+t[0]:""),t[1],cur===t[0])}).join("")+'</nav>'+body+'</div>';
+    '<div class="wrap"><nav class="sub" aria-label="Scholarship sections">'+tabs.map(function(t){return sublink("/scholarships"+(t[0]?"/"+t[0]:""),t[1],cur===t[0])}).join("")+'</nav>'+body+'</div>';
 }
 function schFind(){
   var open=sPanelOpen(), nact=sActive().filter(function(x){return x[0]!=="q"}).length;
@@ -3943,7 +3993,7 @@ function schFind(){
   '<div class="notes">'+
     '<div><b>Where this list comes from</b>JASSO\'s guide '+ext(SSRC.pamphlet,"Scholarships for International Students in Japan 2026 to 2027")+', the Embassy of Japan in Myanmar and each scholarship\'s own page, checked on '+fmtL(SCHOL_CHECKED)+'. Only scholarships open to students from Myanmar are listed.</div>'+
     '<div><b>Amounts</b>Monthly unless it says otherwise. Yearly awards count per month in the amount filter. Amounts and rules change each year, so read the official page before you apply.</div>'+
-    '<div><b>Your university\'s own help</b>Many schools cut tuition ('+J("授業料減免")+') or run their own scholarships. They are not in this list. '+ext(SSRC.reduction,"Search schools\' own scholarships")+'. <a href="#/scholarships/guide">Read the guide</a></div>'+
+    '<div><b>Your university\'s own help</b>Many schools cut tuition ('+J("授業料減免")+') or run their own scholarships. They are not in this list. '+ext(SSRC.reduction,"Search schools\' own scholarships")+'. <a href="/scholarships/guide">Read the guide</a></div>'+
   '</div>';
 }
 function spanel(){
@@ -3987,7 +4037,7 @@ function srow(s,o){
 }
 function schSaved(){
   var l=savedSchol();
-  if(!l.length)return storeWarn()+syncNote("schol")+'<div class="frame"><div class="empty"><h3>No saved scholarships yet</h3><p>Mark Save on any scholarship in the search and it is kept here'+(FB.user?', in your Google account, on every device you sign in to.':' in this browser.')+'</p><a class="btn" href="#/scholarships">Search scholarships</a></div></div>';
+  if(!l.length)return storeWarn()+syncNote("schol")+'<div class="frame"><div class="empty"><h3>No saved scholarships yet</h3><p>Mark Save on any scholarship in the search and it is kept here'+(FB.user?', in your Google account, on every device you sign in to.':' in this browser.')+'</p><a class="btn" href="/scholarships">Search scholarships</a></div></div>';
   return storeWarn()+syncNote("schol")+'<p class="small muted" style="margin:0 0 12px" aria-live="polite">'+plural(l.length,"scholarship")+' saved. Each name opens its official page.</p>'+
     '<div class="frame"><ul>'+l.map(function(s){return srow(s,{remove:true})}).join("")+'</ul></div>'+
     '<p class="src">Amounts and rules change each year. Read the official page before you apply, and ask your school\'s international office which ones it recommends students for.</p>';
@@ -3995,7 +4045,7 @@ function schSaved(){
 function schCheck(){
   var ans=S.elig, answered=D.ELIG.filter(function(e){return ans[e[0]]}).length, no=D.ELIG.filter(function(e){return ans[e[0]]==="n"});
   var res;
-  if(no.length)res='<div class="result bad" role="status"><b>'+(no.length===1?'One criterion is not met':no.length+' criteria are not met')+'</b>'+no.map(function(e){return mix(e[1])}).join("<br>")+'<p style="margin:10px 0 0">Other scholarships may still fit you, and your university may have its own help. <a href="#/scholarships">Search the other scholarships</a>.</p></div>';
+  if(no.length)res='<div class="result bad" role="status"><b>'+(no.length===1?'One criterion is not met':no.length+' criteria are not met')+'</b>'+no.map(function(e){return mix(e[1])}).join("<br>")+'<p style="margin:10px 0 0">Other scholarships may still fit you, and your university may have its own help. <a href="/scholarships">Search the other scholarships</a>.</p></div>';
   else if(answered===D.ELIG.length)res='<div class="result good" role="status"><b>You meet the published criteria</b>Meeting them makes you eligible, not guaranteed: selection is competitive and JASSO publishes no cutoff score. Tick the reservation box when you apply for the EJU, and ask your school about the school route.</div>';
   else res='<div class="result" role="status">Answer all six to see where you stand. '+answered+' of '+D.ELIG.length+' answered.</div>';
   return '<div class="read money">'+storeWarn()+
@@ -4013,9 +4063,9 @@ function schCheck(){
 function schGuide(){
   return '<div class="read">'+
   '<div class="block" id="start"><h2>Where most students start</h2><p class="intro">Four routes cover most students from Myanmar. The rest of the list adds to them.</p><dl class="dl">'+
-    '<div><dt>JASSO, through your school</dt><dd>'+yen(48000)+' a month for privately financed students, after you enrol. Your school recommends you. <a href="#/scholarships/check">Check the criteria</a></dd></div>'+
+    '<div><dt>JASSO, through your school</dt><dd>'+yen(48000)+' a month for privately financed students, after you enrol. Your school recommends you. <a href="/scholarships/check">Check the criteria</a></dd></div>'+
     '<div><dt>JASSO, through the EJU</dt><dd>Tick the reservation box when you register for the EJU in Yangon. If your scores are high enough, the grant is waiting for you when you enrol, as long as you also meet the grade and language rules.</dd></div>'+
-    '<div><dt>MEXT, through the Embassy</dt><dd>The Japanese government scholarship pays tuition, airfare and a monthly amount. Applications open each April through MAJA. <a href="#/scholarships/guide" data-act="jump" data-v="mext">How it works from Myanmar</a></dd></div>'+
+    '<div><dt>MEXT, through the Embassy</dt><dd>The Japanese government scholarship pays tuition, airfare and a monthly amount. Applications open each April through MAJA. <a href="/scholarships/guide" data-act="jump" data-v="mext">How it works from Myanmar</a></dd></div>'+
     '<div><dt>Your university</dt><dd>Many universities cut tuition for international students ('+J("授業料減免")+') or have their own grants. You usually apply after you enrol, through the international office. '+ext(SSRC.reduction,"Search schools\' own scholarships")+'</dd></div></dl></div>'+
   '<div class="block" id="mext"><h2>MEXT from Myanmar</h2><p>The Embassy of Japan in Myanmar usually recruits four MEXT programmes each April: research students (graduate study), undergraduate students, college of technology (kosen) students and specialized training college students. You hand in your documents to MAJA, the Myanmar Association of Japan Alumni in Yangon, for the first screening. The Embassy then holds written exams and interviews, and MEXT in Tokyo makes the final choice and places you at a university.</p>'+
     '<p>For entry in April 2027, the call opened on 22 April 2026 and closed on 13 May 2026, so the next one is expected around April 2027.</p>'+
@@ -4028,7 +4078,7 @@ function schGuide(){
     '<p class="src">From JASSO\'s '+ext(SSRC.pamphlet,"scholarship guide for 2026 to 2027")+' and each programme\'s official page, checked on '+fmtL(SCHOL_CHECKED)+'. Amounts and rules change every year: read the official page before you apply.</p></div></div>';
 }
 function sSoft(){repaint("sout",sOut);repaint("spin",spanel);var c=$("#sfcount");if(c){var n=sActive().filter(function(x){return x[0]!=="q"}).length;c.textContent=n?" ("+n+")":""}}
-function goSch(){if(location.hash==="#/scholarships")render();else location.hash="#/scholarships"}
+function goSch(){goTo("scholarships")}
 
 /* ================= CLASSES: Eric's EJU maths classes ================= */
 var CLASS={fb:"https://www.facebook.com/p/Wandering-Eric-61559440529169/",room:"https://classroom.google.com/c/ODg4NzU1NDgyNjEx?cjc=acflmjwb",code:"acflmjwb"};
@@ -4068,7 +4118,7 @@ function classPage(){
         '<p class="tk-s tk-ok" id="ccmsg" aria-live="polite"></p>'+
       '</div>'+
     '</section>'+
-    '<p class="src tie">Between classes, practise here: <a href="#/study">every EJU formula, with flashcards and a quiz</a>, and <a href="#/study/eju/papers">twenty free past papers</a>.</p>'+
+    '<p class="src tie">Between classes, practise here: <a href="/study">every EJU formula, with flashcards and a quiz</a>, and <a href="/study/eju/papers">twenty free past papers</a>.</p>'+
   '</div></div>';
 }
 
@@ -4327,7 +4377,7 @@ function signInDlg(){
   openDlg("signin",'<div class="dlgbg"><div class="dlg signin" role="dialog" aria-modal="true" aria-labelledby="sit" aria-describedby="sid"><h2 id="sit">Keep your saved items on every device</h2>'+
     '<p id="sid">Sign in with your Google account and this site remembers you on your phone and your laptop. What comes along:</p>'+
     '<ul class="syncs"><li>'+oval(true)+'<span>Your list of universities, with statuses and compare ticks</span></li><li>'+oval(true)+'<span>Saved scholarships</span></li><li>'+oval(true)+'<span>Formula progress, the review list and starred words</span></li><li>'+oval(true)+'<span>Document ticks and the JASSO checker</span></li></ul>'+
-    '<p class="fine">Nothing you save is shown to other students. From Google this site gets only your name, email and photo. You can delete everything from the account menu. <a href="#/privacy" data-act="dlgclose">Privacy</a></p>'+
+    '<p class="fine">Nothing you save is shown to other students. From Google this site gets only your name, email and photo. You can delete everything from the account menu. <a href="/privacy" data-act="dlgclose">Privacy</a></p>'+
     '<div class="acts"><button class="btn" data-act="signin" id="dlgbtn"'+(FB.busy?' disabled':'')+'>'+(FB.busy?'Opening Google':'Continue with Google')+'</button><button class="btn ghost" data-act="dlgclose">Not now</button></div>'+
     '<p class="fine" id="dlgerr" role="alert" style="color:var(--no)">'+esc(FB.err||"")+'</p></div></div>','#dlgbtn');
 }
@@ -4340,9 +4390,9 @@ function acctMenu(){
   openDlg("menu",'<div class="dlgbg" style="background:transparent"><div class="acmenu" role="dialog" aria-modal="true" aria-label="Your account">'+
     '<div class="who">'+img+'<div class="nm"><b title="'+esc(u.displayName||"")+'">'+esc(u.displayName||"Signed in")+'</b><span class="em">'+esc(u.email||"")+'</span></div></div>'+
     '<p class="astate'+(FB.err?' err':'')+'">'+ICON.cloud+'<span>'+st+'</span></p>'+
-    (isAdmin()?'<div class="grp"><a class="write" href="#/write/new" data-act="dlgclose">'+ICON.pen+'Write a Post</a><a href="#/write" data-act="dlgclose">'+ICON.doc+'Your Posts<span class="n">'+(DESK.list?nf(DESK.list.length):'')+'</span></a></div>':'')+
-    '<div class="grp"><a href="#/schools/list" data-act="dlgclose">Your List<span class="n">'+nf(ns)+'</span></a>'+
-    '<a href="#/scholarships/saved" data-act="dlgclose">Saved Scholarships<span class="n">'+nf(nc)+'</span></a></div>'+
+    (isAdmin()?'<div class="grp"><a class="write" href="/write?p=new" data-act="dlgclose">'+ICON.pen+'Write a Post</a><a href="/write" data-act="dlgclose">'+ICON.doc+'Your Posts<span class="n">'+(DESK.list?nf(DESK.list.length):'')+'</span></a></div>':'')+
+    '<div class="grp"><a href="/schools/list" data-act="dlgclose">Your List<span class="n">'+nf(ns)+'</span></a>'+
+    '<a href="/scholarships/saved" data-act="dlgclose">Saved Scholarships<span class="n">'+nf(nc)+'</span></a></div>'+
     '<div class="grp"><button data-act="signout">Sign Out</button><button data-act="signoutclear">Sign Out and Clear This Device</button>'+
     '<button class="danger" data-act="delcloud">Delete Account Data…</button></div>'+
     '</div></div>','.acmenu a');
@@ -4365,7 +4415,7 @@ function blogIndex(){
   /* two sources: posts/index.json (Markdown files in the repository) and posts written in the site's writing desk
      (Firestore posts/<slug>, read through the public REST API). A desk post replaces a file with the same address,
      and a "removed" marker hides one. Either source may fail on its own; the other still shows. */
-  var st=fetch("posts/index.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){return (j.posts||[]).filter(function(p){return p&&p.slug})});
+  var st=fetch("/posts/index.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){return (j.posts||[]).filter(function(p){return p&&p.slug})});
   var cl=cloudPostsREST().then(function(c){BLOG.cloudErr="";return c},function(e){BLOG.cloudErr=String(e&&e.message||e);return null});
   BLOG.load=Promise.all([st.then(null,function(e){return {err:e}}),cl]).then(function(r){
     var c=r[1]||[];
@@ -4389,7 +4439,7 @@ function readMins(body,lang){var t=String(body).replace(/```[\s\S]*?```/g," ").r
 function blogPost(p){
   if(BLOG.posts[p.slug]!==undefined)return Promise.resolve(BLOG.posts[p.slug]);
   if(p.src==="cloud")return fetchT(FSREST+"posts/"+encodeURIComponent(p.slug)+"?mask.fieldPaths=body&key="+encodeURIComponent(FBC.apiKey)).then(function(r){if(!r.ok)throw new Error(r.status===404?"notfound":"HTTP "+r.status);return r.json()}).then(function(d){var body=String(fsDoc(d).body||"");BLOG.posts[p.slug]=body;return body});
-  return fetch("posts/"+p.file,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){var body=t.replace(/^﻿/,"").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"");BLOG.posts[p.slug]=body;return body});
+  return fetch("/posts/"+p.file,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){var body=t.replace(/^﻿/,"").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"");BLOG.posts[p.slug]=body;return body});
 }
 /* ---- Firestore over plain HTTPS, for anyone reading the blog (no Firebase download) ---- */
 var FSREST="https://firestore.googleapis.com/v1/projects/"+FBC.projectId+"/databases/(default)/documents/";
@@ -4414,7 +4464,7 @@ function mediaGet(id){
   return MEDIA[id];
 }
 function hydrateMedia(root){$$("img[data-media]",root||document).forEach(function(im){if(im.getAttribute("data-ok"))return;im.setAttribute("data-ok","1");mediaGet(im.getAttribute("data-media")).then(function(u){im.src=u},function(){im.setAttribute("data-ok","");im.classList.add("broken");im.alt=im.alt||"Photo could not load"})})}
-function imgSrc(ref){ref=String(ref||"");var m=/^media:([A-Za-z0-9_-]+)$/.exec(ref);return m?'src="'+PIX+'" data-media="'+m[1]+'"':'src="'+esc(ref.replace(/^\//,""))+'"'}
+function imgSrc(ref){ref=String(ref||"");var m=/^media:([A-Za-z0-9_-]+)$/.exec(ref);return m?'src="'+PIX+'" data-media="'+m[1]+'"':'src="'+esc(/^[a-z][a-z0-9+.-]*:/i.test(ref)?ref:"/"+ref.replace(/^\//,""))+'"'}
 /* last line of defence for anything rendered from a post: no scripts, no inline handlers, no javascript: links */
 function cleanHTML(html,strict){
   var t=document.createElement("template");t.innerHTML=html;
@@ -4444,14 +4494,15 @@ function mdRender(src){
   var ms=mathSplit(src),math=ms.math;
   var html=window.marked.parse(ms.src,{gfm:true,breaks:false});
   html=html.replace(/<img([^>]*?) src="media:([A-Za-z0-9_-]+)"/g,'<img$1 src="'+PIX+'" data-media="$2"');
-  html=html.replace(/<img /g,'<img loading="lazy" ').replace(/(src|href)="\/(media|posts)\//g,'$1="$2/');
+  html=html.replace(/<img /g,'<img loading="lazy" ').replace(/(src|href)="(media|posts)\//g,'$1="/$2/')
+    .replace(/<a href="([#\/][^"]*)"/g,function(all,h){var r=WR.read(h.replace(/&amp;/g,"&"));return r===null?all:'<a href="'+esc(WR.addr(r))+'"'});
   html=html.replace(/<a href="(https?:[^"]+)"/g,'<a href="$1" target="_blank" rel="noopener"');
   html=cleanHTML(html,true);
   return html.replace(/\ue000M(\d+)\ue000/g,function(_,i){var m=math[+i];return m?tex(m[0],m[1]):""}).replace(/\ue000D\ue000/g,"$");
 }
 function pDate(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(x)?String(d):x.getDate()+" "+MON[x.getMonth()]+" "+x.getFullYear()}
 function pDateL(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(x)?String(d):fmtL(String(d).slice(0,10))}
-/* About me: shown on the Blog page and at #/blog/about. Set photo to a file in media/ to show his picture. */
+/* About me: shown on the Blog page and at /blog/about. Set photo to a file in media/ to show his picture. */
 var ABOUT={photo:""};
 function aboutMe(own){var H=own?"h1":"h2";
   return '<section class="about" id="about" aria-labelledby="abh">'+(ABOUT.photo?'<img class="abph" src="'+esc(ABOUT.photo)+'" alt="Eric" width="240" height="240">':'')+
@@ -4460,14 +4511,14 @@ function aboutMe(own){var H=own?"h1":"h2";
     '<p>I came to university here by a less common road. I studied at a technical college in Nagano, <span lang="ja">長野高専</span>, then moved into the third year of engineering at Osaka University. I received the MEXT scholarship in 2020.</p>'+
     '<p>Now I teach EJU maths in Burmese. I made this site because schools, scholarships and formulas were all in different places, and I wanted students to find them in one.</p>'+
     '<h3>Contact me</h3><p>The easiest way is a message on my Facebook page. You can ask me about the EJU, my classes or this site.</p>'+
-    '<div class="acts">'+fbBtn("Message me on Facebook")+'<a class="btn ghost" href="#/class">See my classes</a></div></div></section>';
+    '<div class="acts">'+fbBtn("Message me on Facebook")+'<a class="btn ghost" href="/class">See my classes</a></div></div></section>';
 }
 function blogPage(){
   if(R.sub==="about")return '<div class="wrap abwrap">'+aboutMe(true)+'</div>';
   if(R.sub)return postPage(R.sub);
   blogIndex().then(function(){if(R.r==="blog"&&!R.sub)repaint("blogout",blogListOut)},function(){if(R.r==="blog"&&!R.sub)repaint("blogout",blogListOut)});
   return head("Blog","My notes on EJU maths, choosing a university and life in Japan. Mostly in Burmese, sometimes in English or Japanese.")+
-    '<div class="wrap" style="padding-bottom:60px">'+(isAdmin()?'<div class="adminbar"><span>'+ICON.pen+'You can write here.</span><div class="acts"><a class="btn sm" href="#/write/new">Write a post</a><a class="btn ghost sm" href="#/write">Your posts</a></div></div>':'')+aboutMe()+'<div id="blogout">'+blogListOut()+'</div></div>';
+    '<div class="wrap" style="padding-bottom:60px">'+(isAdmin()?'<div class="adminbar"><span>'+ICON.pen+'You can write here.</span><div class="acts"><a class="btn sm" href="/write?p=new">Write a post</a><a class="btn ghost sm" href="/write">Your posts</a></div></div>':'')+aboutMe()+'<div id="blogout">'+blogListOut()+'</div></div>';
 }
 function blogListOut(){
   if(!BLOG.idx){if(BLOG.err)return '<p class="bempty">'+esc(BLOG.err)+'</p>';return '<div class="skel n"></div><div class="skel w"></div><div class="skel"></div><div class="skel w"></div>'}
@@ -4477,8 +4528,8 @@ function blogListOut(){
   var h=langs.length>1?'<div class="chips scrollx bfilt" role="group" aria-label="Language"><button class="chip" data-act="blang" data-v="" aria-pressed="'+(!BLOG.lang)+'">All <span class="n">'+all.length+'</span></button>'+langs.map(function(l){return '<button class="chip" data-act="blang" data-v="'+l+'" aria-pressed="'+(BLOG.lang===l)+'"'+langAttr(l)+'>'+esc(BLANG[l])+' <span class="n">'+counts[l]+'</span></button>'}).join("")+'</div>':'';
   if(!all.length)return h+'<p class="bempty">The first post is coming soon. Follow <a href="https://www.facebook.com/p/Wandering-Eric-61559440529169/" target="_blank" rel="noopener">Wandering Eric on Facebook</a> to hear when it is up.</p>';
   h+='<p class="dcount" style="padding-top:12px"><span>'+plural(list.length,"post")+'</span></p><ol class="posts">'+list.map(function(p){
-    var cov=p.cover?'<a href="#/blog/'+esc(p.slug)+'" tabindex="-1" aria-hidden="true"><img class="pc" '+imgSrc(p.cover)+' alt="" loading="lazy"></a>':'';
-    return '<li class="post"><div class="pd"><span>'+esc(pDate(p.date))+'</span></div><div><h3'+langAttr(p.lang)+'><a href="#/blog/'+esc(p.slug)+'">'+esc(p.title)+'</a></h3>'+(p.summary?'<p class="ps"'+langAttr(p.lang)+'>'+esc(p.summary)+'</p>':'')+
+    var cov=p.cover?'<a href="/blog?p='+esc(p.slug)+'" tabindex="-1" aria-hidden="true"><img class="pc" '+imgSrc(p.cover)+' alt="" loading="lazy"></a>':'';
+    return '<li class="post"><div class="pd"><span>'+esc(pDate(p.date))+'</span></div><div><h3'+langAttr(p.lang)+'><a href="/blog?p='+esc(p.slug)+'">'+esc(p.title)+'</a></h3>'+(p.summary?'<p class="ps"'+langAttr(p.lang)+'>'+esc(p.summary)+'</p>':'')+
       '<div class="pm"><span class="lmark">'+oval(true)+'<span'+langAttr(p.lang)+'>'+esc(BLANG[p.lang]||p.lang||"")+'</span></span>'+(p.mins?'<span>'+p.mins+' min read</span>':'')+((p.tags||[]).length?'<span>'+esc(p.tags.join(", "))+'</span>':'')+'</div></div>'+cov+'</li>'}).join("")+'</ol>';
   return h;
 }
@@ -4491,19 +4542,19 @@ function postPage(slug){
 }
 function postOut(slug,err){
   var idx=BLOG.idx||[],i=-1;idx.forEach(function(x,k){if(x.slug===slug)i=k});var p=i>=0?idx[i]:null;
-  if(err==="notfound")return '<div class="ahead"><a class="back" href="#/blog">All posts</a><h1>Post not found</h1></div><p class="bempty">There is no post at this address. It may have been renamed or taken down.</p>';
-  if(err)return '<div class="ahead"><a class="back" href="#/blog">All posts</a>'+(p?'<h1'+langAttr(p.lang)+'>'+esc(p.title)+'</h1>':'<h1>Couldn\'t load this post</h1>')+'</div><p class="bempty">'+esc(err)+'</p>';
+  if(err==="notfound")return '<div class="ahead"><a class="back" href="/blog">All posts</a><h1>Post not found</h1></div><p class="bempty">There is no post at this address. It may have been renamed or taken down.</p>';
+  if(err)return '<div class="ahead"><a class="back" href="/blog">All posts</a>'+(p?'<h1'+langAttr(p.lang)+'>'+esc(p.title)+'</h1>':'<h1>Couldn\'t load this post</h1>')+'</div><p class="bempty">'+esc(err)+'</p>';
   var body=p&&BLOG.posts[p.slug]!==undefined&&window.marked?BLOG.posts[p.slug]:null;
-  var h='<div class="ahead"><a class="back" href="#/blog">All posts</a>';
+  var h='<div class="ahead"><a class="back" href="/blog">All posts</a>';
   if(!p)return h+'<div class="skel n"></div><div class="skel w" style="height:28px"></div><div class="skel"></div></div>';
-  h+=(isAdmin()?'<a class="btn ghost sm editpost" href="#/write/'+esc(p.slug)+'">'+ICON.pen+'Edit this post</a>':'')+'<h1'+langAttr(p.lang)+'>'+esc(p.title)+'</h1><div class="ameta"><span>'+esc(pDateL(p.date))+'</span><span class="lmark">'+oval(true)+'<span'+langAttr(p.lang)+'>'+esc(BLANG[p.lang]||p.lang||"")+'</span></span>'+(p.mins?'<span>'+p.mins+' min read</span>':'')+'</div>'+
+  h+=(isAdmin()?'<a class="btn ghost sm editpost" href="/write?p='+esc(p.slug)+'">'+ICON.pen+'Edit this post</a>':'')+'<h1'+langAttr(p.lang)+'>'+esc(p.title)+'</h1><div class="ameta"><span>'+esc(pDateL(p.date))+'</span><span class="lmark">'+oval(true)+'<span'+langAttr(p.lang)+'>'+esc(BLANG[p.lang]||p.lang||"")+'</span></span>'+(p.mins?'<span>'+p.mins+' min read</span>':'')+'</div>'+
     (p.cover?'<div class="cover"><img '+imgSrc(p.cover)+' alt=""></div>':'')+'</div>';
   if(body===null)return h+'<div class="prose"><div class="skel"></div><div class="skel w"></div><div class="skel"></div><div class="skel n"></div></div>';
   var html;try{html=mdRender(body)}catch(e){html='<p>'+esc(body)+'</p>'}
   var prev=idx[i+1],next=idx[i-1];
   h+='<article class="prose"'+langAttr(p.lang)+'>'+html+'</article>';
-  h+='<div class="afoot"><div class="by"><span>Written by <b>Eric</b>. I teach EJU maths in Osaka. <a href="#/class">See my classes</a></span><button class="btn ghost sm" data-act="copylink" data-v="'+esc(p.slug)+'">'+ICON.link+'Copy link</button></div>'+
-    (prev||next?'<nav class="pn" aria-label="Other posts">'+(prev?'<a href="#/blog/'+esc(prev.slug)+'"><span>Older</span><b'+langAttr(prev.lang)+'>'+esc(prev.title)+'</b></a>':'<span></span>')+(next?'<a class="next" href="#/blog/'+esc(next.slug)+'"><span>Newer</span><b'+langAttr(next.lang)+'>'+esc(next.title)+'</b></a>':'')+'</nav>':'')+'</div>';
+  h+='<div class="afoot"><div class="by"><span>Written by <b>Eric</b>. I teach EJU maths in Osaka. <a href="/class">See my classes</a></span><button class="btn ghost sm" data-act="copylink" data-v="'+esc(p.slug)+'">'+ICON.link+'Copy link</button></div>'+
+    (prev||next?'<nav class="pn" aria-label="Other posts">'+(prev?'<a href="/blog?p='+esc(prev.slug)+'"><span>Older</span><b'+langAttr(prev.lang)+'>'+esc(prev.title)+'</b></a>':'<span></span>')+(next?'<a class="next" href="/blog?p='+esc(next.slug)+'"><span>Newer</span><b'+langAttr(next.lang)+'>'+esc(next.title)+'</b></a>':'')+'</nav>':'')+'</div>';
   return h;
 }
 
@@ -4635,14 +4686,14 @@ function mdToEd(md){
   var ms=mathSplit(md),math=ms.math;
   var html=window.marked.parse(ms.src,{gfm:true,breaks:false});
   html=html.replace(/\ue000M(\d+)\ue000/g,function(_,i){var m=math[+i];return m?chipHTML(m[0],m[1]):""}).replace(/\ue000D\ue000/g,"$");
-  html=html.replace(/<img([^>]*?) src="media:([A-Za-z0-9_-]+)"/g,'<img$1 src="'+PIX+'" data-media="$2"').replace(/(src|href)="\/(media|posts)\//g,'$1="$2/');
+  html=html.replace(/<img([^>]*?) src="media:([A-Za-z0-9_-]+)"/g,'<img$1 src="'+PIX+'" data-media="$2"').replace(/(src|href)="(media|posts)\//g,'$1="/$2/');
   var BT="p|h[1-6]|ul|ol|li|blockquote|table|thead|tbody|tr|th|td|pre|hr";
   html=cleanHTML(html).replace(new RegExp("\\s+(<\\/?("+BT+")\\b)","g"),"$1").replace(new RegExp("(<\\/?("+BT+")\\b[^>]*>)\\s+","g"),"$1");
   return html||"<p><br></p>";
 }
 
 /* ---------- loading what Eric has written ---------- */
-function repoIndex(){return fetch("posts/index.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():{posts:[]}}).then(function(j){return (j.posts||[]).filter(function(p){return p&&p.slug})},function(){return []})}
+function repoIndex(){return fetch("/posts/index.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():{posts:[]}}).then(function(j){return (j.posts||[]).filter(function(p){return p&&p.slug})},function(){return []})}
 /* drafts kept only on this device: their keys in local storage */
 function deskLocalKeys(){var out=[];if(!STORE)return out;try{for(var i=0;i<window.localStorage.length;i++){var k=window.localStorage.key(i);if(k&&k.indexOf(DKEY)===0&&window.localStorage.getItem(k))out.push(k.slice(DKEY.length))}}catch(e){}return out}
 function deskLoad(force){
@@ -4684,7 +4735,7 @@ function edOpen(key){
       if(pd&&pd.status==="removed")throw new Error("notfound");
       return repoIndex().then(function(idx){
         var p=idx.filter(function(x){return x.slug===key})[0];if(!p)throw new Error("notfound");
-        return fetch("posts/"+p.file,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){
+        return fetch("/posts/"+p.file,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){
           var body=t.replace(/^﻿/,"").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"");
           return edFromData(key,{title:p.title,lang:p.lang,date:p.when||p.date,summary:p.summary,tags:p.tags,cover:p.cover,body:body},{pub:key,src:"repo"});
         });
@@ -4723,17 +4774,17 @@ function deskPage(){
     if(lsGet(AUTHKEY)==="1"&&!FB.err)return '<div class="wrap"><div class="dkhead"><div><h1>Your posts</h1><p>Opening your account…</p></div></div><div class="skel w"></div><div class="skel"></div><div class="skel n"></div></div>';
     /* fetch Firebase now, so the button can open Google's window straight from the tap (phones require that) */
     if(!FB.m)fbLoad().catch(function(){});
-    return '<div class="wrap"><div class="dkgate"><span class="dkmark" aria-hidden="true">'+ICON.pen+'</span><h1>Write for the blog</h1><p>This is Eric\'s writing desk. Sign in with his Google account to write, edit and publish posts.</p><div class="acts"><button class="btn" data-act="deskin">Continue with Google</button><a class="btn ghost" href="#/blog">Read the blog</a></div>'+(FB.err?'<p class="fine" role="alert" style="color:var(--no)">'+esc(FB.err)+'</p>':'')+'</div></div>';
+    return '<div class="wrap"><div class="dkgate"><span class="dkmark" aria-hidden="true">'+ICON.pen+'</span><h1>Write for the blog</h1><p>This is Eric\'s writing desk. Sign in with his Google account to write, edit and publish posts.</p><div class="acts"><button class="btn" data-act="deskin">Continue with Google</button><a class="btn ghost" href="/blog">Read the blog</a></div>'+(FB.err?'<p class="fine" role="alert" style="color:var(--no)">'+esc(FB.err)+'</p>':'')+'</div></div>';
   }
-  if(!isAdmin())return '<div class="wrap"><div class="dkgate"><span class="dkmark" aria-hidden="true">'+ICON.pen+'</span><h1>Only Eric can write here</h1><p>You are signed in as '+esc(FB.user.email||FB.user.displayName||"someone else")+'. The writing desk opens only for Eric\'s own accounts. Everything else on the site works as usual.</p><div class="acts"><a class="btn" href="#/blog">Read the blog</a><button class="btn ghost" data-act="signout">Sign out</button></div></div></div>';
+  if(!isAdmin())return '<div class="wrap"><div class="dkgate"><span class="dkmark" aria-hidden="true">'+ICON.pen+'</span><h1>Only Eric can write here</h1><p>You are signed in as '+esc(FB.user.email||FB.user.displayName||"someone else")+'. The writing desk opens only for Eric\'s own accounts. Everything else on the site works as usual.</p><div class="acts"><a class="btn" href="/blog">Read the blog</a><button class="btn ghost" data-act="signout">Sign out</button></div></div></div>';
   if(!R.sub)return deskListPage();
-  if(R.sub==="new"){var e=edNew();try{history.replaceState(null,"","#/write/"+e.key)}catch(x){}R=parse()}
+  if(R.sub==="new"){var e=edNew();try{history.replaceState(null,"","/write?p="+e.key)}catch(x){}R=parse()}
   return deskEditorPage(R.sub);
 }
 function deskListPage(){
   DESK.ed=null;
   deskLoad().then(function(){if(R.r==="write"&&!R.sub)repaint("deskout",deskListOut)},function(){if(R.r==="write"&&!R.sub)repaint("deskout",deskListOut)});
-  return '<div class="wrap"><div class="dkhead"><div><h1>Your posts</h1><p>Write here and press Publish. The post is on the Blog straight away.</p></div><a class="btn" href="#/write/new">'+ICON.pen+'Write a post</a></div><div id="deskout">'+deskListOut()+'</div>'+
+  return '<div class="wrap"><div class="dkhead"><div><h1>Your posts</h1><p>Write here and press Publish. The post is on the Blog straight away.</p></div><a class="btn" href="/write?p=new">'+ICON.pen+'Write a post</a></div><div id="deskout">'+deskListOut()+'</div>'+
     '<div class="dkhow"><h2>How it works</h2><ul><li><b>Drafts save themselves</b> as you type, on this device and in your account, so you can start on your phone and finish on your laptop.</li><li><b>Publish</b> puts the post on the Blog. Later edits stay private until you press Update.</li><li><b>Photos</b> are made smaller automatically. <b>Formulas</b> go in with the ∑ button.</li><li><b>Shortcuts</b>: type <kbd>##</kbd> and a space for a heading, <kbd>-</kbd> and a space for a list, <kbd>1.</kbd> and a space for a numbered list.</li><li>Only your two Google accounts can open this page.</li></ul></div></div>';
 }
 function deskListOut(){
@@ -4741,12 +4792,12 @@ function deskListOut(){
   var all=DESK.list,nd=all.filter(function(x){return x.status==="draft"}).length,np=all.length-nd,f=DESK.filter;
   var list=f==="draft"?all.filter(function(x){return x.status==="draft"}):f==="live"?all.filter(function(x){return x.status==="live"}):all;
   var h='<div class="seg dkseg" role="group" aria-label="Show"><button data-ed="filter" data-v="all" aria-pressed="'+(f==="all")+'">All <span class="n">'+all.length+'</span></button><button data-ed="filter" data-v="draft" aria-pressed="'+(f==="draft")+'">Drafts <span class="n">'+nd+'</span></button><button data-ed="filter" data-v="live" aria-pressed="'+(f==="live")+'">Published <span class="n">'+np+'</span></button></div>';
-  if(!all.length)return h+'<div class="frame"><div class="empty"><h3>No posts yet</h3><p>Your first post is one tap away.</p><a class="btn" href="#/write/new">Write a post</a></div></div>';
+  if(!all.length)return h+'<div class="frame"><div class="empty"><h3>No posts yet</h3><p>Your first post is one tap away.</p><a class="btn" href="/write?p=new">Write a post</a></div></div>';
   if(!list.length)return h+'<p class="bempty">'+(f==="draft"?'No drafts. Everything you started is published.':'Nothing published yet.')+'</p>';
   return h+'<ul class="dklist">'+list.map(function(p){
     var t=p.dtitle||p.title,pill=p.status==="draft"?'<span class="pill">Draft</span>':'<span class="pill live">Published</span>'+(p.changed?'<span class="pill chg">Changes not live</span>':'');
     var when=p.status==="draft"?(p.local?"Only on this device, not saved to your account yet":p.updated?"Edited "+ago(p.updated):""):pDate(p.date)+(p.changed&&p.updated?", edited "+ago(p.updated):"");
-    return '<li><a class="row" href="#/write/'+esc(p.key)+'"><span class="t'+(t?'':' untitled')+'"'+langAttr(p.lang)+'>'+esc(t||"Untitled draft")+'</span><span class="m">'+pill+'<span>'+esc(BLANG[p.lang]||"")+'</span>'+(when?'<span>'+esc(when)+'</span>':'')+'</span><span class="go" aria-hidden="true">'+ICON.chev+'</span></a></li>';
+    return '<li><a class="row" href="/write?p='+esc(p.key)+'"><span class="t'+(t?'':' untitled')+'"'+langAttr(p.lang)+'>'+esc(t||"Untitled draft")+'</span><span class="m">'+pill+'<span>'+esc(BLANG[p.lang]||"")+'</span>'+(when?'<span>'+esc(when)+'</span>':'')+'</span><span class="go" aria-hidden="true">'+ICON.chev+'</span></a></li>';
   }).join("")+'</ul>';
 }
 function deskEditorPage(key){
@@ -4757,7 +4808,7 @@ function deskEditorPage(key){
 }
 function edMissing(e){
   var nf=e&&e.message==="notfound";
-  return '<div class="wrap"><div class="dkgate"><h1>'+(nf?'This post isn\'t here':'Couldn\'t open this post')+'</h1><p>'+(nf?'It may have been deleted, or the link is from an older address.':esc(shortErr(e)))+'</p><div class="acts"><a class="btn" href="#/write">Your posts</a>'+(nf?'':'<button class="btn ghost" data-ed="reopen">Try again</button>')+'</div></div></div>';
+  return '<div class="wrap"><div class="dkgate"><h1>'+(nf?'This post isn\'t here':'Couldn\'t open this post')+'</h1><p>'+(nf?'It may have been deleted, or the link is from an older address.':esc(shortErr(e)))+'</p><div class="acts"><a class="btn" href="/write">Your posts</a>'+(nf?'':'<button class="btn ghost" data-ed="reopen">Try again</button>')+'</div></div></div>';
 }
 function edView(){
   var e=DESK.ed;if(!e)return "";
@@ -4774,7 +4825,7 @@ function edView(){
       '<div class="field"><span class="lbl">Cover photo</span><div class="covbox" id="covbox">'+edCoverBox(e)+'</div></div>'+
       '<div class="field"><label for="edtags">Tags</label><input class="inp" id="edtags" type="text" value="'+esc(e.tags.join(", "))+'" placeholder="EJU maths, universities" autocomplete="off"><p class="hint">Separate them with commas.</p></div>'+
       '<div class="field"><label for="eddate">Date and time</label><input class="inp" id="eddate" type="datetime-local" value="'+esc(e.date)+'"><p class="hint">Newer posts show first on the Blog.</p></div>'+
-      '<div class="field"><label for="edslug">Web address</label><div class="slugrow'+(e.pub?' locked':'')+'"><span>#/blog/</span><input id="edslug" type="text" value="'+esc(e.pub||e.slug||slugify(e.title))+'" placeholder="'+esc(fallbackSlug(e))+'" autocomplete="off" autocapitalize="off" spellcheck="false"'+(e.pub?' readonly':'')+'></div><p class="hint" id="edslugh">'+slugNote+'</p></div>'+
+      '<div class="field"><label for="edslug">Web address</label><div class="slugrow'+(e.pub?' locked':'')+'"><span>/blog?p=</span><input id="edslug" type="text" value="'+esc(e.pub||e.slug||slugify(e.title))+'" placeholder="'+esc(fallbackSlug(e))+'" autocomplete="off" autocapitalize="off" spellcheck="false"'+(e.pub?' readonly':'')+'></div><p class="hint" id="edslugh">'+slugNote+'</p></div>'+
       '<div class="eddanger">'+(e.pub?'<button class="btn ghost sm" data-ed="unpub">Unpublish</button>':'')+(e.pub||e.hasDraft||e.savedAt?'<button class="btn ghost sm dangerghost" data-ed="del">Delete post</button>':'')+'</div>'+
     '</div></details>'+
   '</div></div>'+
@@ -4796,8 +4847,8 @@ function edStatus(e){
 }
 function edTop(e){
   var st=edStatus(e),pubLabel=e.pub?"Update":"Publish",can=!e.pub||e.changed||e.dirty;
-  return '<div class="edtop"><div class="in"><a class="back" href="#/write">'+ICON.back+'<span>Posts</span></a><span class="st '+st.c+'" id="edst" role="status">'+esc(st.t)+'</span>'+
-    '<div class="acts">'+(e.pub?'<a class="btn ghost iconic" href="#/blog/'+esc(e.pub)+'" target="_blank" rel="noopener" title="View on the Blog" aria-label="View on the Blog (opens in a new tab)">'+ICON.ext2+'<span class="lbl">View</span></a>':'')+
+  return '<div class="edtop"><div class="in"><a class="back" href="/write">'+ICON.back+'<span>Posts</span></a><span class="st '+st.c+'" id="edst" role="status">'+esc(st.t)+'</span>'+
+    '<div class="acts">'+(e.pub?'<a class="btn ghost iconic" href="/blog?p='+esc(e.pub)+'" target="_blank" rel="noopener" title="View on the Blog" aria-label="View on the Blog (opens in a new tab)">'+ICON.ext2+'<span class="lbl">View</span></a>':'')+
     '<button class="btn ghost iconic" data-ed="preview" aria-pressed="'+!!e.preview+'" title="'+(e.preview?'Back to editing':'Preview')+'">'+(e.preview?ICON.pen:ICON.eye)+'<span class="lbl">'+(e.preview?'Edit':'Preview')+'</span></button>'+
     '<button class="btn" data-ed="publish" id="edpub"'+(can?'':' disabled')+'>'+pubLabel+'</button></div></div>'+
     (e.preview?'':'<div class="edtools" role="toolbar" aria-label="Formatting">'+
@@ -4847,7 +4898,7 @@ function edMount(){
   t.addEventListener("input",function(){edGrow(t);var ee=DESK.ed;if(ee&&ee.slugAuto&&!ee.pub){var s=$("#edslug");if(s)s.value=slugify(t.value)}edChanged()});
   t.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.isComposing){ev.preventDefault();edPlaceEnd(edBody(),true)}});
   ["edsum","edtags","eddate"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("input",edChanged)});
-  var sl=$("#edslug");if(sl&&!e.pub)sl.addEventListener("input",function(){var ee=DESK.ed;ee.slugAuto=!sl.value.trim();var h=$("#edslugh");if(h){var v=sl.value.trim().toLowerCase();h.textContent=!v||SLUGRE.test(v)?"Letters a to z, numbers and hyphens. The link will be …/#/blog/"+(v||slugify($("#edtitle").value)||fallbackSlug(ee)):"Use only lowercase letters a to z, numbers and single hyphens.";h.classList.toggle("bad",!!v&&!SLUGRE.test(v))}edChanged()});
+  var sl=$("#edslug");if(sl&&!e.pub)sl.addEventListener("input",function(){var ee=DESK.ed;ee.slugAuto=!sl.value.trim();var h=$("#edslugh");if(h){var v=sl.value.trim().toLowerCase();h.textContent=!v||SLUGRE.test(v)?"Letters a to z, numbers and hyphens. The link will be …/blog?p="+(v||slugify($("#edtitle").value)||fallbackSlug(ee)):"Use only lowercase letters a to z, numbers and single hyphens.";h.classList.toggle("bad",!!v&&!SLUGRE.test(v))}edChanged()});
   var f=$("#edfile");if(f)f.addEventListener("change",function(){var file=f.files&&f.files[0];f.value="";if(file)edAddImage(file,DESK.fileFor)});
   var sum=$("#edsum");if(sum){edGrow(sum);sum.addEventListener("input",function(){edGrow(sum)})}
   edTools();paintSt();
@@ -5082,7 +5133,7 @@ function edLinkDlg(){
   if(rng&&edInBody(rng.commonAncestorContainer)){s.removeAllRanges();s.addRange(rng)}
   var a=edInside("A"),text=a?a.textContent:(rng?rng.toString():""),href=a?a.getAttribute("href"):"";
   openDlg("ed",'<div class="dlgbg"><div class="dlg edd" role="dialog" aria-modal="true" aria-labelledby="edlt"><h2 id="edlt">'+(a?'Edit link':'Add a link')+'</h2>'+
-    '<div class="field"><label for="edlu">Web address</label><input class="inp" id="edlu" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://… or #/schools" value="'+esc(href)+'"></div>'+
+    '<div class="field"><label for="edlu">Web address</label><input class="inp" id="edlu" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://… or /schools" value="'+esc(href)+'"></div>'+
     '<div class="field" style="margin-top:12px"><label for="edlx">Text to show</label><input class="inp" id="edlx" type="text" value="'+esc(text)+'"'+langAttr(DESK.ed.lang)+'></div>'+
     '<p class="fine" id="edlerr" role="alert"></p>'+
     '<div class="acts">'+(a?'<button class="btn ghost sm" data-x="rm" style="margin-right:auto">Remove link</button>':'')+'<button class="btn ghost sm" data-x="no">Cancel</button><button class="btn sm" data-x="ok">'+(a?'Save':'Add link')+'</button></div></div></div>','#edlu');
@@ -5156,8 +5207,8 @@ function edPublish(){
   deskLoad(true).then(function(list){
     DESK.busy=false;paintSt();
     var taken=list.some(function(p){return p.key!==e.key&&(p.status==="live"?p.slug===slug:p.key===slug)});
-    if(taken){var d=$("#edset");if(d)d.open=true;var sl=$("#edslug");if(sl){sl.focus();sl.scrollIntoView({block:"center"})}toast("Another post already uses #/blog/"+slug+". Change the web address in Post settings.");return}
-    confirmDlg({title:"Publish “"+e.title+"”?",body:"It goes on the Blog straight away, at …/#/blog/"+slug+". You can still edit it afterwards.",ok:"Publish",safe:true,run:function(){edDoPublish(slug)}});
+    if(taken){var d=$("#edset");if(d)d.open=true;var sl=$("#edslug");if(sl){sl.focus();sl.scrollIntoView({block:"center"})}toast("Another post already uses /blog?p="+slug+". Change the web address in Post settings.");return}
+    confirmDlg({title:"Publish “"+e.title+"”?",body:"It goes on the Blog straight away, at …/blog?p="+slug+". You can still edit it afterwards.",ok:"Publish",safe:true,run:function(){edDoPublish(slug)}});
   },function(err){DESK.busy=false;paintSt();toast("Couldn't check the web address. "+shortErr(err))});
 }
 function edDoPublish(slug){
@@ -5170,7 +5221,7 @@ function edDoPublish(slug){
   }).then(function(){
     DESK.busy=false;lsSet(DKEY+oldKey,"");
     e.pub=slug;e.key=slug;e.slug=slug;e.src=e.src||"cloud";e.changed=false;e.hasDraft=false;if(e.v===v)e.dirty=false;e.err="";if(!e.publishedAt)e.publishedAt=Date.now();
-    if(oldKey!==slug){try{history.replaceState(null,"","#/write/"+slug)}catch(x){}R=parse()}
+    if(oldKey!==slug){try{history.replaceState(null,"","/write?p="+slug)}catch(x){}R=parse()}
     DESK.list=null;blogReset();
     if(e.mounted){edCollect();repaint("deskout",edView);edMount()}else paintSt();
     toast(first?"Published. It's on the Blog now.":"Updated. The Blog shows your changes.");
@@ -5200,7 +5251,7 @@ function edDelete(){
     DESK.busy="Deleting…";paintSt();
     Promise.all(jobs).then(function(){
       DESK.busy=false;lsSet(DKEY+e.key,"");e.mounted=false;e.dirty=false;clearTimeout(e.ct);clearTimeout(e.lt);DESK.ed=null;DESK.list=null;blogReset();
-      try{history.replaceState(null,"","#/write")}catch(x){location.hash="#/write"}render();toast("Deleted.");
+      try{history.replaceState(null,"","/write")}catch(x){}render();toast("Deleted.");
     },function(err){e.gone=false;DESK.busy=false;paintSt();toast("Couldn't delete. "+shortErr(err))});
   }});
 }
@@ -5243,30 +5294,22 @@ function privacyPage(){
 var PAGES={home:home,steps:stepsPage,study:study,schools:schools,faq:faq,scholarships:scholarshipsPage,class:classPage,blog:blogPage,privacy:privacyPage,write:deskPage};
 var TITLES={steps:"The seven steps | Wandering Eric",home:"Wandering Eric: the EJU and admission guide",study:"Study | Wandering Eric",schools:"Universities and schools | Wandering Eric",faq:"Questions and answers | Wandering Eric",scholarships:"Scholarships for students from Myanmar | Wandering Eric",class:"EJU maths classes with Eric | Wandering Eric",blog:"Blog | Wandering Eric",write:"Your posts | Wandering Eric",privacy:"Privacy and your account | Wandering Eric"};
 var SUBT={blog:{about:"About me"},study:{eju:"EJU practice",apply:"Application",terms:"Exam words",statement:"Statement",interview:"Interview",essay:"Essay"},schools:{list:"Your list",match:"Find your fit",guide:"Guide",pre:"Apply from abroad"},scholarships:{saved:"Saved",check:"JASSO checker",guide:"Guide"}};
-/* Exam and Apply became Study tabs in October 2026 (their explanations were blog posts until v15); old links still land on the matching tool. */
-function oldRoute(h){
-  var p=(h||"").replace(/^#\/?/,"").split("/"),s=p[1]||"",a=p[2]||"";
-  if(p[0]==="home"&&s==="steps")return "#/steps";
-  if(p[0]==="exam")return "#/study/eju"+(s==="dates"||s==="answers"||s==="papers"?"/"+s:"");
-  if(p[0]==="apply"){if(s==="money")return a==="visa"?"#/study/apply":"#/scholarships";return "#/study/apply"+(s==="statement"||s==="interview"||s==="essay"?"/"+s:"")}
-  return null;
-}
+var SHOWN=null;
 function parse(){
-  var h=(location.hash||"").replace(/^#\/?/,"").split("?")[0];var p=h.split("/");var r=p[0]||"home";
+  var h=WR.here();var p=h.split("/");var r=p[0]||"home";
   /* an address that isn't a page of this site shows Home (own pages only: not "constructor" and the like) */
-  if(!Object.prototype.hasOwnProperty.call(PAGES,r)){r="home";p=[];BADROUTE=!!h}
+  if(!Object.prototype.hasOwnProperty.call(PAGES,r)){r="home";p=[]}
   var a=p.slice(2).join("/");try{a=decodeURIComponent(a)}catch(e){}
   return {r:r,sub:p[1]||"",a:a};
 }
 function render(){
-  var moved=oldRoute(location.hash);if(moved){try{history.replaceState(null,"",moved)}catch(e){location.hash=moved;return}}
-  var prev=R; BADROUTE=false; R=parse(); U.prev=prev;
+  WR.clean();SHOWN=WR.here();
+  var prev=R; R=parse(); U.prev=prev;
   blogTab();
   if(R.r==="home"&&prev&&prev.r!=="home"){var kp=U.dpref,kr=U.dreg;dReset();U.dpref=kp;U.dreg=kr}
-  if(BADROUTE){try{history.replaceState(null,"","#/")}catch(e){}}
   if($("#ovl").firstElementChild)closeSearch(true);
   if(CONFIRMX)CONFIRMX(false);
-  if(R.r==="schools"&&(R.sub==="u"||R.sub==="o")){dReset();U.dq=R.a;U.dtypes={N:1,P:1,R:1,F:1,G:1,J:1,K:1,S:1};try{history.replaceState(null,"","#/schools")}catch(e){}R=parse()}
+  if(R.r==="schools"&&(R.sub==="u"||R.sub==="o")){dReset();U.dq=R.a;U.dtypes={N:1,P:1,R:1,F:1,G:1,J:1,K:1,S:1};try{history.replaceState(null,"","/schools")}catch(e){}R=parse()}
   if(R.r==="schools"&&R.sub==="pre"&&!(prev&&prev.r==="schools"&&prev.sub==="pre")){dReset();U.dpre=true;U.dtypes={N:1,P:1,R:1,F:1,J:1,K:1,S:1}}
   if(!(prev&&prev.r===R.r&&prev.sub===R.sub))hideToast();
   if(DLGOPEN)closeDlg();
@@ -5317,7 +5360,7 @@ function gcTrack(){
 function gcStart(){
   if(!GCON||lsGet(NOCOUNT)==="1")return;
   window.goatcounter={no_onload:true,allow_frame:false};
-  var sc=document.createElement("script");sc.async=true;sc.src="count.js"; /* v21: GoatCounter's own script, kept with the site so no outside file runs here */
+  var sc=document.createElement("script");sc.async=true;sc.src="/count.js"; /* v21: GoatCounter's own script, kept with the site so no outside file runs here */
   sc.setAttribute("data-goatcounter","https://"+GC+".goatcounter.com/count");
   sc.onload=gcTrack;document.head.appendChild(sc);
   setTimeout(function(){GCWAIT=false;gcTrack()},6000);
@@ -5394,7 +5437,10 @@ function syncRender(){
 function TOUCH(){try{return matchMedia("(hover: none), (pointer: coarse)").matches}catch(e){return false}}
 function reJourney(sel){var o=$(".steps");if(!o)return;var tmp=document.createElement("div");tmp.innerHTML=journey();var old=[$(".showall"),o];old[0].replaceWith(tmp.firstChild);$(".steps").replaceWith(tmp.firstChild);var n=$(sel);if(n)n.focus({preventScroll:true})}
 function focusIn(sel){var e=$(sel);if(e)e.focus()}
-function goSchools(){if(location.hash==="#/schools")render();else location.hash="#/schools"}
+function goSchools(){goTo("schools")}
+/* open a page of the site from code */
+function goTo(r){if(WR.here()===r){render();return}saveY();turn(r)}
+function turn(r){clearTimeout(saveYT);if(WR.push(r)){render();barShow()}}
 function dSoft(){repaint("dout",dOut);repaint("fpin",fpanel);var c=$("#fcount");if(c){var n=activeList().filter(function(x){return x[0]!=="q"}).length;c.textContent=n?" ("+n+")":""}}
 function curList(){return U.fdeck==="weak"?subjList(U.fg).filter(weak):fFiltered()}
 function subjLabel(){return SUBJ.filter(function(s){return s[0]===U.fg})[0][1]}
@@ -5403,8 +5449,6 @@ function toastMsg(m){toast(m)}
 /* ================= events ================= */
 document.addEventListener("click",function(ev){
   var edEl=ev.target.closest("[data-ed]");if(edEl){edClick(edEl,ev);return}
-  var ln=ev.target.closest('a[href^="#/"]');
-  if(ln&&!ln.hasAttribute("data-act")&&!ev.defaultPrevented&&!ev.button&&!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey&&!ev.altKey&&!ln.target&&ln.getAttribute("href")===location.hash){ev.preventDefault();try{history.replaceState(null,"")}catch(e){}render();return}
   var el=ev.target.closest("[data-act]"); if(!el)return;
   var a=el.getAttribute("data-act"), v=el.getAttribute("data-v"), k=el.getAttribute("data-k");
   switch(a){
@@ -5482,7 +5526,7 @@ var om=$('.fmodes'),nm=tmp.querySelector('.fmodes');if(om&&nm)om.outerHTML=nm.ou
       try{navigator.clipboard.writeText(CLASS.code).then(function(){cfin(true)},function(){cfin(false)})}catch(e){cfin(false)}break}
     case "lremove":{var old=S.saved[k],s5=BYKEY[k];delete S.saved[k];save();rerenderKeep();var nx=$('[data-act="lremove"]');if(nx)nx.focus();else focusIn("#main h1");
       toast("Removed "+s5.j+" from your list.",function(){S.saved[k]=old;save();rerenderKeep()});break}
-    case "lclear":{var n2=savedList().length;confirmDlg({title:n2===1?"Remove "+savedList()[0].j+" from your list?":"Remove all "+n2+" schools from your list?",body:(n2===1?"Its status and comparison tick go too.":"Your statuses and comparison ticks go too.")+" This can't be undone.",ok:n2===1?"Remove":"Remove all "+n2,run:function(){S.saved={};save();rerenderKeep();focusIn('a.btn[href="#/schools"]')}});break}
+    case "lclear":{var n2=savedList().length;confirmDlg({title:n2===1?"Remove "+savedList()[0].j+" from your list?":"Remove all "+n2+" schools from your list?",body:(n2===1?"Its status and comparison tick go too.":"Your statuses and comparison ticks go too.")+" This can't be undone.",ok:n2===1?"Remove":"Remove all "+n2,run:function(){S.saved={};save();rerenderKeep();focusIn('a.btn[href="/schools"]')}});break}
     case "lcopy":copyText(listText(),function(ok){var m=$("#lmsg");if(m)m.textContent=ok?"Copied "+plural(savedList().length,"school")+" to your clipboard.":"Couldn't copy here. Try Download CSV instead."});break;
     case "lcsv":{try{var blob=new Blob([listCSV()],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(blob),an=document.createElement("a");an.href=u;an.download="wandering-eric-my-list.csv";document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(u);an.remove()},40000);var m2=$("#lmsg");if(m2)m2.textContent=INAPP?"If nothing downloaded, this app's browser blocks downloads: use Copy the list, or open the page in Safari or Chrome.":"Downloaded wandering-eric-my-list.csv."}catch(e){var m3=$("#lmsg");if(m3)m3.textContent="Couldn't download here. Try Copy the list instead."}break}
     case "undo":{var fn=U.undo;hideToast();if(fn)fn();break}
@@ -5519,7 +5563,7 @@ var om=$('.fmodes'),nm=tmp.querySelector('.fmodes');if(om&&nm)om.outerHTML=nm.ou
       if(FB.user){toast("Sign out first. While you are signed in, your saved items come back from your account.");break}
       confirmDlg({title:"Clear this device?",body:"Your saved universities and scholarships, formula progress, starred words and ticks are removed from this browser. If you have an account, what is in it stays there. This can't be undone.",ok:"Clear this device",run:function(){
         try{[KEY,SYNCKEY,OWNKEY,"wandering-eric:auth","wandering-eric:v4"].forEach(function(k){window.localStorage.removeItem(k)})}catch(e){}
-        location.hash="#/";location.reload()}});break;
+        location.replace("/")}});break;
     case "dlgclose":closeDlg();break;
     /* ---- saved scholarships ---- */
     case "ssave":{var hadS=!!S.sschol[k],oldS1=S.sschol[k];if(hadS)delete S.sschol[k];else S.sschol[k]={t:Date.now()};save();rerenderKeep('[data-act="ssave"][data-k="'+cssq(k)+'"]');
@@ -5528,7 +5572,7 @@ var om=$('.fmodes'),nm=tmp.querySelector('.fmodes');if(om&&nm)om.outerHTML=nm.ou
       toast("Removed "+sc2.en+" from your saved scholarships.",function(){S.sschol[k]=oldS;save();rerenderKeep()});break}
     /* ---- blog ---- */
     case "blang":BLOG.lang=v;repaint("blogout",blogListOut);focusIn('[data-act="blang"][data-v="'+cssq(v)+'"]');break;
-    case "copylink":{var lk=location.href.split("#")[0]+"#/blog/"+v;var cfn=function(ok){toast(ok?"Link copied.":"Couldn't copy here. The link is in the address bar.")};
+    case "copylink":{var lk=location.origin+WR.addr("blog/"+v);var cfn=function(ok){toast(ok?"Link copied.":"Couldn't copy here. The link is in the address bar.")};
       try{navigator.clipboard.writeText(lk).then(function(){cfn(true)},function(){cfn(false)})}catch(e){cfn(false)}break}
   }
 });
@@ -5595,12 +5639,13 @@ document.addEventListener("keydown",function(ev){
 
 /* On phones the bottom bar moves out of the way while reading down, and comes back on scrolling up, at the
    top of the page, on a new page, or when it gets the keyboard focus. */
+var barShow=function(){};
 (function(){
   var last=0,root=document.documentElement;
   function bar(hide){root.classList.toggle("nobar",hide)}
   window.addEventListener("scroll",function(){var y=Math.max(0,window.scrollY),d=y-last;
     if(y<60)bar(false);else if(d>8)bar(true);else if(d<-8)bar(false);else return;last=y},{passive:true});
-  window.addEventListener("hashchange",function(){bar(false);setTimeout(function(){last=window.scrollY;bar(false)},80)});
+  barShow=function(){bar(false);setTimeout(function(){last=window.scrollY;bar(false)},80)};
   document.addEventListener("focusin",function(e){if(e.target.closest&&e.target.closest(".tabs"))bar(false)});
 })();
 
@@ -5633,15 +5678,14 @@ function openSearch(){
     if(kind==="allschools"){dReset();U.dq=val;U.dtypes={N:1,P:1,R:1,F:1,G:1,J:1,K:1,S:1}}
     if(kind==="allschol"){sReset();U.sq=val}
     closeSearch(true);
-    if(location.hash===h.getAttribute("href")){e.preventDefault();try{history.replaceState(null,"")}catch(x){}render()}
   };
 }
 function closeSearch(nav){document.getElementById("ovl").innerHTML="";if(!nav&&LASTFOCUS&&LASTFOCUS.focus)LASTFOCUS.focus({preventScroll:true})}
-var PAGESX=[["Formulas","Maths, physics, chemistry, with flashcards and quizzes","#/study"],["EJU practice","Exam dates, the answer sheet, free past papers","#/study/eju"],["Exam dates","Applications, vouchers, results","#/study/eju/dates"],["The answer sheet","Practise EJU-style answers","#/study/eju/answers"],["Past papers","Twenty free sittings","#/study/eju/papers"],["Words","Japanese for admissions and science","#/study/terms"],
-  ["Documents checklist","What to prepare","#/study/apply"],["Statement of purpose","Five parts to answer, with tips","#/study/apply/statement"],["Interview practice","Real questions with tips","#/study/apply/interview"],["Essay practice","小論文 (short essay) shapes and a time plan","#/study/apply/essay"],
-  ["Universities and schools","Search every university in Japan","#/schools"],["Apply from abroad","Pre-arrival admission","#/schools/pre"],["Your list","Saved schools, status and compare","#/schools/list"],["Find your fit","Seven questions","#/schools/match"],["Schools guide","Types of school, where international students go, the QS top 30","#/schools/guide"],["QS ranking","Top 30 universities in Japan, QS 2027","#/schools/guide"],
-  ["Scholarships",SCHOL.length+" open to students from Myanmar","#/scholarships"],["Saved scholarships","The ones you marked Save","#/scholarships/saved"],["JASSO scholarship checker","Six questions on the criteria","#/scholarships/check"],["Scholarships guide","MEXT from Myanmar, where to start","#/scholarships/guide"],["Seven steps","The whole route","#/steps"],["EJU maths classes","Classes in Burmese, fees, a sample class","#/class"],
-  ["About me and contact","I'm Eric. Who I am, and how to message me on Facebook","#/blog/about"],["Blog","My posts on EJU maths, universities and life in Japan","#/blog"],["Privacy and your account","What is kept, where, and how to delete it","#/privacy"]];
+var PAGESX=[["Formulas","Maths, physics, chemistry, with flashcards and quizzes","/study"],["EJU practice","Exam dates, the answer sheet, free past papers","/study/eju"],["Exam dates","Applications, vouchers, results","/study/eju/dates"],["The answer sheet","Practise EJU-style answers","/study/eju/answers"],["Past papers","Twenty free sittings","/study/eju/papers"],["Words","Japanese for admissions and science","/study/terms"],
+  ["Documents checklist","What to prepare","/study/apply"],["Statement of purpose","Five parts to answer, with tips","/study/apply/statement"],["Interview practice","Real questions with tips","/study/apply/interview"],["Essay practice","小論文 (short essay) shapes and a time plan","/study/apply/essay"],
+  ["Universities and schools","Search every university in Japan","/schools"],["Apply from abroad","Pre-arrival admission","/schools/pre"],["Your list","Saved schools, status and compare","/schools/list"],["Find your fit","Seven questions","/schools/match"],["Schools guide","Types of school, where international students go, the QS top 30","/schools/guide"],["QS ranking","Top 30 universities in Japan, QS 2027","/schools/guide"],
+  ["Scholarships",SCHOL.length+" open to students from Myanmar","/scholarships"],["Saved scholarships","The ones you marked Save","/scholarships/saved"],["JASSO scholarship checker","Six questions on the criteria","/scholarships/check"],["Scholarships guide","MEXT from Myanmar, where to start","/scholarships/guide"],["Seven steps","The whole route","/steps"],["EJU maths classes","Classes in Burmese, fees, a sample class","/class"],
+  ["About me and contact","I'm Eric. Who I am, and how to message me on Facebook","/blog/about"],["Blog","My posts on EJU maths, universities and life in Japan","/blog"],["Privacy and your account","What is kept, where, and how to delete it","/privacy"]];
 /* v24: the map is one Tab stop; the arrow keys move between its squares */
 document.addEventListener("keydown",function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest(".omap button"):null,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];
@@ -5654,24 +5698,24 @@ document.addEventListener("keydown",function(ev){
 function searchRes(q){
   q=q.trim().toLowerCase();
   function hit(k,val,title,sub,href){var x=/^https?:/.test(href);return '<a class="hit" role="option" data-k="'+k+'" data-val="'+esc(val)+'" href="'+esc(href)+'"'+(x?' target="_blank" rel="noopener"':'')+'><b>'+mix(title)+(x?ICO_EXT:'')+'</b>'+(sub?'<span>'+mix(sub)+'</span>':'')+(x?'<span class="sr"> (opens in a new tab)</span>':'')+'</a>'}
-  if(!q)return '<div class="grp">Go to</div>'+PAGESX.filter(function(p){return ["#/study","#/study/eju","#/study/apply","#/schools","#/schools/match","#/schools/list","#/scholarships","#/blog","#/steps"].indexOf(p[2])>=0}).map(function(p){return hit("page","",p[0],p[1],p[2])}).join("");
+  if(!q)return '<div class="grp">Go to</div>'+PAGESX.filter(function(p){return ["/study","/study/eju","/study/apply","/schools","/schools/match","/schools/list","/scholarships","/blog","/steps"].indexOf(p[2])>=0}).map(function(p){return hit("page","",p[0],p[1],p[2])}).join("");
   var g=[], w=words(q);
   function has(hay){hay=fold(hay);for(var i=0;i<w.length;i++)if(!hasWord(hay,w[i]))return false;return true}
   var pg=PAGESX.filter(function(p){return has(p[0]+" "+p[1])}).slice(0,4);
   if(pg.length)g.push('<div class="grp">Pages</div>'+pg.map(function(p){return hit("page","",p[0],p[1],p[2])}).join(""));
   var scAll=SCH.filter(function(s){return has(s.hay)});
   var sc=sortList(scAll.slice(),"rank").slice(0,6);
-  if(sc.length)g.push('<div class="grp">Universities and schools</div>'+sc.map(function(s){return hit("school",s.k,s.j,(s.e?s.e+", ":"")+tlong(s)+(place(s)?", "+place(s):""),shref(s))}).join("")+(scAll.length>6?hit("allschools",q,"See all "+plural(scAll.length,"match","matches")+" in the search","", "#/schools"):""));
+  if(sc.length)g.push('<div class="grp">Universities and schools</div>'+sc.map(function(s){return hit("school",s.k,s.j,(s.e?s.e+", ":"")+tlong(s)+(place(s)?", "+place(s):""),shref(s))}).join("")+(scAll.length>6?hit("allschools",q,"See all "+plural(scAll.length,"match","matches")+" in the search","", "/schools"):""));
   var shAll=SCHOL.filter(function(s){return has(s.hay)});
-  if(shAll.length)g.push('<div class="grp">Scholarships</div>'+shAll.slice(0,5).map(function(s){return hit("schol",s.id,s.en,s.big+" "+s.per+". "+SORGN[s.org],s.url)}).join("")+(shAll.length>5?hit("allschol",q,"See all "+plural(shAll.length,"match","matches")+" in Scholarships","","#/scholarships"):""));
+  if(shAll.length)g.push('<div class="grp">Scholarships</div>'+shAll.slice(0,5).map(function(s){return hit("schol",s.id,s.en,s.big+" "+s.per+". "+SORGN[s.org],s.url)}).join("")+(shAll.length>5?hit("allschol",q,"See all "+plural(shAll.length,"match","matches")+" in Scholarships","","/scholarships"):""));
   var bp=(BLOG.idx||[]).filter(function(p){return has(p.title+" "+(p.summary||"")+" "+(p.tags||[]).join(" "))}).slice(0,4);
-  if(bp.length)g.push('<div class="grp">Blog</div>'+bp.map(function(p){return hit("post",p.slug,p.title,pDate(p.date)+(p.summary?". "+p.summary:""),"#/blog/"+p.slug)}).join(""));
+  if(bp.length)g.push('<div class="grp">Blog</div>'+bp.map(function(p){return hit("post",p.slug,p.title,pDate(p.date)+(p.summary?". "+p.summary:""),"/blog?p="+p.slug)}).join(""));
   var fm=FM.filter(function(f){return has(f.n+" "+f.nj)}).slice(0,6);
-  if(fm.length)g.push('<div class="grp">Formulas</div>'+fm.map(function(f){return hit("formula",f.id,f.n,f.nj+", "+FT[f.g+f.t].en,"#/study")}).join(""));
+  if(fm.length)g.push('<div class="grp">Formulas</div>'+fm.map(function(f){return hit("formula",f.id,f.n,f.nj+", "+FT[f.g+f.t].en,"/study")}).join(""));
   var tm=TERMS.filter(function(t){return has(t.join(" "))}).slice(0,5);
-  if(tm.length)g.push('<div class="grp">Words</div>'+tm.map(function(t){return hit("term",t[0],t[0]+"  "+t[2],t[1],"#/study/terms")}).join(""));
+  if(tm.length)g.push('<div class="grp">Words</div>'+tm.map(function(t){return hit("term",t[0],t[0]+"  "+t[2],t[1],"/study/terms")}).join(""));
   var fq=D.FAQ.map(function(f,i){return [f,i]}).filter(function(x){return has(x[0][0]+" "+x[0][1])}).slice(0,4);
-  if(fq.length)g.push('<div class="grp">Questions</div>'+fq.map(function(x){return hit("faq",x[1],x[0][0],"","#/faq")}).join(""));
+  if(fq.length)g.push('<div class="grp">Questions</div>'+fq.map(function(x){return hit("faq",x[1],x[0][0],"","/faq")}).join(""));
   return g.length?g.join(""):'<div class="empty" style="text-align:left;padding:24px 18px"><p style="margin:0">Nothing found for “'+esc(q)+'”. Try a university name in Japanese, a scholarship, or a formula in English. Search works in English and Japanese.</p></div>';
 }
 
@@ -5741,7 +5785,7 @@ function lbtn(){var i=0;LANGS.forEach(function(x,k){if(x[0]===LANG)i=k});var n=L
   if(!b)return;b.textContent=n[1];b.setAttribute("data-v",n[0]);b.setAttribute("lang",n[0]);b.setAttribute("aria-label",n[0]==="ja"?"日本語で見る":"View in "+n[2]);b.title=n[0]==="ja"?"日本語で見る":"View in "+n[2]}
 function lload(l,ok,bad){
   var have=window.WE_I18N&&window.WE_I18N[l];if(have){ok(have);return}
-  var s=document.createElement("script");s.src="i18n-"+l+".js";s.onload=function(){var d=window.WE_I18N&&window.WE_I18N[l];if(d)ok(d);else bad()};s.onerror=function(){s.remove();bad()};document.head.appendChild(s)}
+  var s=document.createElement("script");s.src="/i18n-"+l+".js";s.onload=function(){var d=window.WE_I18N&&window.WE_I18N[l];if(d)ok(d);else bad()};s.onerror=function(){s.remove();bad()};document.head.appendChild(s)}
 function lset(l,redraw){
   function use(d){LDICT=d;LANG=l;lsSet(LANGKEY,l);document.documentElement.lang=l;if(LUNDO.length)lundo();if(d){lshell();LDONE=LDONE||new WeakMap()}lbtn();
     if(redraw){S.flang=l==="ja"?"ja":"en";save();rerenderKeep();ltitle();paintAcct()}}
@@ -5756,13 +5800,20 @@ if(window.MutationObserver&&LDONE)new MutationObserver(function(ms){if(!LDICT)re
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
 
 /* ================= boot ================= */
-window.addEventListener("hashchange",function(){if(booted)render()});
-var BADROUTE=false;
+/* a link was pressed: the page opens here, without loading the site again. Pressing the link of the page that is already
+   open draws it afresh from the top; a link that also has a job of its own (data-act) has then done it already. */
+WR.open=function(r,act){if(!booted){if(WR.addr(r)!==WR.addr(WR.here()))WR.push(r);if(WR.wait)WR.wait();return}
+  if(WR.addr(r)!==WR.addr(WR.here())){turn(r);return}
+  if(!act){try{history.replaceState(null,"")}catch(e){}render()}};
+/* Back and Forward, and an old # address typed or pasted while the site is open */
+function moved(){if(booted){clearTimeout(saveYT);render();barShow()}}
+window.addEventListener("popstate",function(){if(location.hash&&WR.old(location.hash)===null&&R&&WR.here()===SHOWN)return;moved()});
+window.addEventListener("hashchange",function(){if(WR.old(location.hash)!==null)moved()});
 try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
 function saveY(){try{history.replaceState({y:Math.round(window.scrollY)},"")}catch(e){}}
 var saveYT=0;window.addEventListener("scroll",function(){clearTimeout(saveYT);saveYT=setTimeout(saveY,250)},{passive:true});
 /* remember the place before following a link (the scroll handler may not have run yet) */
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){clearTimeout(saveYT);saveY()}},true);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#"],a[href^="/"]');if(a){clearTimeout(saveYT);saveY()}},true);
 /* lock the page underneath whenever search or any dialog is showing, however it was opened or closed */
 (function(){var d=document.getElementById("dlg"),o=document.getElementById("ovl"),h=document.documentElement;
   function sync(){h.classList.toggle("lock",!!(d.firstElementChild||o.firstElementChild))}
@@ -5803,7 +5854,7 @@ function kxNeed(){
 /* on a slow or data-saving connection the page is drawn at once and the maths is tidied when its library arrives */
 function slowLine(){var n=navigator.connection;return !!(n&&(n.saveData||/(^|-)2g$|^3g$/.test(n.effectiveType||"")))}
 function ready(){if(parse().r!=="study"){startBoot();return}kxNeed();if(KX||KXFAIL)startBoot();else bootT=setTimeout(startBoot,slowLine()?0:700)}
-if(window.__PRE)window.__PRE(function(r){R={r:r,sub:"",a:""};return PAGES[r]()},TITLES); /* the build asks for the pages' HTML and stops here */
+if(window.__PRE)window.__PRE(function(r){R={r:r,sub:"",a:""};return PAGES[r]()},TITLES,SUBT); /* the build asks for the pages' HTML and stops here */
 else if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
 })();
 /* v25: sw.js keeps a copy of the page so it still opens with no connection (network first, real address only) */

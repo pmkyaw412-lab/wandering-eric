@@ -6,12 +6,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 from hx import *
 
-ROUTES = ["", "#/home/steps", "#/study", "#/study/terms", "#/study/eju", "#/study/eju/dates", "#/study/eju/answers", "#/study/eju/papers",
-          "#/study/apply", "#/study/apply/statement", "#/study/apply/interview", "#/study/apply/essay",
-          "#/schools", "#/schools/pre", "#/schools/list", "#/schools/match", "#/schools/guide",
-          "#/scholarships", "#/scholarships/saved", "#/scholarships/check", "#/scholarships/guide",
-          "#/blog", "#/blog/sample-english", "#/blog/sample-burmese", "#/blog/no-such-post",
-          "#/faq", "#/class", "#/privacy", "#/write", "#/exam", "#/apply/money", "#/nonsense"]
+ROUTES = ["", "#/home/steps", "study", "study/terms", "study/eju", "study/eju/dates", "study/eju/answers", "study/eju/papers",
+          "study/apply", "study/apply/statement", "study/apply/interview", "study/apply/essay",
+          "schools", "schools/pre", "schools/list", "schools/match", "schools/guide",
+          "scholarships", "scholarships/saved", "scholarships/check", "scholarships/guide",
+          "blog", "blog?p=sample-english", "blog?p=sample-burmese", "blog?p=no-such-post",
+          "faq", "class", "privacy", "write", "#/exam", "#/apply/money", "#/nonsense"]
 
 DEVICES = {
     "iphone-se": ("iPhone SE", {}),
@@ -86,12 +86,12 @@ with sync_playwright() as p:
     for r in ROUTES:
         ev.clear(); blocked.clear()
         pg.goto(BASE + r)
-        pg.wait_for_timeout(900 if r.startswith("#/blog") else 450)
+        pg.wait_for_timeout(900 if r.startswith("blog") else 450)
         ov = pg.evaluate(OVERFLOW_JS)
         small = pg.evaluate(SMALL_INPUT_JS) if dev.get("has_touch") or extra.get("has_touch") else []
-        nm = (r.replace("#/", "").replace("/", "_") or "home")
+        nm = (r.replace("#/", "").replace("?p=", "_").replace("/", "_") or "home")
         pg.screenshot(path=f"{outdir}/{key}__{nm}.png", full_page=False)
-        report["routes"][r or "/"] = {"hash": pg.evaluate("location.hash"), "title": pg.title(), "overflow": ov, "smallInputs": small, "events": list(ev), "blocked": list(blocked)}
+        report["routes"][r or "/"] = {"url": pg.url, "title": pg.title(), "overflow": ov, "smallInputs": small, "events": list(ev), "blocked": list(blocked)}
     b.close()
 json.dump(report, open(f"{outdir}/{key}.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 bad = {r: v for r, v in report["routes"].items() if v["events"] or v["blocked"] or v["overflow"]["sw"] > v["overflow"]["cw"] or v["overflow"]["bad"] or v["smallInputs"]}
