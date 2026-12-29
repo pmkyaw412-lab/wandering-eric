@@ -144,7 +144,7 @@ async function splitPage() {
       if (!rx.test(p)) throw new Error("index.html: no meta " + k);
       p = p.replace(rx, () => `<meta ${k} content="${esc(val)}">`);
     }
-    for (const f of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) p = once(p, `href="${f}"`, `href="/${f}"`);
+    for (const f of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) p = once(p, `href="${f}?`, `href="/${f}?`);
     await writeFile(path.join(out, r + ".html"), p);
   }
   await writeFile(path.join(out, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
