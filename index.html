@@ -1425,9 +1425,9 @@ body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-heigh
 :is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .chip:not([aria-pressed=true]):not([aria-current=page]):hover{background:#fff}
 }
 /* ---------- about me, class fees ---------- */
-.about{display:flex;gap:40px;align-items:flex-start;padding:26px 0 40px;max-width:820px}
+.about{display:flex;gap:40px;align-items:flex-start;padding:26px 0 40px;max-width:960px}
 .abwrap{padding-top:8px;padding-bottom:60px}
-.abph{flex:none;width:240px;height:240px;object-fit:cover;border-radius:24px;background:var(--desk)}
+.abph{flex:none;order:2;width:220px;height:auto;margin-left:auto}
 .abtx{max-width:34em;color:var(--ink)}
 body.blog #main .abtx :is(h1,h2,h3,p){color:var(--ink)}
 body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
@@ -1444,7 +1444,7 @@ body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
 .cls .dl{margin-bottom:22px}
 .cls .ticket{margin-top:44px}
 .abwrap .about{padding-bottom:0}
-@media (max-width:640px){.about{flex-direction:column;gap:22px;padding-top:18px}.abph{width:132px;height:132px;border-radius:20px}}
+@media (max-width:640px){.about{flex-direction:column;gap:22px;padding-top:18px}.abph{order:0;width:120px;margin:0}}
 /* English under a Japanese word (v29) */
 .pen{display:block;font-size:14px;font-weight:400;color:var(--lead)}
 /* ---------- Study: subject, search and one Filters button ---------- */
@@ -4435,10 +4435,10 @@ function mdRender(src){
 }
 function pDate(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(x)?String(d):x.getDate()+" "+MON[x.getMonth()]+" "+x.getFullYear()}
 function pDateL(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(x)?String(d):fmtL(String(d).slice(0,10))}
-/* About me: shown on the Blog page and at #/blog/about. Set photo to a file in media/ to show his picture. */
-var ABOUT={photo:""};
+/* About me: shown on the Blog page and at #/blog/about. photo is a cut-out picture in media/ (v34: the chibi he chose). */
+var ABOUT={photo:"media/chibi-eric.webp"};
 function aboutMe(own){var H=own?"h1":"h2";
-  return '<section class="about" id="about" aria-labelledby="abh">'+(ABOUT.photo?'<img class="abph" src="'+esc(ABOUT.photo)+'" alt="Eric" width="240" height="240">':'')+
+  return '<section class="about" id="about" aria-labelledby="abh">'+(ABOUT.photo?'<img class="abph" src="'+esc(ABOUT.photo)+'" alt="Cartoon of Eric waving" width="440" height="747" decoding="async">':'')+
     '<div class="abtx"><'+H+' id="abh">About me</'+H+'>'+
     '<p>Hi, I\'m Eric. I\'m from Myanmar and I live in Osaka.</p>'+
     '<p>I came to university here by a less common road. I studied at a technical college in Nagano, <span lang="ja">長野高専</span>, then moved into the third year of engineering at Osaka University. I received the MEXT scholarship in 2020.</p>'+

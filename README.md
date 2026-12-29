@@ -128,3 +128,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 ## v32 and v33
 
 - v32 had a button for the whole site in Japanese. Eric took it off the same day (v33): the site is in English, and Japanese is offered only for the names and notes of formulas (Study, Filters, "Names and notes in"). The code and the translations are in commit 6100375 if they are ever wanted again.
+
+## v34
+
+- About me shows Eric's chibi (`ABOUT.photo`, `media/chibi-eric.webp`, a cut-out with a transparent background): right of the text on wide screens, above it on phones.
