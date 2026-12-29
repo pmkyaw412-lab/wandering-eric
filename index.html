@@ -396,7 +396,9 @@ p.more{margin:8px 0 56px;padding-top:18px;border-top:1px solid var(--rule);color
   .top .in{height:58px;gap:12px}
   .nav,.sbtn .lbl,.sbtn kbd{display:none}
   .sbtn{min-width:0;width:44px;height:44px;padding:0;justify-content:center;border-radius:12px}
-  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);transition:transform .2s ease}
+  html.nobar .tabs{transform:translateY(100%)}
+  @media (prefers-reduced-motion:reduce){.tabs{transition:none}}
   .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;text-decoration:none;font-size:12px;font-weight:500;color:var(--lead);-webkit-tap-highlight-color:transparent}
   .tabs a:hover{background:none}
   .tabs .ico{width:46px;height:30px;border-radius:15px;display:grid;place-items:center}
@@ -1347,7 +1349,7 @@ body.blog .ahead .ameta{font-size:15px}
   .osub{font-size:14px;gap:0 10px}
   .omap>button{border-radius:4px}
   .omap i,.omap>button span,.mname{display:none}
-  .omap{gap:2px;width:72%;margin-left:auto}
+  .omap{gap:2px;width:56%;margin-left:auto}
   .oregs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
   .oregs button{min-height:52px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);font:500 14px/1.25 var(--f);padding:4px 2px;cursor:pointer}
   .oregs button span{display:block;font-size:12.5px;font-weight:400;color:var(--lead)}
@@ -4378,7 +4380,7 @@ function aboutMe(own){var H=own?"h1":"h2";
   return '<section class="about" id="about" aria-labelledby="abh">'+(ABOUT.photo?'<img class="abph" src="'+esc(ABOUT.photo)+'" alt="Eric" width="240" height="240">':'')+
     '<div class="abtx"><'+H+' id="abh">About me</'+H+'>'+
     '<p>Hi, I\'m Eric. I\'m from Myanmar and I live in Osaka.</p>'+
-    '<p>I came to university here by a less common road. I studied at a technical college in Nagano, <span lang="ja">長野高専</span>, then moved into the third year of engineering at Osaka University.</p>'+
+    '<p>I came to university here by a less common road. I studied at a technical college in Nagano, <span lang="ja">長野高専</span>, then moved into the third year of engineering at Osaka University. I received the MEXT scholarship in 2020.</p>'+
     '<p>Now I teach EJU maths in Burmese. I made this site because schools, scholarships and formulas were all in different places, and I wanted students to find them in one.</p>'+
     '<h3>Contact me</h3><p>The easiest way is a message on my Facebook page. You can ask me about the EJU, my classes or this site.</p>'+
     '<div class="acts">'+fbBtn("Message me on Facebook")+'<a class="btn ghost" href="#/class">See my classes</a></div></div></section>';
@@ -5509,6 +5511,17 @@ document.addEventListener("keydown",function(ev){
     if(ix>=0){var b=$$("#fout .qopt")[ix];if(b){ev.preventDefault();b.click()}}
   }
 });
+
+/* On phones the bottom bar moves out of the way while reading down, and comes back on scrolling up, at the
+   top of the page, on a new page, or when it gets the keyboard focus. */
+(function(){
+  var last=0,root=document.documentElement;
+  function bar(hide){root.classList.toggle("nobar",hide)}
+  window.addEventListener("scroll",function(){var y=Math.max(0,window.scrollY),d=y-last;
+    if(y<60)bar(false);else if(d>8)bar(true);else if(d<-8)bar(false);else return;last=y},{passive:true});
+  window.addEventListener("hashchange",function(){bar(false);setTimeout(function(){last=window.scrollY;bar(false)},80)});
+  document.addEventListener("focusin",function(e){if(e.target.closest&&e.target.closest(".tabs"))bar(false)});
+})();
 
 /* ================= search ================= */
 var LASTFOCUS=null;
