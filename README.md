@@ -154,3 +154,4 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 ## v42
 
 - The logo: "Wandering" in the site's font, then "Eric" as a drawn word (`.brand .wm`, one SVG path). The tab icon and home screen icon are the single E with the slanted cut. `og-v3.png` is the matching picture for Facebook; keep `og-v1.png` and `og-v2.png` for old shares. When an icon file changes, raise its `?v=` in the `<head>`.
+- Study: the topic numbers use ten serif digits kept inside the page (`WE Digits`), so there is no extra file to load.
