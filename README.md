@@ -105,3 +105,9 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - Classes: the 2027 classes, what is in them and the fees are in `CLASS.groups`. Change fees there. The sample class stays in Google Classroom.
 - Home says in one line what the EJU is. The map on phones is smaller.
 - On phones the bottom bar moves away while scrolling down and comes back on scrolling up (`nobar`).
+
+## v29
+
+- Schools: one place filter, by prefecture, grouped by area. The areas remain on the Home map's phone buttons; opening the full list from there shows "All of Kansai" and so on (`U.dreg`).
+- "Apply from abroad" is the one wording for pre-arrival admission (渡日前入学許可).
+- The site speaks as "I". The menus are the same on the Blog page as everywhere else.
