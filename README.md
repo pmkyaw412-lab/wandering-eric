@@ -95,6 +95,8 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - Buttons tapped before `app.js` arrives are pressed again after it starts; another address (`#/study`) shows the loading line. See the small script in the `<head>`, `startBoot()` and `tests/starttest.py`.
 - KaTeX is fetched when a formula is first drawn (`kxNeed()`), or quietly four seconds after the start on a good connection.
 - `sw.js` keeps `app.js` with the page for use offline.
+- Real addresses: the build also writes `schools.html`, `study.html` and so on, so `/schools` answers with its own title, description and canonical address (`PAGES` in `scripts/build.mjs`); the small script in the `<head>` then changes the address to `/#/schools`. A new page needs a line there. `sitemap.xml` is written by the build. Deeper addresses such as `/study/eju` still go through `404.html`.
+- `levels()` sets `aria-level` so heading levels never skip; formula boxes that scroll sideways can be reached with Tab.
 
 ## v27
 

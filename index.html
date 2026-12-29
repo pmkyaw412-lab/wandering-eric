@@ -9,25 +9,32 @@
 if(window.top!==window.self&&/(^|\.)github\.io$|(^|\.)wanderingeric\.org$/.test(location.hostname)){document.documentElement.style.display="none";try{window.top.location.href=window.self.location.href}catch(e){}}</script>
 <script>/* kept apart so that a browser too old for import() still runs the rest of the site */
 window.__imp=function(u){return import(u)}</script>
-<script>/* v28: the published page already contains Home (scripts/build.mjs), so it can be read before app.js arrives.
-   Any other address shows the loading line instead. A button tapped early is remembered and pressed again after the start. */
-(function(){function pick(){if(!window.__up)document.documentElement.classList.toggle("wait",!/^#?\/?$/.test(location.hash))}pick();
-window.addEventListener("hashchange",function(){if(!window.__up){pick();window.scrollTo(0,0)}})})();
-document.addEventListener("click",function(e){if(window.__up)return;var b=e.target.closest&&e.target.closest("button[data-act]");if(b)window.__tap=b},true)</script>
+<script>/* v28: the published pages already contain their text (scripts/build.mjs), so they can be read before app.js arrives.
+   wanderingeric.org/schools is a real page; its address becomes /#/schools here, before anything else loads.
+   data-at is the page the file holds: any other address shows the loading line until the script is here.
+   A button tapped early is remembered and pressed again after the start. */
+(function(){var d=document.documentElement,at=d.getAttribute("data-at")||"";
+if(at){try{history.replaceState(null,"","/"+location.search+(location.hash||"#/"+at))}catch(e){}}
+function pick(){d.classList.toggle("wait",location.hash.replace(/^#?\/?/,"")!==at)}pick();
+window.addEventListener("hashchange",function(){if(!window.__up){pick();window.scrollTo(0,0)}});
+document.addEventListener("click",function(e){if(window.__up)return;var b=e.target.closest&&e.target.closest("button[data-act]");if(b)window.__tap=b},true)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wandering Eric: the EJU and admission guide</title>
-<meta name="description" content="Free EJU and Japan university guide for students from Myanmar: exam dates, 450+ formulas, 750+ universities, 100+ scholarships and Eric's blog.">
+<meta name="description" content="Free EJU and Japan university guide for students from Myanmar: exam dates, 450+ formulas, 750+ universities, 100+ scholarships and Eric's EJU maths classes.">
 <link rel="canonical" href="https://wanderingeric.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wandering Eric">
 <meta property="og:url" content="https://wanderingeric.org/">
 <meta property="og:title" content="Wandering Eric: EJU and Japan university guide for students from Myanmar">
-<meta property="og:description" content="Free EJU and Japan university guide for students from Myanmar: exam dates, 450+ formulas, 750+ universities, 100+ scholarships and Eric's blog.">
+<meta property="og:description" content="Free EJU and Japan university guide for students from Myanmar: exam dates, 450+ formulas, 750+ universities, 100+ scholarships and Eric's EJU maths classes.">
 <meta property="og:image" content="https://wanderingeric.org/og-v1.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Wandering Eric: free website for studying in Japan">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wandering Eric: EJU and Japan university guide for students from Myanmar">
+<meta name="twitter:description" content="Free EJU and Japan university guide for students from Myanmar: exam dates, 450+ formulas, 750+ universities, 100+ scholarships and Eric's EJU maths classes.">
+<meta name="twitter:image" content="https://wanderingeric.org/og-v1.png">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -71,7 +78,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid transparent;box-shadow:0 0 0 3px var(--hl),0 0 0 5px var(--ink);border-radius:6px}
 a:focus-visible{background:var(--hl);box-shadow:0 -2px var(--hl),0 3px var(--ink);border-radius:0;text-decoration:none}
 /* v28: Home is already in the published page; the loading line is for the other addresses */
-html:not(.wait) #pre~.loading,html.wait #pre{display:none}
+html:not(.wait) #pre:not(:empty)~.loading,html.wait #pre{display:none}
 .loading{max-width:40em;min-height:100vh;margin:0 auto;padding:18vh 28px 0;color:var(--lead);text-align:center}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--hl);padding:10px 14px;border-radius:8px;font-weight:600}
@@ -381,7 +388,7 @@ p.more{margin:8px 0 56px;padding-top:18px;border-top:1px solid var(--rule);color
 /* footer */
 .foot{background:var(--desk);border-top:1px solid var(--rule);padding:44px 0 52px;font-size:14.5px;color:var(--lead)}
 .foot .in{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px}
-.foot h4{color:var(--ink);margin-bottom:8px;font-size:15px}
+.foot h2{color:var(--ink);margin-bottom:8px;font-size:15px;letter-spacing:-.005em}
 .foot ul{list-style:none;margin:0;padding:0}
 .foot li{padding:3px 0}
 
@@ -1465,13 +1472,13 @@ body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
 <footer class="foot">
   <div class="wrap in">
     <div>
-      <h4>About this guide</h4>
+      <h2>About this guide</h2>
       <p>Made by Eric, who teaches EJU maths in Osaka. Exam dates are checked against JASSO's own pages, last on 28 December 2026, the university list on 29 December 2026 and the scholarships on 29 December 2026. Always confirm with each university's <span lang="ja">募集要項</span> before you apply.</p>
       <p>Your saved items stay in this browser, and also in your own account if you sign in with Google. Visits are counted without cookies. No ads. <a href="#/privacy">Privacy</a></p>
       <p><a href="https://www.facebook.com/p/Wandering-Eric-61559440529169/" target="_blank" rel="noopener">Wandering Eric on Facebook<span class="sr"> (opens in a new tab)</span></a></p>
     </div>
     <div>
-      <h4>Official sources</h4>
+      <h2>Official sources</h2>
       <ul>
         <li><a href="https://www.jasso.go.jp/ryugaku/eju/schedule.html" target="_blank" rel="noopener">EJU schedule</a></li>
         <li><a href="https://www.jasso.go.jp/ryugaku/eju/about/eju_guide/2027.html" target="_blank" rel="noopener">2027 exam guidelines</a></li>
@@ -1483,7 +1490,7 @@ body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
       </ul>
     </div>
     <div>
-      <h4>This site</h4>
+      <h2>This site</h2>
       <ul>
         <li><a href="#/faq">Questions and answers</a></li>
         <li><a href="#/schools/match">Find a university that fits</a></li>
@@ -5259,10 +5266,12 @@ function fitMath(){
   var m=todo.map(function(p){var el=p[0];return el.clientWidth>0&&el.scrollWidth>el.clientWidth+1?[el.clientWidth/el.scrollWidth,parseFloat(getComputedStyle(p[1]).fontSize)]:null});
   m.forEach(function(x,j){if(x)todo[j][1].style.fontSize=(Math.round(x[1]*Math.max(todo[j][0].closest(".qopt")?0.45:0.62,x[0]*0.97)*10)/10)+"px"});
   /* a formula that still doesn't fit scrolls sideways; keyboards can reach it too */
-  todo.forEach(function(p){if(!p[0].closest(".frm"))return;if(p[0].scrollWidth>p[0].clientWidth+1)p[0].setAttribute("tabindex","0");else p[0].removeAttribute("tabindex")});
+  [].slice.call(document.querySelectorAll(".frm .tx")).map(function(e){return [e,e.scrollWidth>e.clientWidth+1]}).forEach(function(p){if(p[1])p[0].setAttribute("tabindex","0");else p[0].removeAttribute("tabindex")});
 }
-function after(){xpDrawAll();fitMath();hydrateMedia()}
-function repaint(id,fn){var el=document.getElementById(id);if(el){el.innerHTML=fn();if(id==="fout"){xpDrawAll();fitMath()}hydrateMedia(el)}}
+/* heading levels as a screen reader hears them never skip one: a small heading right under the page title counts as level 2 (looks stay the same) */
+function levels(){var st=[];$$("#main h1,#main h2,#main h3,#main h4").forEach(function(h){var n=+h.tagName.charAt(1);while(st.length&&st[st.length-1]>=n)st.pop();st.push(n);if(st.length===n)h.removeAttribute("aria-level");else h.setAttribute("aria-level",st.length)})}
+function after(){xpDrawAll();fitMath();hydrateMedia();if(R.r!=="write")levels()}
+function repaint(id,fn){var el=document.getElementById(id);if(el){el.innerHTML=fn();if(id==="fout"){xpDrawAll();fitMath()}hydrateMedia(el);if(R.r!=="write")levels()}}
 var fitT=0;window.addEventListener("resize",function(){clearTimeout(fitT);fitT=setTimeout(fitMath,150)});
 var booted=false;
 function cssq(v){return window.CSS&&CSS.escape?CSS.escape(v):String(v).replace(/"/g,'\\"')}
@@ -5619,7 +5628,7 @@ function boot(){loadState();render();booted=true;paintAcct();gcStart();if(fbOn()
 var bootGo=false,bootT=0;
 function startBoot(){if(bootGo)return;bootGo=true;clearTimeout(bootT);
   /* someone already reading the Home that came with the page keeps their place */
-  var y=window.scrollY,tap=window.__tap;if(y>0&&document.getElementById("pre")&&parse().r==="home")saveY();
+  var y=window.scrollY,tap=window.__tap;if(y>0&&document.getElementById("pre")&&!document.documentElement.classList.contains("wait"))saveY();
   boot();window.__up=true;
   /* the button tapped before the start: press the same one on the finished page */
   if(tap){window.__tap=null;var q='button[data-act="'+cssq(tap.getAttribute("data-act"))+'"]';["data-v","data-k"].forEach(function(a){var v=tap.getAttribute(a);if(v!=null)q+="["+a+'="'+cssq(v)+'"]'});var b=$(q);if(b)b.click()}
@@ -5644,7 +5653,7 @@ function kxNeed(){
 /* on a slow or data-saving connection the page is drawn at once and the maths is tidied when its library arrives */
 function slowLine(){var n=navigator.connection;return !!(n&&(n.saveData||/(^|-)2g$|^3g$/.test(n.effectiveType||"")))}
 function ready(){if(parse().r!=="study"){startBoot();return}kxNeed();if(KX||KXFAIL)startBoot();else bootT=setTimeout(startBoot,slowLine()?0:700)}
-if(window.__PRE)window.__PRE(home); /* the build asks for Home's HTML and stops here */
+if(window.__PRE)window.__PRE(function(r){R={r:r,sub:"",a:""};return PAGES[r]()},TITLES); /* the build asks for the pages' HTML and stops here */
 else if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
 })();
 /* v25: sw.js keeps a copy of the page so it still opens with no connection (network first, real address only) */
