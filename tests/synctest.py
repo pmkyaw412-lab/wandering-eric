@@ -240,6 +240,17 @@ with sync_playwright() as p:
         pa.wait_for_timeout(2500)
         check("sign out straight after saving: the save reaches the account", ks[0] in ((cloud() or {}).get("saved") or {}), (cloud() or {}).get("saved"))
         check("sign out: what you saved stays on this device", ks[0] in local(pa).get("saved", {}))
+        A.close()
+        # the same, but the save has already left the phone and the account hasn't answered yet
+        server("/__fake/reset", {})
+        A, pa = device(p, b, "iPhone 14", errs=errs, latency=1200)
+        pa.goto(BASE); pa.wait_for_timeout(300); sign_in(pa); pa.wait_for_timeout(2500)
+        ks = school_keys(pa, 1)
+        toggle_school(pa, ks[0]); pa.wait_for_timeout(1700)
+        pa.click("#acct button"); pa.wait_for_selector('[data-act="signout"]'); pa.click('[data-act="signout"]')
+        pa.wait_for_timeout(4000)
+        check("sign out while a save is on its way: the save reaches the account", ks[0] in ((cloud() or {}).get("saved") or {}), (cloud() or {}).get("saved"))
+        check("sign out while a save is on its way: signed out", pa.locator("#acct button.in").count() == 0)
         check("signout: no script errors", not real_errors(errs), real_errors(errs))
         A.close()
 

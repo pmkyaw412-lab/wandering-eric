@@ -4127,10 +4127,10 @@ function signIn(){
       var el=$("#dlgerr");if(el)el.textContent=FB.err;else toast("Couldn't sign in. "+FB.err)});
 }
 function signOut(clear){closeDlg();if(!FB.m)return;
-  /* send anything still waiting before signing out (give up after a few seconds when offline) */
-  var waiting=!!saveT||!!FB.pushT;
+  /* send anything still waiting, and let a save already on its way arrive, before signing out (give up after a few seconds when offline) */
+  var waiting=!!saveT||!!FB.pushT,sent=FB.sent;
   if(saveT){clearTimeout(saveT);saveT=0;writeKey()}
-  var flush=waiting&&FB.attached?Promise.race([cloudPush(true),new Promise(function(r){setTimeout(r,3000)})]):Promise.resolve();
+  var flush=FB.attached?Promise.race([Promise.all([sent,waiting?cloudPush(true):0]),new Promise(function(r){setTimeout(r,3000)})]):Promise.resolve();
   flush.then(function(){return FB.m.signOut(FB.auth)}).then(function(){
     if(clear){clearDevice();toast("Signed out. Your saved items are off this device and still in your account.")}
     else toast("Signed out. What you saved stays on this device.")},function(e){toast("Couldn't sign out. "+shortErr(e))})}
@@ -4262,8 +4262,10 @@ function cloudPush(now){
         if(id===null){if(v===undefined)delete nb[k];else nb[k]=v}else{if(!isObj(nb[k]))nb[k]={};if(v===undefined)delete nb[k][id];else nb[k][id]=v}});setBase(uid,nb)}
       ok()},function(e){if(e&&e.code==="not-found"){if(FB.ref===ref)goneElsewhere();return}if(e&&e.code==="invalid-argument"&&FB.ref===ref)return whole(data);fail(e)});
   };
-  if(now)return run();
-  FB.pushT=setTimeout(run,1200);return Promise.resolve();
+  /* FB.sent: settles when every save sent so far has been answered; signing out waits for it */
+  var send=function(){var w=run();FB.sent=Promise.all([FB.sent,w]).catch(function(){});return w};
+  if(now)return send();
+  FB.pushT=setTimeout(send,1200);return Promise.resolve();
 }
 function deleteCloud(){
   closeDlg();var m=FB.m,u=FB.user;if(!m||!u)return;
