@@ -1054,7 +1054,7 @@ t:{
 "Essay practice":"小論文の練習",
 "Japanese for admissions and science":"出願と理科の日本語",
 "Top # universities in Japan, QS #":"日本の大学トップ#（QS #）",
-"Choose an area below.":"下から分野を選んでください。",
+"Choose an area below.":"下から地域を選んでください。",
 "Numbers and expressions":"数と式",
 "Sets and logic":"集合と命題",
 "Quadratic functions":"2次関数",
