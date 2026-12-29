@@ -2,7 +2,7 @@
 
 The EJU and admission guide for students from Myanmar, with Eric's blog. One HTML file, no framework, published on GitHub Pages.
 
-- `index.html` is the whole site (v22). Addresses are clean since v33 (`/schools`, not `/#/schools`; see v33 below). The pages are `/` (Home), `/steps` (the seven steps; `/home/steps` redirects there), `/study` (with tabs `eju` and `apply`), `/schools`, `/scholarships`, `/blog`, `/faq`, `/class`, `/privacy`, and `/write` (Eric's writing desk). The old `/exam` and `/apply` addresses redirect to their new homes (see `oldRoute` in `index.html`).
+- `index.html` is the whole site (v22). Addresses are clean since v33 (`/schools`, not `/#/schools`; see v33 below). The pages are `/` (Home), `/steps` (the seven steps; `/home/steps` redirects there), `/study` (with tabs `eju` and `apply`), `/schools`, `/scholarships`, `/blog`, `/faq`, `/class`, `/privacy`, and `/write` (Eric's writing desk). The old `/exam` and `/apply` addresses redirect to their new homes (see `fix()` in the first script of `index.html`).
 - Home (v19) opens with a map of Japan made of prefecture squares (`TILE`, `homeMap()`), a list of five schools (`homeList()`), then Study, Scholarships, the seven steps, the blog and questions (`homeRest()`). A choice on the map sets the same filters as the Schools page (`U.dpref`, `U.dreg`), so See all carries it over. On phones a tap chooses a whole region.
 - EJU quiz (v20): `QTWINS` lists formulas that could both be a right answer to the same question (one relation rearranged, a general form and its special case). `quizOpts()` never offers one as a wrong choice for another. When you add a formula, add its twins there. Long formulas are broken into lines with `\begin{array}{l}` so they fit a 375 px phone.
 - The school list shows ten schools first, then pages of 30 after Show more (`FEW`, `PER`).
@@ -92,7 +92,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 ## v31
 
 - Speed on phones: `index.html` is still the one file to edit, but `scripts/build.mjs` (`splitPage()`) publishes it as two: `dist/index.html` with the styles and a ready-made Home, and `dist/app.js` with all the code and data. A phone shows Home after about 30 KB instead of 290 KB; `app.js` then redraws it for the visitor. The build draws Home by running `home()` in Node with a pretend browser, so `home()` must work without real page elements. If it can't, the build stops and the live site stays as it was.
-- Buttons tapped before `app.js` arrives are pressed again after it starts; another address (`#/study`) shows the loading line. See the small script in the `<head>`, `startBoot()` and `tests/starttest.py`.
+- Buttons tapped before `app.js` arrives are pressed again after it starts; another address (`/study`) shows the loading line. See the small script in the `<head>`, `startBoot()` and `tests/starttest.py`.
 - KaTeX is fetched when a formula is first drawn (`kxNeed()`), or quietly four seconds after the start on a good connection.
 - `sw.js` keeps `app.js` with the page for use offline.
 - Real addresses: the build also writes `schools.html`, `study.html` and so on, so `/schools` answers with its own title, description and canonical address (`PAGES` in `scripts/build.mjs`). A new page needs a line there (and see v33). `sitemap.xml` is written by the build.
