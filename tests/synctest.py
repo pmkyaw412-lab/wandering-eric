@@ -341,7 +341,7 @@ with sync_playwright() as p:
         A, pa = device(p, b, "iPhone 14", errs=errs, latency=500)
         pa.goto(BASE); pa.wait_for_timeout(300); sign_in(pa); pa.wait_for_timeout(1200)
         pa.goto(BASE + "#/study"); pa.wait_for_timeout(400)
-        pa.click('[data-act="fmode"][data-v="cards"]'); pa.wait_for_timeout(300)
+        pa.click('[data-act="ffilt"]'); pa.click('[data-act="fmode"][data-v="cards"]'); pa.wait_for_timeout(300)
         n = 0
         for i in range(12):
             if pa.locator('[data-act="fshow"]').count(): pa.click('[data-act="fshow"]')
