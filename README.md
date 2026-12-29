@@ -69,7 +69,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 
 ## Sharing, icons and the error page (v23)
 
-- The head of `index.html` holds the link-preview tags (`og:` tags) and the short description. The preview picture is `og-v1.png` (1200 x 630). Facebook keeps pictures by address, so a new picture needs a new name (`og-v2.png`) and the tag changed to match; then press "Scrape Again" in Facebook's Sharing Debugger.
+- The head of `index.html` holds the link-preview tags (`og:` tags) and the short description. The preview picture is `og-v2.png` (1200 x 630; `og-v1.png`, the yellow one, stays for links shared before v36). Facebook keeps pictures by address, so a new picture needs a new name (`og-v3.png`) and the tag changed to match; then press "Scrape Again" in Facebook's Sharing Debugger.
 - `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` are the icons. White oval on black (v35). When you change them, raise the `?v=` number in the head of `index.html` so browsers fetch the new ones. `404.html` sends a typed address such as `/schools` to `#/schools`. `robots.txt` allows everything.
 - `scripts/build.mjs` copies `index.html`, `count.js`, those files, `media/` and the posts into `dist/`. A new file beside `index.html` must be added to its list.
 - Blog shows in the menus only once a post is published (`blogSeen()`, `blogTab()`); until then the phone bar shows Questions in its place. Eric's two accounts always see it.
