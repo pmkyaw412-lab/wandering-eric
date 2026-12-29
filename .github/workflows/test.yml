@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, browser: webkit }
+          - { os: ubuntu-24.04, browser: webkit }
     env:
       OLD: d5e1a36e258089ac4b72cdf275f6c4a37acd7f17
       TEST_BROWSER: ${{ matrix.browser }}
