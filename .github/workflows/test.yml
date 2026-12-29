@@ -19,6 +19,7 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-24.04, browser: webkit }
+          - { os: macos-latest, browser: webkit }
     env:
       OLD: d5e1a36e258089ac4b72cdf275f6c4a37acd7f17
       TEST_BROWSER: ${{ matrix.browser }}
@@ -39,11 +40,9 @@ jobs:
         if: matrix.browser != 'msedge'
         run: python -m playwright install --with-deps ${{ matrix.browser }}
       - run: |
-          cp tests/mini.html dist/; node tests/server.mjs dist 8000 & P=$!; sleep 2
-          (cd tests; python diag.py); kill $P
-          git fetch -q --depth=1 origin $OLD 2>/dev/null || git fetch -q --unshallow origin
-          git show $OLD:index.html > index.html; git show $OLD:scripts/build.mjs > scripts/build.mjs; node scripts/build.mjs; node tests/server.mjs dist 8000 & sleep 3
-          cd tests; OLDSITE=1 python diag.py
+          cp tests/mini.html dist/; node tests/server.mjs dist 8000 & sleep 2
+          cd tests; python diag.py
+          pip install -U playwright; python -m playwright install --with-deps webkit; echo "DIAG newest playwright"; python diag.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:
