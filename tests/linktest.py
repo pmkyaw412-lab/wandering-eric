@@ -1,4 +1,4 @@
-"""Clean addresses (v34): /schools instead of /#/schools. Old addresses with a # keep working, and Back, Forward, refresh,
+"""Clean addresses (v36): /schools instead of /#/schools. Old addresses with a # keep working, and Back, Forward, refresh,
 sharing and links inside posts lead where they should. Needs the server running (tests/run.py starts it)."""
 import sys
 from playwright.sync_api import sync_playwright

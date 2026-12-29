@@ -458,10 +458,10 @@ with sync_playwright() as p:
         tb.goto(BASE + "#/study/apply"); tb.wait_for_timeout(2000)
         Y, py = device(p, b, "iPhone 14", errs=errs); py.goto(BASE); py.wait_for_timeout(300); sign_in(py); py.wait_for_timeout(1200)
         ks = school_keys(py, 2)
-        ta.goto(BASE + "#/schools"); ta.wait_for_timeout(300)
+        ta.evaluate("location.hash = '#/schools'"); ta.wait_for_timeout(300)  # inside the open page, as a student's tap; goto would load the site again
         tb.bring_to_front()
         toggle_school(py, ks[0])
-        ta.goto(BASE + "#/schools"); ta.wait_for_timeout(300)
+        ta.wait_for_timeout(300)
         ta.click('[data-act="dmore"]'); ta.wait_for_timeout(200)  # v19: the list opens with ten schools
         aks = ta.eval_on_selector_all('[data-act="save"]', "els=>els.map(e=>e.getAttribute('data-k'))")[2:11]
         # the student ticks documents in tab B while tab A keeps saving schools (each save rewrites the stored copy)

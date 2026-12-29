@@ -2,7 +2,7 @@
 
 The EJU and admission guide for students from Myanmar, with Eric's blog. One HTML file, no framework, published on GitHub Pages.
 
-- `index.html` is the whole site (v22). Addresses are clean since v34 (`/schools`, not `/#/schools`; see v34 below). The pages are `/` (Home), `/steps` (the seven steps; `/home/steps` redirects there), `/study` (with tabs `eju` and `apply`), `/schools`, `/scholarships`, `/blog`, `/faq`, `/class`, `/privacy`, and `/write` (Eric's writing desk). The old `/exam` and `/apply` addresses redirect to their new homes (see `fix()` in the first script of `index.html`).
+- `index.html` is the whole site (v22). Addresses are clean since v36 (`/schools`, not `/#/schools`; see v36 below). The pages are `/` (Home), `/steps` (the seven steps; `/home/steps` redirects there), `/study` (with tabs `eju` and `apply`), `/schools`, `/scholarships`, `/blog`, `/faq`, `/class`, `/privacy`, and `/write` (Eric's writing desk). The old `/exam` and `/apply` addresses redirect to their new homes (see `fix()` in the first script of `index.html`).
 - Home (v19) opens with a map of Japan made of prefecture squares (`TILE`, `homeMap()`), a list of five schools (`homeList()`), then Study, Scholarships, the seven steps, the blog and questions (`homeRest()`). A choice on the map sets the same filters as the Schools page (`U.dpref`, `U.dreg`), so See all carries it over. On phones a tap chooses a whole region.
 - EJU quiz (v20): `QTWINS` lists formulas that could both be a right answer to the same question (one relation rearranged, a general form and its special case). `quizOpts()` never offers one as a wrong choice for another. When you add a formula, add its twins there. Long formulas are broken into lines with `\begin{array}{l}` so they fit a 375 px phone.
 - The school list shows ten schools first, then pages of 30 after Show more (`FEW`, `PER`).
@@ -70,7 +70,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 ## Sharing, icons and the error page (v23)
 
 - The head of `index.html` holds the link-preview tags (`og:` tags) and the short description. The preview picture is `og-v1.png` (1200 x 630). Facebook keeps pictures by address, so a new picture needs a new name (`og-v2.png`) and the tag changed to match; then press "Scrape Again" in Facebook's Sharing Debugger.
-- `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` are the icons. `404.html` sends a mistyped address such as `/Schools` or `/eju` to the right page, or to Home. `robots.txt` allows everything.
+- `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` are the icons. White oval on black (v35). When you change them, raise the `?v=` number in the head of `index.html` so browsers fetch the new ones. `404.html` sends a mistyped address such as `/Schools` or `/eju` to the right page, or to Home. `robots.txt` allows everything.
 - `scripts/build.mjs` copies `index.html`, `count.js`, those files, `media/` and the posts into `dist/`. A new file beside `index.html` must be added to its list.
 - Blog shows in the menus only once a post is published (`blogSeen()`, `blogTab()`); until then the phone bar shows Questions in its place. Eric's two accounts always see it.
 - KaTeX and the web fonts are added by the script at the end of the page (`addHead()`), so a slow connection gets the page first. On a slow or data-saving connection the page is drawn at once and formulas are tidied when KaTeX arrives.
@@ -95,7 +95,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - Buttons tapped before `app.js` arrives are pressed again after it starts; another address (`/study`) shows the loading line. See the small script in the `<head>`, `startBoot()` and `tests/starttest.py`.
 - KaTeX is fetched when a formula is first drawn (`kxNeed()`), or quietly four seconds after the start on a good connection.
 - `sw.js` keeps `app.js` with the page for use offline.
-- Real addresses: the build also writes `schools.html`, `study.html` and so on, so `/schools` answers with its own title, description and canonical address (`PAGES` in `scripts/build.mjs`). A new page needs a line there (and see v34). `sitemap.xml` is written by the build.
+- Real addresses: the build also writes `schools.html`, `study.html` and so on, so `/schools` answers with its own title, description and canonical address (`PAGES` in `scripts/build.mjs`). A new page needs a line there (and see v36). `sitemap.xml` is written by the build.
 - `levels()` sets `aria-level` so heading levels never skip; formula boxes that scroll sideways can be reached with Tab.
 
 ## v27
@@ -131,10 +131,14 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 
 ## v34
 
+- About me opens with a light grey banner: a greeting and Eric's chibi (`ABOUT.photo`, `media/chibi-eric.webp`, transparent background). Below it, two columns on wide screens (his story, Contact me) and one on phones.
+
+## v36
+
 - Clean addresses: `/schools`, `/study/eju/papers`, `/blog?p=my-post`. The list of addresses is `PAGES` in the first script of the `<head>` (`WR`); the build writes a real file for each one, with its own title, and stops if a page is missing from the list or from `PAGES` in `scripts/build.mjs`.
 - Every old address with a `#` (`/#/schools`) still opens its page, and the address bar then shows the clean one. Don't remove that: old Facebook posts and students' bookmarks use them. `/school`, `/eju`, `/Schools` and the like work too (`ALIAS`).
 - What is only known later (a blog post, a draft, a name from an old link) goes after `?p=` on the page above it, because GitHub Pages can only answer for files that exist when the site is built.
 - In the code, write links as `href="/schools"`; a press on one is handled in the page without loading it again (`WR.open`). From code use `goTo("schools")`. Addresses of files must start with `/` (`/media/x.png`, `/posts/index.json`), because a page can be several levels deep.
 - `sw.js` keeps one copy of the page, whichever was opened last, and shows it for every address when there is no connection. A new top-level page must be added to the pattern there too.
-- The published script is `site.js`; `app.js` is a copy for pages kept from before v34.
+- The published script is `site.js`; `app.js` is a copy for pages kept from before v36.
 - `tests/linktest.py` checks all of this. In the tests, `hx.py` stands in for GitHub Pages (`/schools` is `schools.html`, an unknown address gets `404.html`).

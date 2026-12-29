@@ -96,7 +96,7 @@ console.log(`${posts.length} post${posts.length === 1 ? "" : "s"} listed in dist
 
 /* v28: index.html stays the one file to edit. What is published is split so phones show the first screen quickly:
    dist/index.html (the styles and a ready-made Home), one such file for each page in PAGES (so /schools is a real
-   address with its own title and description; v34: also for /schools/list and the like), and dist/app.js (all the code and data).
+   address with its own title and description; v36: also for /schools/list and the like), and dist/app.js (all the code and data).
    Anything unexpected stops the build, which leaves the site that is already live untouched. */
 async function splitPage() {
   const SITE = "https://wanderingeric.org";
@@ -116,7 +116,7 @@ async function splitPage() {
   const at = src.indexOf('<div id="toast"');
   const blocks = [...src.slice(at).matchAll(/<script>\n([\s\S]*?)<\/script>\n/g)];
   if (at < 0 || blocks.length !== 2) throw new Error(`index.html: expected 2 script blocks after #toast, found ${blocks.length}`);
-  // v34: the addresses of the site, from the list in the <head>. The same code goes into app.js as well.
+  // v36: the addresses of the site, from the list in the <head>. The same code goes into app.js as well.
   const route = /\/\*route\*\/\n([\s\S]*?)\/\*end route\*\/\n/.exec(src);
   const list = route && /var PAGES="([^"]+)"\.split/.exec(route[1]);
   if (!list) throw new Error("index.html: the list of addresses in the <head> was not found");
@@ -127,7 +127,7 @@ async function splitPage() {
   const { draw, titles, subt } = pretendBrowser(js);
   const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error("index.html: expected exactly one " + a.slice(0, 80)); return s.replace(a, () => b); };
   const v = createHash("sha256").update(js).digest("hex").slice(0, 10);
-  // v34: the script is called site.js, and app.js stays as a copy of it: a page kept from an earlier version still finds its
+  // v36: the script is called site.js, and app.js stays as a copy of it: a page kept from an earlier version still finds its
   // script, and an earlier sw.js cannot answer for the new one with its old copy. The name now stays the same; ?v= gets past old copies.
   // If it fails to arrive, try once more, then say so.
   const tag = `<script>function appFail(){var d=document;if(window.__again){d.documentElement.className="wait";var p=d.querySelector("#main .loading");if(p)p.textContent="The guide could not finish loading. Check your connection, then reload the page.";return}window.__again=1;setTimeout(function(){var s=d.createElement("script");s.src="/site.js?v=${v}&again";s.onerror=appFail;d.body.appendChild(s)},1500)}</script>\n<script defer src="/site.js?v=${v}" onerror="appFail()"></script>\n`;
