@@ -8,7 +8,6 @@ self.addEventListener("fetch", function (e) {
   if (r.method !== "GET" || u.origin !== self.location.origin) return;
   if (r.mode === "navigate" && (u.pathname === "/" || u.pathname === "/index.html")) key = "/";
   else if (u.pathname === "/app.js") key = "/app.js"; /* whatever ?v= it was asked for with: one copy is kept */
-  else if (/^\/i18n-[a-z]+\.js$/.test(u.pathname)) key = u.pathname; /* the words of another language, once it was chosen */
   else return;
   e.respondWith(fetch(r).then(function (res) {
     if (res.ok) { var c = res.clone(); e.waitUntil(caches.open(C).then(function (k) { return k.put(key, c); })); }

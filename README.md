@@ -125,10 +125,6 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 
 - Study: only the subjects, the search and one Filters button show above the formulas. The panel (`#ffpanel`, state `U.fpanel`) holds the view (list, flashcards, quiz, review), topic, language, core only, diagrams, the diagrams you can move, progress and printing. What is switched on shows as chips under the search (`fActive()`), and removing the Flashcards or Quiz chip goes back to the list. Review shows in the panel only when there is something to review.
 
-## v32
+## v32 and v33
 
-- Language button in the top bar (日本語 / EN, `#lang`). The page is always built in English. When Japanese is chosen, `i18n-ja.js` is fetched (only then) and the English on screen is swapped for its Japanese as it is drawn; see "the site in another language" near the end of `index.html`. The choice is kept in the browser and also sets the language of formula names.
-- **When you change or add English text, change or add its line in `i18n-ja.js`.** A sentence without a line there stays in English. In the English, `#` stands for any number, `@` for any date, and `{0}`, `{1}` for links or bold words inside the sentence. Order can be changed in the Japanese with `<#2>` and `<@1>`.
-- Kept in English on purpose: names of schools and scholarships (the Japanese name is beside them), meanings in Exam words, blog posts and the writing desk.
-- Another language: write `i18n-<code>.js` in the same shape, add it to `LANGS` in `index.html` and to the list of files in `scripts/build.mjs`. With three languages the button steps through them in turn.
-- `sw.js` keeps the chosen language's file for use offline. The site name wraps on phones and the wide search box starts at 1260 px, to make room for the button.
+- v32 had a button for the whole site in Japanese. Eric took it off the same day (v33): the site is in English, and Japanese is offered only for the names and notes of formulas (Study, Filters, "Names and notes in"). The code and the translations are in commit 6100375 if they are ever wanted again.

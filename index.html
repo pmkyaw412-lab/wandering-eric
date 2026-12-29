@@ -15,8 +15,7 @@ window.__imp=function(u){return import(u)}</script>
    A button tapped early is remembered and pressed again after the start. */
 (function(){var d=document.documentElement,at=d.getAttribute("data-at")||"";
 if(at){try{history.replaceState(null,"","/"+location.search+(location.hash||"#/"+at))}catch(e){}}
-var lang="en";try{lang=localStorage.getItem("wandering-eric:lang")||"en"}catch(e){} /* the ready-made page is in English; a reader of another language waits for theirs */
-function pick(){d.classList.toggle("wait",lang!=="en"||location.hash.replace(/^#?\/?/,"")!==at)}pick();
+function pick(){d.classList.toggle("wait",location.hash.replace(/^#?\/?/,"")!==at)}pick();
 window.addEventListener("hashchange",function(){if(!window.__up){pick();window.scrollTo(0,0)}});
 document.addEventListener("click",function(e){if(window.__up)return;var b=e.target.closest&&e.target.closest("button[data-act]");if(b)window.__tap=b},true)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1448,21 +1447,6 @@ body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
 @media (max-width:640px){.about{flex-direction:column;gap:22px;padding-top:18px}.abph{width:132px;height:132px;border-radius:20px}}
 /* English under a Japanese word (v29) */
 .pen{display:block;font-size:14px;font-weight:400;color:var(--lead)}
-/* ---------- language button (v32) ---------- */
-.lbtn{margin-left:auto;flex:none;min-width:44px;height:44px;padding:0 13px;border:0;border-radius:22px;background:var(--desk);color:var(--ink);font:500 14px/1 var(--f);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.lbtn:hover{background:var(--rule2)}
-.top .lbtn+.sbtn{margin-left:0}
-@media print{.lbtn{display:none!important}}
-.top .in>.lbtn{flex:none}
-@media (max-width:900px){.lbtn{margin-left:0}}
-html[lang=ja] :is(.fgroup h3 .e,.pen){display:none}
-/* the header with the language button: the name wraps on phones, the tagline and the wide search need more room */
-@media (max-width:1259px){.top .brand>span>span{display:none}.top .sbtn{min-width:0;width:44px;padding:0;justify-content:center}.top .sbtn .lbl,.top .sbtn kbd{display:none}}
-@media (min-width:1260px){.top .sbtn{width:150px}}
-@media (max-width:479px){.lbtn{min-width:42px;height:42px;padding:0 8px;font-size:13px}.top .in{gap:7px}.top .in>.brand{flex:0 1 auto;min-width:0}.top .brand b{display:block;white-space:normal;overflow:visible;line-height:1.12;font-size:15px;width:min-content;word-break:keep-all;overflow-wrap:normal;line-break:auto}}
-@media (max-width:359px){.lbtn{min-width:40px;height:40px;padding:0 5px;font-size:12px}.top .in{gap:5px}.top .brand b{font-size:13px}}
-@media (min-width:360px) and (max-width:389px){.top .in{gap:5px;padding-left:14px;padding-right:14px}.top .tcls{padding:0 9px}.lbtn{padding:0 5px}}
-@media (max-width:339px){.top .brand .mk{display:none}}
 /* ---------- Study: subject, search and one Filters button ---------- */
 .sthead{padding-top:40px;padding-bottom:0}
 .stwrap .sub{margin:14px 0 22px}
@@ -1502,7 +1486,7 @@ html[lang=ja] :is(.fgroup h3 .e,.pen){display:none}
 <a class="skip" href="#/" data-act="skip">Skip to content</a>
 <header class="top">
   <div class="in">
-    <a class="brand" href="#/"><span class="mk" aria-hidden="true"></span><span><b lang="en">Wandering Eric</b><span>EJU and admission guide</span></span></a>
+    <a class="brand" href="#/"><span class="mk" aria-hidden="true"></span><span><b>Wandering Eric</b><span>EJU and admission guide</span></span></a>
     <nav class="nav" aria-label="Main">
       <a href="#/" data-nav="home"><span>Home</span></a>
       <a href="#/schools" data-nav="schools"><span>Schools</span></a>
@@ -1513,7 +1497,6 @@ html[lang=ja] :is(.fgroup h3 .e,.pen){display:none}
       <a href="#/class" data-nav="class"><span>Classes</span></a>
     </nav>
     <a class="tcls" href="#/class" data-nav="class">Classes</a>
-    <button class="lbtn" id="lang" data-act="lang" data-v="ja" data-noi18n lang="ja" aria-label="日本語で見る" title="日本語で見る">日本語</button>
     <button class="sbtn" data-act="search" aria-label="Search the guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.6 4.6"/></svg><span class="lbl">Search</span><kbd>/</kbd></button>
     <span id="acct"></span>
   </div>
@@ -1705,6 +1688,7 @@ var S={steps:{},docs:{},stars:{},stmt:{},essay:"",target:800,elig:{},
 var S0=JSON.parse(JSON.stringify(S)); /* an empty record, as a new visitor starts */
 var LASTKEY=null; /* the stored copy as this tab last wrote or read it */
 function loadState(){
+  try{window.localStorage.removeItem("wandering-eric:lang")}catch(e){} /* left by the language button of v32, taken off the same day */
   LASTKEY=lsGet(KEY);
   var v=LASTKEY||lsGet(OLDKEY);
   if(v){
@@ -5277,7 +5261,7 @@ function render(){
   $("#main").innerHTML=PAGES[R.r]();
   $$("[data-nav]").forEach(function(a){if(a.getAttribute("data-nav")===R.r||a.getAttribute("data-also")===R.r)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   var t=TITLES[R.r],st=(SUBT[R.r]||{})[R.sub==="apply"&&R.a?R.a:R.sub];
-  document.title=LTITLE=st?st+" | "+t:t;ltitle();
+  document.title=st?st+" | "+t:t;
   after();
   var target=null;
   if(R.r==="study"&&R.sub==="eju"&&R.a)target=document.getElementById(R.a);
@@ -5333,7 +5317,7 @@ function fitMath(){
 }
 /* heading levels as a screen reader hears them never skip one: a small heading right under the page title counts as level 2 (looks stay the same) */
 function levels(){var st=[];$$("#main h1,#main h2,#main h3,#main h4").forEach(function(h){var n=+h.tagName.charAt(1);while(st.length&&st[st.length-1]>=n)st.pop();st.push(n);if(st.length===n)h.removeAttribute("aria-level");else h.setAttribute("aria-level",st.length)})}
-function after(){lnode($("#main"));xpDrawAll();fitMath();hydrateMedia();if(R.r!=="write")levels()}
+function after(){xpDrawAll();fitMath();hydrateMedia();if(R.r!=="write")levels()}
 function repaint(id,fn){var el=document.getElementById(id);if(el){el.innerHTML=fn();if(id==="fout"){xpDrawAll();fitMath()}hydrateMedia(el);if(R.r!=="write")levels()}}
 var fitT=0;window.addEventListener("resize",function(){clearTimeout(fitT);fitT=setTimeout(fitMath,150)});
 var booted=false;
@@ -5506,7 +5490,6 @@ var om=$('.fmodes'),nm=tmp.querySelector('.fmodes');if(om&&nm)om.outerHTML=nm.ou
       copyText(tx,function(ok){if(t5)t5.textContent=ok?"Copied to your clipboard.":"Couldn't copy here. Try another browser."});break}
     case "copyessay":copyText((S.essay||"").trim(),function(ok){var t=$("#ecopy");if(t)t.textContent=ok?"Copied to your clipboard.":"Couldn't copy here. Try another browser."});break;
     case "search":openSearch();break;
-    case "lang":lset(v,true);break;
     /* ---- account ---- */
     case "acct":if(DLGOPEN){closeDlg();break}if(FB.user)acctMenu();else signInDlg();break;
     case "signin":if(!DLGOPEN&&!FB.busy){signInDlg();if(!FB.m)break}signIn();break;
@@ -5675,86 +5658,6 @@ function searchRes(q){
   return g.length?g.join(""):'<div class="empty" style="text-align:left;padding:24px 18px"><p style="margin:0">Nothing found for “'+esc(q)+'”. Try a university name in Japanese, a scholarship, or a formula in English. Search works in English and Japanese.</p></div>';
 }
 
-/* ================= v32: the site in another language =================
-   The page is always built in English. When another language is chosen, i18n-<code>.js is fetched (only then) and the
-   English on screen is swapped for that language's words as it is drawn. A sentence without a translation stays English.
-   To add a language: write i18n-<code>.js like i18n-ja.js, and add a line to LANGS. See the README. */
-var LANGS=[["en","EN","English"],["ja","日本語","Japanese"]];
-var LANGKEY="wandering-eric:lang",LANG=(function(){var l=lsGet(LANGKEY);return LANGS.some(function(x){return x[0]===l})?l:"en"})();
-var LDICT=null,LDONE=typeof WeakMap==="function"?new WeakMap():null,LUNDO=[],LMISS=null;
-var LMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
-var LDATE=/(?:\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat) )?(?:\b(\d{1,2}) )?\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?: (\d{4}))?(?![A-Za-z])/g;
-var LSKIP="script,style,svg,textarea,.katex,.rawtex,.m,.xcard,.prose,[contenteditable],[data-noi18n]";
-/* dates become @ and numbers #, so one entry covers every date and count */
-function lkey(s){var d=[],n=[];
-  s=s.replace(LDATE,function(all,w,day,m,y){if(!day&&!y)return all;d.push([w,day,LMON[m.slice(0,3).toLowerCase()],y]);return "@"});
-  s=s.replace(/\{\d+\}|\d[\d,]*(?:\.\d+)?/g,function(x){if(x.charAt(0)==="{")return x;var t=x.match(/,+$/);if(t)x=x.slice(0,-t[0].length);n.push(x);return "#"+(t?t[0]:"")});
-  return {k:s.replace(/\s+/g," ").trim(),d:d,n:n}}
-function lfill(t,q){var i=0,j=0;
-  function date(a){return a?LDICT.date(a[3],a[2],a[1],a[0]):""}
-  return t.replace(/<#(\d)>|<@(\d)>|#|@/g,function(x,a,b){return a?q.n[a-1]:b?date(q.d[b-1]):x==="#"?q.n[i++]:date(q.d[j++])})}
-function lfind(k){var D=LDICT.t;if(Object.prototype.hasOwnProperty.call(D,k))return D[k];
-  for(var i=0;i<LDICT.p.length;i++){var m=LDICT.p[i][0].exec(k);if(m&&typeof LDICT.p[i][1]==="function"){var r=LDICT.p[i][1](m,function(x){var t=lfind(x);return t===null?lparts(x):t});if(r!==null)return r;continue}if(m)return LDICT.p[i][1].replace(/\$(\d)/g,function(_,g){var v=m[g]||"";return Object.prototype.hasOwnProperty.call(D,v)?D[v]:v})}
-  var c=k.replace(/^\{0\} ?/,"").replace(/(?: ?\{\d+\})+$/,"");if(c!==k&&c.indexOf("{")<0&&!/^(Read|See|and|or) /.test(c)){var h=k.indexOf(c),t=lfind(c);if(t!==null)return k.slice(0,h)+t+k.slice(h+c.length)}
-  return null}
-function lcomma(k){var s=k.split(", "),out;if(s.length<2)return null;
-  out=s.map(function(x){return /^[#@]$/.test(x)?x:lfind(x)});return out.every(function(x){return x!==null})?out.join("、"):null}
-function lparts(k){ /* "Private university, Tokyo": translated piece by piece, only when every piece is known */
-  var s=k.match(/[^.?!]+[.?!]+(?= |$)|[^.?!]+$/g),out;
-  if(s&&s.join("")===k&&(s.length>1||/\.$/.test(k))){out=s.map(function(x,i){x=x.trim();var t=lfind(x);if(t===null)t=lcomma(x);if(t!==null)return t+(i<s.length-1&&!/[。？！]$/.test(t)?"。":"");
-      if(/\.$/.test(x)){x=x.slice(0,-1);t=lfind(x);if(t===null)t=lcomma(x);if(t!==null)return t+"。"}return null});
-    if(out.every(function(x){return x!==null}))return out.join("")}
-  return lcomma(k)}
-/* the translation of one piece of text, or null */
-function lt(s){if(!LDICT||!/[A-Za-z@#\d]/.test(s))return null;var q=lkey(s),t=lfind(q.k);if(t===null)t=lparts(q.k);
-  if(t===null&&/^[@#](?: to [@#])?$/.test(q.k)&&q.d.length)t=q.k.replace(" to ","〜");
-  if(t===null){if(LMISS&&/[A-Za-z]/.test(q.k.replace(/\{\d+\}/g,"")))LMISS[q.k]=(LMISS[q.k]||0)+1;return null}
-  return lfill(t,q)}
-function T(s){var t=lt(s);return t===null?s:t}
-/* one sentence: an element with text of its own. Elements inside it become {0}, {1}…; Japanese words count as text. */
-function lunit(el,keep){
-  var kids=[].slice.call(el.childNodes),a=0,b=kids.length,ph=[],s="",i,c;
-  function edge(n){return n.nodeType!==1?n.nodeType!==3||!n.data.trim():n.matches("svg,.sr,[aria-hidden=true],.ico,input,kbd")}
-  while(a<b&&edge(kids[a]))a++;while(b>a&&edge(kids[b-1]))b--;
-  for(i=a;i<b;i++){c=kids[i];if(c.nodeType===3)s+=c.data;else if(c.nodeType===1){if(c.tagName==="SPAN"&&c.getAttribute("lang")==="ja"&&!c.className&&!c.firstElementChild)s+=c.textContent;else{s+="{"+ph.length+"}";ph.push(c)}}}
-  if(LDONE.get(el)===s)return;
-  var t=lt(s);if(t===null||t===s.trim())return;
-  var out=document.createDocumentFragment();
-  if(keep)LUNDO.push([el,kids]);
-  t.split(/(\{\d+\})/).forEach(function(x){var m=/^\{(\d+)\}$/.exec(x);if(m){if(ph[m[1]])out.appendChild(ph[m[1]])}else if(x)out.appendChild(document.createTextNode(x))});
-  var end=kids[b]||null;for(i=a;i<b;i++)if(kids[i].parentNode===el)el.removeChild(kids[i]);
-  el.insertBefore(out,end);
-  s=t;LDONE.set(el,s)}
-var LATTR=["aria-label","placeholder","title","alt"];
-function lnode(root,keep){
-  if(!LDICT||!root||root.nodeType!==1||root.closest(LSKIP)||document.body.classList.contains("desk")&&root.closest("#main,#dlg"))return; /* the writing desk stays in English */
-  var f=document.activeElement,todo=[],w=document.createTreeWalker(root,5,{acceptNode:function(n){return n.nodeType===1&&n.matches(LSKIP)&&!n.matches("textarea")?2:1}}),n=root;
-  do{if(n.nodeType===3){if(n.data.trim()&&todo[todo.length-1]!==n.parentNode&&todo.indexOf(n.parentNode,Math.max(0,todo.length-12))<0)todo.push(n.parentNode)}
-    else LATTR.forEach(function(k){var v=n.getAttribute(k);if(v){var t=lt(v);if(t!==null&&t!==v){if(keep)LUNDO.push([n,k,v]);n.setAttribute(k,t)}}})}while((n=w.nextNode()));
-  todo.forEach(function(el){if(el.tagName!=="TEXTAREA"&&root.contains(el))lunit(el,keep)});
-  /* moving a link inside its sentence drops the focus; give it back */
-  if(f&&f!==document.activeElement&&f!==document.body&&document.contains(f)&&f.focus)f.focus({preventScroll:true})}
-/* everything outside #main (top bar, bottom bar, footer) stays on the page, so its English is kept to go back to */
-function lshell(){[".skip","header.top","footer.foot","nav.tabs"].forEach(function(q){lnode($(q),true)})}
-function lundo(){LUNDO.reverse().forEach(function(u){if(u.length===3)u[0].setAttribute(u[1],u[2]);else u[0].replaceChildren.apply(u[0],u[1])});LUNDO=[];LDONE=new WeakMap()}
-function lbtn(){var i=0;LANGS.forEach(function(x,k){if(x[0]===LANG)i=k});var n=LANGS[(i+1)%LANGS.length],b=$("#lang");
-  if(!b)return;b.textContent=n[1];b.setAttribute("data-v",n[0]);b.setAttribute("lang",n[0]);b.setAttribute("aria-label",n[0]==="ja"?"日本語で見る":"View in "+n[2]);b.title=n[0]==="ja"?"日本語で見る":"View in "+n[2]}
-function lload(l,ok,bad){
-  var have=window.WE_I18N&&window.WE_I18N[l];if(have){ok(have);return}
-  var s=document.createElement("script");s.src="i18n-"+l+".js";s.onload=function(){var d=window.WE_I18N&&window.WE_I18N[l];if(d)ok(d);else bad()};s.onerror=function(){s.remove();bad()};document.head.appendChild(s)}
-function lset(l,redraw){
-  function use(d){LDICT=d;LANG=l;lsSet(LANGKEY,l);document.documentElement.lang=l;if(LUNDO.length)lundo();if(d){lshell();LDONE=LDONE||new WeakMap()}lbtn();
-    if(redraw){S.flang=l==="ja"?"ja":"en";save();rerenderKeep();ltitle();paintAcct()}}
-  if(l==="en"||!LDONE||!Element.prototype.replaceChildren){use(null);return}
-  lload(l,use,function(){if(redraw)toast("Couldn't load the Japanese version. Check your connection and try again.")})}
-var LTITLE="";
-function ltitle(){if(LTITLE)document.title=LDICT?LTITLE.split(" | ").map(T).join(" | "):LTITLE}
-/* anything drawn later (search, filters, messages, dialogs) */
-if(window.MutationObserver&&LDONE)new MutationObserver(function(ms){if(!LDICT)return;var seen=[];
-  ms.forEach(function(m){var t=m.type==="characterData"?m.target.parentNode:m.target;if(t&&seen.indexOf(t)<0&&document.contains(t))seen.push(t)});
-  seen.forEach(function(t){if(!seen.some(function(o){return o!==t&&o.contains(t)}))lnode(t,!!t.closest("header.top,nav.tabs,footer.foot")&&!t.closest("#acct"))})
-}).observe(document.body,{childList:true,subtree:true,characterData:true});
-
 /* ================= boot ================= */
 window.addEventListener("hashchange",function(){if(booted)render()});
 var BADROUTE=false;
@@ -5772,11 +5675,6 @@ function boot(){loadState();render();booted=true;paintAcct();gcStart();if(fbOn()
    as plain text on a good connection), then starts anyway and redraws the maths when KaTeX arrives. */
 var bootGo=false,bootT=0;
 function startBoot(){if(bootGo)return;bootGo=true;clearTimeout(bootT);
-  if(LANG==="en"){bootNow();return}
-  /* another language was chosen earlier: wait a moment for its words, so the page doesn't start in English */
-  var l=LANG,go=function(){if(!booted)bootNow()},t=setTimeout(go,2500);
-  lload(l,function(){clearTimeout(t);lset(l,booted);go()},function(){LANG="en";clearTimeout(t);go()})}
-function bootNow(){
   /* someone already reading the Home that came with the page keeps their place */
   var y=window.scrollY,tap=window.__tap;if(y>0&&document.getElementById("pre")&&!document.documentElement.classList.contains("wait"))saveY();
   boot();window.__up=true;
