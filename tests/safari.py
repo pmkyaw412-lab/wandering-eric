@@ -1,7 +1,7 @@
 import time
 from selenium import webdriver
 B = "http://localhost:9012/"
-d = webdriver.Safari(); print("SAFARI", d.capabilities.get("browserVersion"), flush=True); d.set_page_load_timeout(25)
+d = webdriver.Safari(); print("SAFARI", d.capabilities.get("browserVersion"), flush=True); d.set_page_load_timeout(25); d.set_window_size(1280, 850)
 def up():
     for _ in range(80):
         if d.execute_script("return window.__up===true"): return
@@ -14,15 +14,30 @@ def check(n, ok, more=""):
     global bad; bad += not ok; print("SAFARI", "PASS" if ok else "FAIL", n, "" if ok else more, flush=True)
 at = lambda r: d.current_url == B + r
 h1 = lambda: js("return document.querySelector('#main h1').textContent")
-for i in range(5):
-    d.get(B); up(); tap(".tabs a[data-nav=schools]"); a = at("schools"); tap('.sub a[href="/schools/guide"]'); g = at("schools/guide")
-    d.back(); time.sleep(.4); b1 = at("schools"); js("history.back()"); time.sleep(.4); b2 = at("") and "Find your" in h1()
-    d.forward(); time.sleep(.4); f = at("schools") and "Universities" in h1(); js("history.back()"); time.sleep(.3)
-    if i % 2: d.get(B + "faq")
-    else: d.refresh()
-    up(); check(f"round {i+1}: links, Back twice, Forward, Back, then " + ("another address" if i % 2 else "refresh"), a and g and b1 and b2 and f and at("faq" if i % 2 else ""), (a, g, b1, b2, f, d.current_url))
+from selenium.webdriver.common.by import By
+def until(r, head="", t=5):
+    e = time.time() + t
+    while time.time() < e:
+        if at(r) and head in (h1() or ""): return True
+        time.sleep(.05)
+    return False
+def press(q): d.find_element(By.CSS_SELECTOR, q).click()  # a real press, as a finger or mouse makes; Safari's Back skips pages opened without one
+for i in range(6):
+    log = []
+    def step(n, act, r, head):
+        t = time.time(); act(); ok = until(r, head); log.append((n, ok, d.current_url.replace(B, "/"), round(time.time() - t, 2)))
+    d.get(B); up()
+    step("Schools", lambda: press("header a[data-nav=schools]"), "schools", "Universities")
+    step("Guide", lambda: press('.sub a[href="/schools/guide"]'), "schools/guide", "")
+    step("FAQ", lambda: press("header a[data-nav=faq]"), "faq", "Questions")
+    step("Back", d.back, "schools/guide", ""); step("Back", d.back, "schools", "Universities"); step("Back", d.back, "", "Find your")
+    step("Forward", d.forward, "schools", "Universities"); step("Forward", d.forward, "schools/guide", "")
+    step("Back", d.back, "schools", "Universities")
+    d.get(B + "faq") if i % 2 else d.refresh(); up(); ok = until("faq" if i % 2 else "schools"); log.append(("leave", ok))
+    d.back(); time.sleep(.5); log.append(("still alive", bool(h1())))
+    check(f"round {i+1}", all(x[1] for x in log), log)
 for a, r in {"#/schools": "schools", "schools": "schools", "school": "schools", "schools/list": "schools/list", "#/study/eju/papers": "study/eju/papers", "eju": "study/eju", "blog?p=x": "blog?p=x", "?fbclid=1#/faq": "faq?fbclid=1"}.items():
     d.get("about:blank"); d.get(B + a); time.sleep(.6); up(); check("/" + a, at(r), d.current_url); d.refresh(); up(); check("/" + r + " after refresh", at(r), d.current_url)
-js("location.hash='#/class'"); time.sleep(.5); check("old address pasted while open", at("class"), d.current_url)
+js("location.hash='#/class'"); time.sleep(.5); check("old address pasted while open", at("class?fbclid=1"), d.current_url)
 js("history.back()"); time.sleep(.5); js("location.reload()"); time.sleep(1.5); up(); check("Back, then the page reloads", at("faq?fbclid=1"), d.current_url)
 d.quit(); raise SystemExit(1 if bad else 0)

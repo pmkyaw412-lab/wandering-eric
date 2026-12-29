@@ -33,10 +33,18 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+<<<<<<< HEAD
       - run: |
           pip install selenium; sudo safaridriver --enable
           node tests/ghp.mjs dist 9012 & sleep 2
           python tests/safari.py
+=======
+      - run: pip install playwright==1.66.1
+      - name: Install the browser
+        if: matrix.browser != 'msedge'
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python tests/run.py
+>>>>>>> clean-links
       - if: always()
         uses: actions/upload-artifact@v4
         with:

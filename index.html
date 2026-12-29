@@ -26,7 +26,8 @@ if(!window.WR)window.WR=(function(){
     if(t==="home")return s==="steps"?"steps":"";
     if(t==="exam")return "study/eju"+(s==="dates"||s==="answers"||s==="papers"?"/"+s:"");
     if(t==="apply"){if(s==="money")return p[2]==="visa"?"study/apply":"scholarships";return "study/apply"+(s==="statement"||s==="interview"||s==="essay"?"/"+s:"")}
-    return Object.prototype.hasOwnProperty.call(ALIAS,t)?ALIAS[t]:p.join("/")}
+    if(Object.prototype.hasOwnProperty.call(ALIAS,t))return ALIAS[t];
+    r=p.join("/");return has(r.toLowerCase())?r.toLowerCase():r}
   function path(p,q){var m=/[?&]p=([^&]*)/.exec(q||"");
     return fix(p.replace(/^\/wandering-eric(?=\/|$)/,"").replace(/\.html$/,"").replace(/\/index$/,"/").replace(/\/+$/,"")+(m&&m[1]?"/"+m[1].replace(/%2F/gi,"/"):""))}
   /* the page an old address with a # asks for, or null */

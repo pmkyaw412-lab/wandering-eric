@@ -15,7 +15,7 @@ PAGES = ["", "steps", "study", "study/eju", "study/eju/dates", "study/eju/answer
 OLD = {"#/schools": "schools", "#/study/eju/papers": "study/eju/papers", "#/exam/dates": "study/eju/dates", "#/apply/money": "scholarships",
        "#/home/steps": "steps", "#/": "", "#/blog/a-post": "blog?p=a-post", "schools#/faq": "faq", "#/nonsense": "", "#/constructor": "",
        "?fbclid=abc#/schools": "schools?fbclid=abc", "schools.html": "schools", "schools?fbclid=abc": "schools?fbclid=abc",
-       "school": "schools", "School": "schools", "schools/": "schools", "university": "schools", "eju": "study/eju", "scholarship": "scholarships",
+       "school": "schools", "School": "schools", "Schools/List": "schools/list", "schools/": "schools", "university": "schools", "eju": "study/eju", "scholarship": "scholarships",
        "blog/a-post": "blog?p=a-post", "blog?p=a-post&fbclid=abc": "blog?p=a-post&fbclid=abc", "no/such/page": "", "study/nothing": "study?p=nothing"}
 POST = "[one](#/schools) [two](/faq) [three](/blog/a-post) [four](https://example.com/) ![pic](/media/x.png)"
 
