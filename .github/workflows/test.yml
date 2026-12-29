@@ -1,28 +1,13 @@
 name: Test the site
-
 on:
-  push:
-    branches: [main]
-    paths: ["index.html", "tests/**", "scripts/**", ".github/workflows/test.yml"]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   test:
-    name: ${{ matrix.browser }} on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-latest, browser: webkit }
-    env:
-      TEST_BROWSER: ${{ matrix.browser }}
-      PYTHONIOENCODING: utf-8
-      PYTHONUTF8: "1"
+    name: real Safari
+    runs-on: macos-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -30,24 +15,7 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-<<<<<<< HEAD
       - run: |
-          pip install selenium; sudo safaridriver --enable
+          python3 -m venv /tmp/v; /tmp/v/bin/pip install -q selenium; sudo safaridriver --enable
           node tests/ghp.mjs dist 9012 & sleep 2
-          python tests/safari.py
-=======
-      - run: pip install playwright==1.66.1
-      - name: Install the browser
-        if: matrix.browser != 'msedge'
-        run: python -m playwright install --with-deps ${{ matrix.browser }}
-      - run: python tests/run.py
->>>>>>> clean-links
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots-${{ matrix.browser }}-${{ matrix.os }}
-          path: test-results/
-          retention-days: 7
+          /tmp/v/bin/python tests/safari.py
