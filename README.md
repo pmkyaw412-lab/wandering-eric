@@ -131,7 +131,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 
 ## v34
 
-- About me opens with a light grey banner: a greeting and Eric's chibi (`ABOUT.photo`, `media/chibi-eric.webp`, transparent background). Below it, two columns on wide screens (his story, Contact me) and one on phones.
+- About me opens with a light grey banner: a greeting and Eric's chibi (`ABOUT.photo`, `media/chibi-eric-soft.webp` since v38, a close-up that sits on the banner's bottom edge; the earlier waving one is `media/chibi-eric.webp`). Below it, two columns on wide screens (his story, Contact me) and one on phones.
 
 ## v36
 
