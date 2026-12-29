@@ -146,3 +146,8 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 ## v39
 
 - On About me the chibi is a button: a press shows Eric's real photo (`ABOUT.real`), another press the chibi. The photo's label for Google Images and screen readers is `ABOUT.alt`. The build also names the photo in `sitemap.xml` and in a short description of the page for search engines (`application/ld+json` on `/blog/about`). Keep a clear file name when the photo changes.
+
+## v40
+
+- Ovals (`.ov`) are only for answers: the EJU answer sheet and the A to D choices of the formula quiz. Anything else that is ticked is a `.bx` box, or `.bx.rd` when only one can be chosen; Save is a bookmark; facts about a school are plain text; a core formula carries the word Core. (The dark oval beside the Study titles hid its number.)
+- The oval beside the site's name and in the tab icon is still there while Eric chooses a new icon.

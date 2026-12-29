@@ -66,7 +66,7 @@ def toggle_school(pg, k):
 
 def tick_doc(pg, i):
     """Tick or untick document i on #/study/apply, the way a student does: by tapping its oval."""
-    pg.click(f'label.ditem:has(input[data-doc="{i}"]) .ov')
+    pg.click(f'label.ditem:has(input[data-doc="{i}"]) .bx')
 
 
 def docs_on(d):

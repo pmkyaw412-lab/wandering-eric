@@ -98,7 +98,8 @@ document.addEventListener("click",function(e){if(window.__up)return;var b=e.targ
 <style>
 /* Wandering Eric v8: design tokens
    Pencil on an answer sheet: graphite for everything you write, white paper, a grey desk,
-   and one highlighter for the thing that matters. Choices are mark-sheet ovals. */
+   and one highlighter for the thing that matters. Ovals are only for answers: the EJU answer sheet and the
+   quiz choices (v40). Everything else that can be ticked is a .bx box, or .bx.rd when only one can be chosen. */
 :root{
   --paper:#FFFFFF; --desk:#F3F4F1; --ink:#232529; --lead:#5C616A; --soft:#8A8F97;
   --rule:#D9DBD5; --rule2:#E9EAE6;
@@ -202,7 +203,7 @@ textarea.inp{height:auto;min-height:130px;padding:12px 14px;line-height:1.7;resi
 .toggle input:checked+.tr::after{transform:translateX(18px)}
 .toggle input:focus-visible+.tr{box-shadow:0 0 0 3px var(--hl),0 0 0 5px var(--ink)}
 
-/* ---------- the mark-sheet oval: the one signature ---------- */
+/* ---------- the mark-sheet oval: answers only ---------- */
 .ov{--w:27px;--h:37px;width:var(--w);height:var(--h);flex:none;border-radius:50%;border:1.6px solid var(--soft);background:#fff;color:var(--lead);font:500 12.5px/1 var(--f);display:inline-grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:background .1s,border-color .1s,color .1s}
 .ov:hover{border-color:var(--ink);color:var(--ink)}
 .ov[aria-pressed=true],.ov.fill{background:radial-gradient(ellipse at 36% 28%,#5a5e65 0%,#2a2c30 52%,#1b1c1f 100%);border-color:#1b1c1f;color:#fff}
@@ -212,7 +213,14 @@ textarea.inp{height:auto;min-height:130px;padding:12px 14px;line-height:1.7;resi
 .ov.no{border-color:var(--no);box-shadow:0 0 0 3px var(--no2)}
 .ov.want{border:2px dashed var(--ok);color:var(--ok);font-weight:600}
 .ov.round{--w:44px;--h:44px;font-size:17px;font-weight:600;color:var(--ink);border:2px solid var(--ink);cursor:default}
-.ov.dot{--w:12px;--h:16px;border-width:1.4px;cursor:default}
+/* tick boxes and one-choice circles */
+.bx{width:22px;height:22px;flex:none;display:inline-block;border:1.6px solid #7D828A;border-radius:6px;background:#fff center/76% no-repeat;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .1s,border-color .1s}
+.bx:hover{border-color:var(--ink)}
+.bx.rd{border-radius:50%}
+.bx[aria-pressed=true],[aria-pressed=true]>.bx,input:checked+.bx{border-color:var(--ink);background-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.2 3.2L13 4.8'/%3E%3C/svg%3E")}
+.bx.rd[aria-pressed=true],[aria-pressed=true]>.bx.rd{background:#fff;border:7px solid var(--ink)}
+input:focus-visible+.bx{box-shadow:0 0 0 3px var(--hl),0 0 0 5px var(--ink)}
+@media print{.bx{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 /* ---------- answer sheet ---------- */
 .sheet{background:#fff;border:1.5px solid var(--ink);border-radius:18px;padding:22px 22px 20px;box-shadow:0 5px 0 var(--desk),0 5px 0 1.5px var(--ink)}
@@ -257,7 +265,7 @@ textarea.inp{height:auto;min-height:130px;padding:12px 14px;line-height:1.7;resi
 .step::before{content:"";position:absolute;left:21px;top:46px;bottom:2px;border-left:2px solid var(--rule)}
 .step:last-child::before{display:none}
 .step .ov.round{position:absolute;left:0;top:0}
-.step.done .ov.round{background:radial-gradient(ellipse at 36% 28%,#5a5e65 0%,#2a2c30 52%,#1b1c1f 100%);color:#fff;border-color:#1b1c1f}
+.step.done .ov.round{background:#2a2c30;color:#fff;border-color:#1b1c1f}
 .step h3{padding-top:9px}
 .step h3 button{all:unset;cursor:pointer;display:block;border-radius:4px}
 .step h3 button:hover .t{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
@@ -319,7 +327,7 @@ p.more{margin:8px 0 56px;padding-top:18px;border-top:1px solid var(--rule);color
 .ctrl{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin:18px 0 8px;align-items:end}
 .fgroup{margin-top:30px}
 .fgroup>h3{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1.5px solid var(--ink)}
-.fgroup>h3 .ov{cursor:default;--w:26px;--h:34px;color:var(--ink);border-color:var(--ink);font-weight:600}
+.fgroup>h3 .no{color:var(--lead);font-weight:500;font-variant-numeric:tabular-nums}
 .fgroup>h3 .e{font-weight:400;color:var(--lead);font-size:15px;letter-spacing:0}
 .frm{display:grid;grid-template-columns:260px 1fr;gap:6px 28px;padding:16px 0;border-bottom:1px solid var(--rule)}
 .frm .nm{font-weight:500;line-height:1.35}
@@ -369,14 +377,14 @@ p.more{margin:8px 0 56px;padding-top:18px;border-top:1px solid var(--rule);color
 /* apply */
 .prog{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 26px}
 .prog .dots{display:flex;gap:4px;flex-wrap:wrap}
+.pd1{width:14px;height:6px;border-radius:3px;background:var(--rule)}
+.pd1.fill{background:var(--ink)}
 .prog b{font-size:1.1rem}
 .dgroup{margin-bottom:28px}
 .dgroup h3{padding-bottom:8px;border-bottom:1.5px solid var(--ink);margin-bottom:2px}
 .ditem{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;padding:13px 0;border-bottom:1px solid var(--rule);cursor:pointer;align-items:start}
 .ditem input{position:absolute;opacity:0;width:1px;height:1px}
-.ditem .ov{--w:22px;--h:30px;cursor:pointer;margin-top:2px}
-.ditem input:checked+.ov{background:radial-gradient(ellipse at 36% 28%,#5a5e65 0%,#2a2c30 52%,#1b1c1f 100%);border-color:#1b1c1f}
-.ditem input:focus-visible+.ov{box-shadow:0 0 0 3px var(--hl),0 0 0 5px var(--ink)}
+.ditem .bx{margin-top:2px}
 .ditem .dn{font-weight:500}
 .ditem input:checked~.dt .dn{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--lead)}
 .ditem .dd{font-size:14.5px;color:var(--lead);margin-top:2px}
@@ -404,6 +412,8 @@ p.more{margin:8px 0 56px;padding-top:18px;border-top:1px solid var(--rule);color
 .eq .qq{font-weight:500}
 .eq .hh{font-size:14.5px;color:var(--lead)}
 .yn{display:flex;gap:14px;align-items:center}
+.bx.el{width:28px;height:28px}
+.bx.el[aria-pressed=true]{border-width:8px}
 .yn .opt{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;color:var(--lead)}
 .yn .opt label{cursor:pointer;padding:2px 6px 4px;margin:-2px -6px -4px}
 .result{margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--desk)}
@@ -535,9 +545,6 @@ b,strong{font-weight:600}
 .sp{box-shadow:0 24px 60px rgba(0,0,0,.07)}
 .num{font-variant-numeric:tabular-nums}
 
-/* mini oval used as a yes-mark next to text */
-.ov.mini{--w:10px;--h:14px;border-width:1.3px;cursor:default;vertical-align:-1px}
-.ov.mini.fill{background:radial-gradient(ellipse at 36% 28%,#5a5e65 0%,#2a2c30 52%,#1b1c1f 100%);border-color:#1b1c1f}
 
 /* ---------- directory ---------- */
 .dtool{display:grid;grid-template-columns:1fr auto 250px;gap:12px;align-items:end;margin:8px 0 12px}
@@ -567,13 +574,13 @@ b,strong{font-weight:600}
 .ue{font-size:16px;margin-top:1px}
 .umeta{font-size:14.5px;color:var(--lead);margin-top:2px}
 .uflags{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14px}
-.fl{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.fl{white-space:nowrap}
 .fl.hl span{background:linear-gradient(transparent 55%,var(--hl) 55%,var(--hl) 95%,transparent 95%);padding:0 2px}
 .renote{font-size:14px;color:var(--lead);margin-top:6px}
 .save{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px 0 12px;border:1.5px solid var(--rule);border-radius:12px;background:#fff;font:500 15px/1 var(--f);color:var(--ink);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .save:hover{border-color:var(--ink)}
-.save .ov{--w:17px;--h:24px;pointer-events:none}
-.save[aria-pressed=true] .ov{background:radial-gradient(ellipse at 36% 28%,#5a5e65 0%,#2a2c30 52%,#1b1c1f 100%);border-color:#1b1c1f;animation:pencil .16s ease-out}
+.save svg{flex:none;pointer-events:none}
+.save[aria-pressed=true] svg{fill:currentColor}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--rule);background:var(--desk);font-size:15px}
 .pager .pg{color:var(--lead)}
 .empty{padding:36px 24px;text-align:center}
@@ -590,7 +597,7 @@ a:hover .xi{color:var(--ink)}
 .ue .uen{font-size:14.5px;white-space:nowrap}
 .ue span+.uen{margin-left:12px}
 .btn .xi{width:16px;height:16px;margin:0 0 0 2px;color:inherit;vertical-align:0}
-.yes{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.yes{font-weight:500}
 
 /* ---------- your list and compare ---------- */
 .ltool{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 0 14px}
@@ -603,10 +610,7 @@ a:hover .xi{color:var(--ink)}
 .lrow select.inp{height:44px;width:auto;min-width:190px;font-size:16px}
 .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px;font-weight:500;user-select:none}
 .ck input{position:absolute;opacity:0;width:1px;height:1px}
-.ck .ov{--w:18px;--h:25px}
-.ck input:checked+.ov{background:radial-gradient(ellipse at 36% 28%,#5a5e65 0%,#2a2c30 52%,#1b1c1f 100%);border-color:#1b1c1f}
-.ck input:focus-visible+.ov{box-shadow:0 0 0 3px var(--hl),0 0 0 5px var(--ink)}
-.ck input:disabled+.ov{opacity:.4}
+.ck input:disabled+.bx{opacity:.4}
 .cmpwrap{position:relative;overflow-x:auto;border:1px solid var(--rule);border-radius:16px;background:#fff}
 .cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:15px}
 .cmp td{min-width:150px}
@@ -655,7 +659,7 @@ a:hover .xi{color:var(--ink)}
 .fbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:10px 0 6px}
 .sprog{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:15px;color:var(--lead);margin:14px 0 4px}
 .sprog .meter{width:180px;margin:0}
-.ess{margin-right:8px}
+.core,.frm .nm .core{display:inline-block;margin:0;padding:1px 7px;border-radius:6px;background:var(--hl2);color:var(--ink);font-weight:500;font-size:12.5px;line-height:1.5;vertical-align:2px;white-space:nowrap}
 .frm .nm .ej{display:block;font-weight:400;color:var(--lead);font-size:14.5px;margin-top:3px}
 .quiz .qn{font-size:1.3rem;font-weight:600;letter-spacing:-.015em;margin:6px 0 4px}
 .quiz .qj{color:var(--lead);margin-bottom:18px}
@@ -765,8 +769,7 @@ a:hover .xi{color:var(--ink)}
 .tk-main>p{color:var(--lead);margin:0 0 20px;max-width:32em}
 .tk-steps{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px}
 .tk-steps li{display:flex;align-items:center;gap:14px}
-.ov.tk-n{--w:22px;--h:31px;cursor:default;border-color:var(--ink);color:var(--ink);font-weight:600}
-.ov.tk-n:hover{border-color:var(--ink)}
+.tk-n{min-width:14px;color:var(--lead);font-weight:600;font-variant-numeric:tabular-nums}
 .tk-stub{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:26px 22px;background:var(--desk);border-left:2px dashed var(--soft);border-radius:0 16.5px 16.5px 0}
 .tk-l{font-size:14px;font-weight:500;color:var(--lead)}
 .tk-code{font-size:1.55rem;font-weight:600;line-height:1.15;letter-spacing:.05em;padding:0 3px;background:linear-gradient(transparent 52%,var(--hl) 52%,var(--hl) 92%,transparent 92%)}
@@ -876,8 +879,9 @@ a:hover .xi{color:var(--ink)}
 .olist{display:grid;gap:1px}
 .sopt{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:9px;background:none;text-align:left;font:400 15.5px/1.3 var(--f);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sopt:hover{background:rgba(35,37,41,.06)}
-.sopt .ov{--w:15px;--h:21px;border-width:1.5px;border-color:#7D828A;pointer-events:none}
-.sopt[aria-pressed=true] .ov{background:radial-gradient(ellipse at 36% 28%,#5a5e65 0%,#2a2c30 52%,#1b1c1f 100%);border-color:#1b1c1f}
+.sopt .bx{width:18px;height:18px;border-radius:5px;pointer-events:none}
+.sopt .bx.rd{border-radius:50%}
+.sopt[aria-pressed=true]>.bx.rd{border-width:5.5px}
 .sopt[aria-pressed=true] .t{font-weight:500}
 .sopt .n{margin-left:auto;padding-left:8px;color:var(--lead);font-size:14px;font-variant-numeric:tabular-nums}
 .sfoot{display:flex;flex-direction:column;align-items:flex-start;gap:10px;border-top:1px solid var(--rule);padding:14px 10px 2px}
@@ -975,9 +979,8 @@ h1:lang(my),h2:lang(my),h3:lang(my),h4:lang(my){line-height:1.45;letter-spacing:
 @media (max-width:900px){.acmenu{top:64px;right:16px}}
 .dlg.signin{width:min(440px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto}
 .dlg.signin p{margin-bottom:12px}
-.dlg.signin .syncs{list-style:none;margin:0 0 6px;padding:0;color:var(--lead)}
-.dlg.signin .syncs li{display:flex;gap:10px;align-items:baseline;padding:4px 0}
-.dlg.signin .syncs .ov{vertical-align:0;position:relative;top:1px}
+.dlg.signin .syncs{margin:0 0 6px;padding:0 0 0 20px;color:var(--lead)}
+.dlg.signin .syncs li{padding:4px 0}
 .dlg.signin .fine{font-size:13.5px;color:var(--lead);margin:14px 0 0}
 .dlg.signin .acts{justify-content:flex-start;margin-top:18px}
 .syncnote{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--desk);border-radius:14px;padding:14px 18px;margin:0 0 18px;font-size:15px}
@@ -1002,7 +1005,7 @@ h1:lang(my),h2:lang(my),h3:lang(my),h4:lang(my){line-height:1.45;letter-spacing:
 .post .ps{color:var(--lead);margin:6px 0 0;max-width:46em;overflow-wrap:anywhere}
 .post .pm{font-size:14px;color:var(--lead);margin-top:8px;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center}
 .post .pc{width:124px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--rule);background:var(--desk);display:block}
-.lmark{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.lmark{white-space:nowrap}
 .bempty{padding:36px 0;color:var(--lead);max-width:34em}
 @media (max-width:900px){
   .post{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}
@@ -1874,6 +1877,7 @@ var R={r:"home",sub:"",a:""};
 var PER=30,FEW=10;
 
 var ICON={
+  mark:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.6-6 4.6z"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
   star:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -1901,7 +1905,6 @@ var ICON={
 function head(h,lede){return '<div class="wrap phead"><h1>'+mix(h)+'</h1>'+(lede?'<p class="lede">'+mix(lede)+'</p>':'')+'</div>'}
 function sublink(href,label,on){return '<a href="'+href+'"'+(on?' aria-current="page"':'')+'>'+label+'</a>'}
 function faqList(list,offset){return list.map(function(f,i){var k=(offset||0)+i;return '<details'+(U.faqOpen===k?' open':'')+'><summary>'+mix(f[0])+'</summary><div>'+mix(f[1])+'</div></details>'}).join("")}
-function oval(filled,extra){return '<span class="ov mini'+(filled?' fill':'')+'" aria-hidden="true"'+(extra||'')+'></span>'}
 function storeWarn(){return STORE?'':'<div class="warn" role="note"><b>This browser is not saving.</b> Private browsing or blocked storage means your list and progress will clear when you close this tab.</div>'}
 
 /* ---------- confirm dialog: names the thing, Cancel has focus, Escape cancels ---------- */
@@ -3432,7 +3435,7 @@ function subjExplorers(){var isM=U.fg==="m1"||U.fg==="m2",g=isM?"m":U.fg,seen={}
   FTOPICS[g].forEach(function(t){if(U.fg==="m1"&&t.id>7)return;var k=g+t.id;xpFor(k).forEach(function(id){if(!seen[id]){seen[id]=1;out.push([id,k])}})});return out}
 function xpBlock(k){return xpFor(k).map(function(id){var inst=id+"-"+k,open=U.ftopic===k||U.xo[inst];return open?xpCard(id,inst,U.ftopic!==k):xpLaunch(id,inst)}).join("")}
 function fRow(f,extra){var r=rec(f.id),fig=S.fdiag!==false&&hasFig(f.id);
-  return '<div class="frm'+(fig?' hasfig':'')+'"><div class="nm">'+(f.e?'<span class="ess">'+oval(true)+'<span class="sr">Core formula. </span></span>':'')+(ja()?J(f.nj):esc(f.n))+'<span class="ej"'+(ja()?'':' lang="ja"')+'>'+esc(fAlt(f))+'</span>'+
+  return '<div class="frm'+(fig?' hasfig':'')+'"><div class="nm">'+(ja()?J(f.nj):esc(f.n))+(f.e?' <span class="core">Core</span>':'')+'<span class="ej"'+(ja()?'':' lang="ja"')+'>'+esc(fAlt(f))+'</span>'+
     (extra!==undefined?extra:(r.s>=CLEAR?'<span class="ej">Learned</span>':weak(f)?'<span class="ej">To review</span>':''))+'</div><div class="tx">'+tex(fTex(f),true)+'</div>'+(fNote(f)?'<div class="nt">'+mtex(fNote(f))+'</div>':'')+
     (fig?'<div class="fgx">'+figHTML(f.id)+'</div>':'')+'</div>'}
 function fOut(){
@@ -3444,10 +3447,10 @@ function fOut(){
   var h='',cur="";
   list.forEach(function(f){
     var k=tkey(f);
-    if(k!==cur){if(cur)h+='</div>';cur=k;var t=FT[k];h+='<div class="fgroup" id="g-'+k+'"><h3>'+(isM?'<span class="ov fill" aria-hidden="true">'+f.t+'</span>':'')+'<span>'+J(t.jp)+' <span class="e">'+esc(t.en)+'</span></span></h3>'+(U.fq||U.fdeck?'':xpBlock(k))}
+    if(k!==cur){if(cur)h+='</div>';cur=k;var t=FT[k];h+='<div class="fgroup" id="g-'+k+'"><h3>'+(isM?'<span class="no" aria-hidden="true">'+f.t+'</span>':'')+'<span>'+J(t.jp)+' <span class="e">'+esc(t.en)+'</span></span></h3>'+(U.fq||U.fdeck?'':xpBlock(k))}
     h+=fRow(f);
   });
-  return h+'</div><p class="src">'+oval(true)+' marks a core formula: one you should know without looking.</p>';
+  return h+'</div><p class="src"><span class="core">Core</span> marks a formula you should know without looking.</p>';
 }
 function flash(list){
   var i=U.fc%list.length, f=list[i], fig=S.fdiag!==false&&hasFig(f.id);
@@ -3679,12 +3682,12 @@ function pager(total,page,act){
 }
 function flagText(s){
   var f=[];
-  if(s.fl&1)f.push('<span class="fl">'+oval(true)+'<span>Uses the EJU</span></span>');
-  if(s.fl&2)f.push('<span class="fl hl">'+oval(true)+'<span>Apply from abroad</span></span>');
-  if(s.fl&4)f.push('<span class="fl">'+oval(true)+'<span>Some programmes in English</span></span>');
-  if(s.qs)f.push('<span class="fl">'+oval(true)+'<span>Top 30 in Japan, QS 2027</span></span>');
-  if(s.ta)f.push('<span class="fl">'+oval(true)+'<span>Top 30 for international students</span></span>');
-  if(s.tu)f.push('<span class="fl">'+oval(true)+'<span>Top 15 for international undergraduates</span></span>');
+  if(s.fl&1)f.push('<span class="fl"><span>Uses the EJU</span></span>');
+  if(s.fl&2)f.push('<span class="fl hl"><span>Apply from abroad</span></span>');
+  if(s.fl&4)f.push('<span class="fl"><span>Some programmes in English</span></span>');
+  if(s.qs)f.push('<span class="fl"><span>Top 30 in Japan, QS 2027</span></span>');
+  if(s.ta)f.push('<span class="fl"><span>Top 30 for international students</span></span>');
+  if(s.tu)f.push('<span class="fl"><span>Top 15 for international undergraduates</span></span>');
   return f.length?'<div class="uflags">'+f.join("")+'</div>':'';
 }
 function renameText(s,long){
@@ -3694,7 +3697,7 @@ function renameText(s,long){
   return 'Formerly '+s.o+'.';
 }
 function metaText(s){var m=tlong(s),pl=place(s);if(pl)m+=", "+pl+(s.p?"":" (prefecture not listed)");if(s.t==="S"&&s.vf>=0)m+=". "+VFIELDS[s.vf];return m}
-function saveBtn(s){var on=!!S.saved[s.k];return '<button class="save" data-act="save" data-k="'+esc(s.k)+'" aria-pressed="'+on+'"><span class="ov" aria-hidden="true"></span><span>'+(on?'Saved':'Save')+'</span><span class="sr"> '+esc(s.j)+(on?', in your list':' to your list')+'</span></button>'}
+function saveBtn(s){var on=!!S.saved[s.k];return '<button class="save" data-act="save" data-k="'+esc(s.k)+'" aria-pressed="'+on+'">'+ICON.mark+'<span>'+(on?'Saved':'Save')+'</span><span class="sr"> '+esc(s.j)+(on?', in your list':' to your list')+'</span></button>'}
 function rowNotes(s){
   var n=[],rn=renameText(s);if(rn)n.push(rn);
   if(s.n)n.push(s.n);else if(s.fl&16)n.push("Planned to open in April 2027.");
@@ -3726,11 +3729,11 @@ function listPage(){
     var sv=S.saved[s.k], full=nc>=4&&!sv.c;
     return '<li class="lrow"><div class="um">'+sname(s,"un")+sEng(s)+'<div class="umeta">'+mix(metaText(s))+'</div>'+flagText(s)+'</div>'+
       '<div class="ctl"><label class="sr" for="st-'+s.i+'">Status for '+esc(s.j)+'</label><select class="inp" id="st-'+s.i+'" data-in="lstatus" data-k="'+esc(s.k)+'">'+STATUS.map(function(x,i){return '<option value="'+i+'"'+((sv.s||0)===i?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'+
-      '<label class="ck"><input type="checkbox" data-in="lcmp" data-k="'+esc(s.k)+'"'+(sv.c?' checked':'')+(full?' disabled':'')+'><span class="ov" aria-hidden="true"></span>Compare</label>'+
+      '<label class="ck"><input type="checkbox" data-in="lcmp" data-k="'+esc(s.k)+'"'+(sv.c?' checked':'')+(full?' disabled':'')+'><span class="bx" aria-hidden="true"></span>Compare</label>'+
       '<button class="btn ghost sm" data-act="lremove" data-k="'+esc(s.k)+'">Remove<span class="sr"> '+esc(s.j)+'</span></button></div></li>';
   }).join("")+'</ul></div>'+(nc>=4?'<p class="src">Four are ticked, the most that fit side by side. Untick one to choose another.</p>':'');
 }
-function yn(b){return b?'<span class="yes">'+oval(true)+'Yes</span>':'<span class="muted">No</span>'}
+function yn(b){return b?'<span class="yes">Yes</span>':'<span class="muted">No</span>'}
 function compareView(){
   var c=cmpList();
   var rows=[
@@ -3868,12 +3871,12 @@ function appTools(){
 }
 function docs(){
   var n=DOC_ITEMS.filter(function(_,i){return S.docs[i]}).length;
-  var h='<div class="read">'+storeWarn()+'<div class="prog"><div class="dots" aria-hidden="true">'+DOC_ITEMS.map(function(_,i){return '<span class="ov dot'+(S.docs[i]?' fill':'')+'"></span>'}).join("")+'</div><span aria-live="polite"><b>'+n+' of '+DOC_ITEMS.length+'</b> ready</span></div>'+
+  var h='<div class="read">'+storeWarn()+'<div class="prog"><div class="dots" aria-hidden="true">'+DOC_ITEMS.map(function(_,i){return '<span class="pd1'+(S.docs[i]?' fill':'')+'"></span>'}).join("")+'</div><span aria-live="polite"><b>'+n+' of '+DOC_ITEMS.length+'</b> ready</span></div>'+
     '<p class="intro">A typical list. Your university\'s '+J("募集要項")+' (admissions guidelines) is the final word: some ask for more, some for less.</p>';
   Object.keys(DOC_GROUPS).forEach(function(g){
     h+='<div class="dgroup"><h3>'+esc(DOC_GROUPS[g])+'</h3>';
     DOC_ITEMS.forEach(function(d,i){if(d[0]!==g)return;
-      h+='<label class="ditem"><input type="checkbox" data-doc="'+i+'"'+(S.docs[i]?' checked':'')+'><span class="ov" aria-hidden="true"></span><span class="dt"><span class="dn">'+mix(d[1])+'</span><span class="dd" style="display:block">'+mix(d[2])+'</span></span></label>';
+      h+='<label class="ditem"><input type="checkbox" data-doc="'+i+'"'+(S.docs[i]?' checked':'')+'><span class="bx" aria-hidden="true"></span><span class="dt"><span class="dn">'+mix(d[1])+'</span><span class="dd" style="display:block">'+mix(d[2])+'</span></span></label>';
     });
     h+='</div>';
   });
@@ -3998,7 +4001,7 @@ function schFind(){
 function spanel(){
   SQW=words(U.sq);
   function cnt(skip,test){var n=0;for(var i=0;i<SCHOL.length;i++){var s=SCHOL[i];if(test(s)&&sMatch(s,skip))n++}return n}
-  function opt(act,v,on,label,n){return '<button class="sopt" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'"><span class="ov" aria-hidden="true"></span><span class="t">'+label+'</span><span class="n">'+n+'</span></button>'}
+  function opt(act,v,on,label,n){return '<button class="sopt" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'"><span class="bx'+(act==="sfr"||act==="samt"?' rd':'')+'" aria-hidden="true"></span><span class="t">'+label+'</span><span class="n">'+n+'</span></button>'}
   function grp(legend,items,cls){return '<fieldset><legend>'+legend+'</legend><div class="olist'+(cls?' '+cls:'')+'">'+items+'</div></fieldset>'}
   var lv=SLV.map(function(l){return opt("slv",l[0],!!U.slv[l[0]],l[1],cnt({lv:1},function(s){return s.lv.indexOf(l[0])>=0}))}).join("");
   var fr=SFR.map(function(f){return opt("sfr",f[0],U.sfr===f[0],f[1],cnt({fr:1},function(s){return !f[0]||s.fr.indexOf(f[0])>=0}))}).join("");
@@ -4023,7 +4026,7 @@ var SBYID={};SCHOL.forEach(function(s){SBYID[s.id]=s});
 function savedSchol(){return Object.keys(S.sschol).filter(function(id){return SBYID[id]}).sort(function(a,b){return (S.sschol[a].t||0)-(S.sschol[b].t||0)}).map(function(id){return SBYID[id]})}
 function sSaveBtn(s,remove){var on=!!S.sschol[s.id];
   if(remove)return '<button class="btn ghost sm" data-act="sremove" data-k="'+esc(s.id)+'">Remove<span class="sr"> '+esc(s.en)+'</span></button>';
-  return '<button class="save" data-act="ssave" data-k="'+esc(s.id)+'" aria-pressed="'+on+'"><span class="ov" aria-hidden="true"></span><span>'+(on?'Saved':'Save')+'</span><span class="sr"> '+esc(s.en)+(on?', in your saved scholarships':' to your scholarships')+'</span></button>'}
+  return '<button class="save" data-act="ssave" data-k="'+esc(s.id)+'" aria-pressed="'+on+'">'+ICON.mark+'<span>'+(on?'Saved':'Save')+'</span><span class="sr"> '+esc(s.en)+(on?', in your saved scholarships':' to your scholarships')+'</span></button>'}
 function srow(s,o){
   o=o||{};var f=[];
   if(s.mm)f.push("Names Myanmar or Southeast Asia in its rules.");
@@ -4052,8 +4055,8 @@ function schCheck(){
     '<h3 style="margin-bottom:8px">Check yourself against the JASSO criteria</h3><p class="intro">The '+J("学習奨励費")+' (Monbukagakusho Honors Scholarship) is JASSO\'s grant for privately financed international students. These are its published conditions.</p>'+
     '<div class="elig">'+D.ELIG.map(function(e){var a=ans[e[0]];
       return '<div class="eq"><div><div class="qq">'+mix(e[1])+'</div>'+(e[2]?'<div class="hh">'+mix(e[2])+'</div>':'')+'</div><div class="yn" role="group" aria-label="'+esc(e[1])+'">'+
-        '<span class="opt"><button class="ov" id="el-'+e[0]+'-y" data-act="elig" data-k="'+e[0]+'" data-v="y" aria-pressed="'+(a==="y")+'" aria-label="Yes"></button><label for="el-'+e[0]+'-y">Yes</label></span>'+
-        '<span class="opt"><button class="ov" id="el-'+e[0]+'-n" data-act="elig" data-k="'+e[0]+'" data-v="n" aria-pressed="'+(a==="n")+'" aria-label="No"></button><label for="el-'+e[0]+'-n">No</label></span></div></div>'}).join("")+'</div>'+res+'</div>'+
+        '<span class="opt"><button class="bx rd el" id="el-'+e[0]+'-y" data-act="elig" data-k="'+e[0]+'" data-v="y" aria-pressed="'+(a==="y")+'" aria-label="Yes"></button><label for="el-'+e[0]+'-y">Yes</label></span>'+
+        '<span class="opt"><button class="bx rd el" id="el-'+e[0]+'-n" data-act="elig" data-k="'+e[0]+'" data-v="n" aria-pressed="'+(a==="n")+'" aria-label="No"></button><label for="el-'+e[0]+'-n">No</label></span></div></div>'}).join("")+'</div>'+res+'</div>'+
   '<div class="block" id="ways"><h2>Three ways to be considered</h2><dl class="dl"><div><dt>Through the EJU</dt><dd>Tick the reservation option on your EJU application, in Yangon or in Japan. JASSO uses your EJU results, and if you are selected you receive the grant after you enrol. Graduate students can\'t use this route. '+ext(SRC.yoyakuEju,"JASSO: EJU reservation")+'</dd></div>'+
     '<div><dt>Through your school</dt><dd>After you enrol, your university or language school recommends students to JASSO. Ask its international office when it takes applications. '+ext(SRC.shoreihi,"JASSO: the grant")+'</dd></div>'+
     '<div><dt>From abroad</dt><dd>If you are admitted before arriving in Japan, the school you will enter can reserve the grant for you. You can\'t apply yourself, and research students are not included. '+ext(SRC.yoyakuPre,"JASSO: pre-arrival reservation")+'</dd></div></dl>'+
@@ -4105,7 +4108,7 @@ function classPage(){
     '<section class="ticket" aria-labelledby="tkh">'+
       '<div class="tk-main"><h2 id="tkh">Watch a sample class</h2>'+
         '<p>A recorded lesson in Google Classroom, so you can see how I teach before you join.</p>'+
-        '<ol class="tk-steps">'+steps.map(function(t,i){return '<li><span class="ov tk-n" aria-hidden="true">'+(i+1)+'</span><span>'+esc(t)+'</span></li>'}).join("")+'</ol>'+
+        '<ol class="tk-steps">'+steps.map(function(t,i){return '<li><span class="tk-n" aria-hidden="true">'+(i+1)+'</span><span>'+esc(t)+'</span></li>'}).join("")+'</ol>'+
         (INAPP?'<p class="note inapp-note"><b>You are in an app\'s built-in browser.</b> Google doesn\'t allow signing in to Classroom here. Tap the app\'s menu (⋯ or ⋮) and choose Open in browser, or open the Google Classroom app and join with the class code below. <button class="linkbtn" data-act="copypage">Copy the link to this page</button></p>':'')+
         '<a class="btn" href="'+esc(CLASS.room)+'" target="_blank" rel="noopener">Open the sample class'+ICO_EXT+'<span class="sr"> in Google Classroom (opens in a new tab)</span></a>'+
       '</div>'+
@@ -4375,7 +4378,7 @@ function signInDlg(){
   if(fbOn()&&!FB.m)fbLoad().catch(function(){});
   openDlg("signin",'<div class="dlgbg"><div class="dlg signin" role="dialog" aria-modal="true" aria-labelledby="sit" aria-describedby="sid"><h2 id="sit">Keep your saved items on every device</h2>'+
     '<p id="sid">Sign in with your Google account and this site remembers you on your phone and your laptop. What comes along:</p>'+
-    '<ul class="syncs"><li>'+oval(true)+'<span>Your list of universities, with statuses and compare ticks</span></li><li>'+oval(true)+'<span>Saved scholarships</span></li><li>'+oval(true)+'<span>Formula progress, the review list and starred words</span></li><li>'+oval(true)+'<span>Document ticks and the JASSO checker</span></li></ul>'+
+    '<ul class="syncs"><li><span>Your list of universities, with statuses and compare ticks</span></li><li><span>Saved scholarships</span></li><li><span>Formula progress, the review list and starred words</span></li><li><span>Document ticks and the JASSO checker</span></li></ul>'+
     '<p class="fine">Nothing you save is shown to other students. From Google this site gets only your name, email and photo. You can delete everything from the account menu. <a href="/privacy" data-act="dlgclose">Privacy</a></p>'+
     '<div class="acts"><button class="btn" data-act="signin" id="dlgbtn"'+(FB.busy?' disabled':'')+'>'+(FB.busy?'Opening Google':'Continue with Google')+'</button><button class="btn ghost" data-act="dlgclose">Not now</button></div>'+
     '<p class="fine" id="dlgerr" role="alert" style="color:var(--no)">'+esc(FB.err||"")+'</p></div></div>','#dlgbtn');
@@ -4531,7 +4534,7 @@ function blogListOut(){
   h+='<p class="dcount" style="padding-top:12px"><span>'+plural(list.length,"post")+'</span></p><ol class="posts">'+list.map(function(p){
     var cov=p.cover?'<a href="/blog?p='+esc(p.slug)+'" tabindex="-1" aria-hidden="true"><img class="pc" '+imgSrc(p.cover)+' alt="" loading="lazy"></a>':'';
     return '<li class="post"><div class="pd"><span>'+esc(pDate(p.date))+'</span></div><div><h3'+langAttr(p.lang)+'><a href="/blog?p='+esc(p.slug)+'">'+esc(p.title)+'</a></h3>'+(p.summary?'<p class="ps"'+langAttr(p.lang)+'>'+esc(p.summary)+'</p>':'')+
-      '<div class="pm"><span class="lmark">'+oval(true)+'<span'+langAttr(p.lang)+'>'+esc(BLANG[p.lang]||p.lang||"")+'</span></span>'+(p.mins?'<span>'+p.mins+' min read</span>':'')+((p.tags||[]).length?'<span>'+esc(p.tags.join(", "))+'</span>':'')+'</div></div>'+cov+'</li>'}).join("")+'</ol>';
+      '<div class="pm"><span class="lmark"><span'+langAttr(p.lang)+'>'+esc(BLANG[p.lang]||p.lang||"")+'</span></span>'+(p.mins?'<span>'+p.mins+' min read</span>':'')+((p.tags||[]).length?'<span>'+esc(p.tags.join(", "))+'</span>':'')+'</div></div>'+cov+'</li>'}).join("")+'</ol>';
   return h;
 }
 function postPage(slug){
@@ -4548,7 +4551,7 @@ function postOut(slug,err){
   var body=p&&BLOG.posts[p.slug]!==undefined&&window.marked?BLOG.posts[p.slug]:null;
   var h='<div class="ahead"><a class="back" href="/blog">All posts</a>';
   if(!p)return h+'<div class="skel n"></div><div class="skel w" style="height:28px"></div><div class="skel"></div></div>';
-  h+=(isAdmin()?'<a class="btn ghost sm editpost" href="/write?p='+esc(p.slug)+'">'+ICON.pen+'Edit this post</a>':'')+'<h1'+langAttr(p.lang)+'>'+esc(p.title)+'</h1><div class="ameta"><span>'+esc(pDateL(p.date))+'</span><span class="lmark">'+oval(true)+'<span'+langAttr(p.lang)+'>'+esc(BLANG[p.lang]||p.lang||"")+'</span></span>'+(p.mins?'<span>'+p.mins+' min read</span>':'')+'</div>'+
+  h+=(isAdmin()?'<a class="btn ghost sm editpost" href="/write?p='+esc(p.slug)+'">'+ICON.pen+'Edit this post</a>':'')+'<h1'+langAttr(p.lang)+'>'+esc(p.title)+'</h1><div class="ameta"><span>'+esc(pDateL(p.date))+'</span><span class="lmark"><span'+langAttr(p.lang)+'>'+esc(BLANG[p.lang]||p.lang||"")+'</span></span>'+(p.mins?'<span>'+p.mins+' min read</span>':'')+'</div>'+
     (p.cover?'<div class="cover"><img '+imgSrc(p.cover)+' alt=""></div>':'')+'</div>';
   if(body===null)return h+'<div class="prose"><div class="skel"></div><div class="skel w"></div><div class="skel"></div><div class="skel n"></div></div>';
   var html;try{html=mdRender(body)}catch(e){html='<p>'+esc(body)+'</p>'}
@@ -4865,7 +4868,7 @@ function tb(c,inner,label){return '<button type="button" data-ed="cmd" data-c="'
 function edPreview(e){
   var body;try{body=mdRender(e.body)}catch(x){body='<p>'+esc(e.body)+'</p>'}
   return '<div class="wrap"><p class="prevbar">'+ICON.eye+'<span>Preview. This is how the post will look on the Blog.</span><button class="linkbtn" data-ed="preview">Back to editing</button></p>'+
-    '<div class="ahead"><h1'+langAttr(e.lang)+'>'+esc(e.title||"Untitled")+'</h1><div class="ameta"><span>'+esc(pDateL(e.date))+'</span><span class="lmark">'+oval(true)+'<span'+langAttr(e.lang)+'>'+esc(BLANG[e.lang]||"")+'</span></span><span>'+readMins(e.body,e.lang)+' min read</span></div>'+
+    '<div class="ahead"><h1'+langAttr(e.lang)+'>'+esc(e.title||"Untitled")+'</h1><div class="ameta"><span>'+esc(pDateL(e.date))+'</span><span class="lmark"><span'+langAttr(e.lang)+'>'+esc(BLANG[e.lang]||"")+'</span></span><span>'+readMins(e.body,e.lang)+' min read</span></div>'+
     (e.cover?'<div class="cover"><img '+imgSrc(e.cover)+' alt=""></div>':'')+'</div><article class="prose"'+langAttr(e.lang)+'>'+body+'</article><div style="height:60px"></div></div>';
 }
 function deskRefreshChrome(){var e=DESK.ed;if(!e)return;paintSt()}
@@ -5612,7 +5615,7 @@ document.addEventListener("input",function(ev){
 document.addEventListener("change",function(ev){
   var el=ev.target;
   if(el.hasAttribute("data-doc")){var i=+el.getAttribute("data-doc");S.docs[i]=el.checked;if(!el.checked)delete S.docs[i];save();
-    var n=DOC_ITEMS.filter(function(_,k){return S.docs[k]}).length;var p=$(".prog");if(p){$$(".prog .ov.dot").forEach(function(d,k){d.classList.toggle("fill",!!S.docs[k])});$(".prog b").textContent=n+" of "+DOC_ITEMS.length}}
+    var n=DOC_ITEMS.filter(function(_,k){return S.docs[k]}).length;var p=$(".prog");if(p){$$(".prog .pd1").forEach(function(d,k){d.classList.toggle("fill",!!S.docs[k])});$(".prog b").textContent=n+" of "+DOC_ITEMS.length}}
 });
 document.addEventListener("submit",function(ev){
   var f=ev.target;if(f.getAttribute("data-form")!=="hsearch")return;ev.preventDefault();
