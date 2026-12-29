@@ -16,7 +16,7 @@ await mkdir(path.join(out, "posts"), { recursive: true });
 await splitPage();
 await cp(path.join(root, "count.js"), path.join(out, "count.js")); // the visit counter's script (GoatCounter)
 // files that must sit beside index.html: icons, the link preview picture, the error page (v23)
-for (const f of ["i18n-ja.js", "sw.js", "404.html", "robots.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-v1.png"]) {
+for (const f of ["sw.js", "404.html", "robots.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-v1.png"]) {
   try { await cp(path.join(root, f), path.join(out, f)); } catch {}
 }
 for (const dir of ["media"]) {
@@ -96,7 +96,7 @@ console.log(`${posts.length} post${posts.length === 1 ? "" : "s"} listed in dist
 
 /* v28: index.html stays the one file to edit. What is published is split so phones show the first screen quickly:
    dist/index.html (the styles and a ready-made Home), one such file for each page in PAGES (so /schools is a real
-   address with its own title and description; v33: also for /schools/list and the like), and dist/app.js (all the code and data).
+   address with its own title and description; v34: also for /schools/list and the like), and dist/app.js (all the code and data).
    Anything unexpected stops the build, which leaves the site that is already live untouched. */
 async function splitPage() {
   const SITE = "https://wanderingeric.org";
@@ -116,7 +116,7 @@ async function splitPage() {
   const at = src.indexOf('<div id="toast"');
   const blocks = [...src.slice(at).matchAll(/<script>\n([\s\S]*?)<\/script>\n/g)];
   if (at < 0 || blocks.length !== 2) throw new Error(`index.html: expected 2 script blocks after #toast, found ${blocks.length}`);
-  // v33: the addresses of the site, from the list in the <head>. The same code goes into app.js as well.
+  // v34: the addresses of the site, from the list in the <head>. The same code goes into app.js as well.
   const route = /\/\*route\*\/\n([\s\S]*?)\/\*end route\*\/\n/.exec(src);
   const list = route && /var PAGES="([^"]+)"\.split/.exec(route[1]);
   if (!list) throw new Error("index.html: the list of addresses in the <head> was not found");

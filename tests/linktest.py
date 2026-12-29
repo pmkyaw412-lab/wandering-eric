@@ -1,4 +1,4 @@
-"""Clean addresses (v33): /schools instead of /#/schools. Old addresses with a # keep working, and Back, Forward, refresh,
+"""Clean addresses (v34): /schools instead of /#/schools. Old addresses with a # keep working, and Back, Forward, refresh,
 sharing and links inside posts lead where they should. Needs the server running (tests/run.py starts it)."""
 import sys
 from playwright.sync_api import sync_playwright
@@ -101,10 +101,6 @@ with sync_playwright() as p:
         t = n.value; t.bring_to_front(); t.wait_for_load_state(); t.reload(); up(t)  # reload: a new tab's first request goes past the stand-in for GitHub Pages in hx.py
         check("a link opened in a new tab", at(t, "faq") and at(g, "") and head(t) == heads["faq"][0], t.url)
         t.close(); g.bring_to_front()
-    g.click("#lang"); g.wait_for_function("() => document.documentElement.lang === 'ja'")
-    g.locator("header a[data-nav=schools]").first.click(); g.wait_for_timeout(300); a = (at(g, "schools"), head(g))
-    g.reload(); up(g); check("the language stays when the address changes", a[0] and at(g, "schools") and head(g) == a[1] != heads["schools"][0], a)
-    g.goto(BASE + "study/apply/essay"); up(g); check("and on a deep address", g.evaluate("document.documentElement.lang") == "ja")
     check("no script errors", not g.errs, g.errs)
     b.close()
 sys.exit(1 if bad else 0)

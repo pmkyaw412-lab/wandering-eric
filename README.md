@@ -2,7 +2,7 @@
 
 The EJU and admission guide for students from Myanmar, with Eric's blog. One HTML file, no framework, published on GitHub Pages.
 
-- `index.html` is the whole site (v22). Addresses are clean since v33 (`/schools`, not `/#/schools`; see v33 below). The pages are `/` (Home), `/steps` (the seven steps; `/home/steps` redirects there), `/study` (with tabs `eju` and `apply`), `/schools`, `/scholarships`, `/blog`, `/faq`, `/class`, `/privacy`, and `/write` (Eric's writing desk). The old `/exam` and `/apply` addresses redirect to their new homes (see `fix()` in the first script of `index.html`).
+- `index.html` is the whole site (v22). Addresses are clean since v34 (`/schools`, not `/#/schools`; see v34 below). The pages are `/` (Home), `/steps` (the seven steps; `/home/steps` redirects there), `/study` (with tabs `eju` and `apply`), `/schools`, `/scholarships`, `/blog`, `/faq`, `/class`, `/privacy`, and `/write` (Eric's writing desk). The old `/exam` and `/apply` addresses redirect to their new homes (see `fix()` in the first script of `index.html`).
 - Home (v19) opens with a map of Japan made of prefecture squares (`TILE`, `homeMap()`), a list of five schools (`homeList()`), then Study, Scholarships, the seven steps, the blog and questions (`homeRest()`). A choice on the map sets the same filters as the Schools page (`U.dpref`, `U.dreg`), so See all carries it over. On phones a tap chooses a whole region.
 - EJU quiz (v20): `QTWINS` lists formulas that could both be a right answer to the same question (one relation rearranged, a general form and its special case). `quizOpts()` never offers one as a wrong choice for another. When you add a formula, add its twins there. Long formulas are broken into lines with `\begin{array}{l}` so they fit a 375 px phone.
 - The school list shows ten schools first, then pages of 30 after Show more (`FEW`, `PER`).
@@ -95,7 +95,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - Buttons tapped before `app.js` arrives are pressed again after it starts; another address (`/study`) shows the loading line. See the small script in the `<head>`, `startBoot()` and `tests/starttest.py`.
 - KaTeX is fetched when a formula is first drawn (`kxNeed()`), or quietly four seconds after the start on a good connection.
 - `sw.js` keeps `app.js` with the page for use offline.
-- Real addresses: the build also writes `schools.html`, `study.html` and so on, so `/schools` answers with its own title, description and canonical address (`PAGES` in `scripts/build.mjs`). A new page needs a line there (and see v33). `sitemap.xml` is written by the build.
+- Real addresses: the build also writes `schools.html`, `study.html` and so on, so `/schools` answers with its own title, description and canonical address (`PAGES` in `scripts/build.mjs`). A new page needs a line there (and see v34). `sitemap.xml` is written by the build.
 - `levels()` sets `aria-level` so heading levels never skip; formula boxes that scroll sideways can be reached with Tab.
 
 ## v27
@@ -125,15 +125,11 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 
 - Study: only the subjects, the search and one Filters button show above the formulas. The panel (`#ffpanel`, state `U.fpanel`) holds the view (list, flashcards, quiz, review), topic, language, core only, diagrams, the diagrams you can move, progress and printing. What is switched on shows as chips under the search (`fActive()`), and removing the Flashcards or Quiz chip goes back to the list. Review shows in the panel only when there is something to review.
 
-## v32
+## v32 and v33
 
-- Language button in the top bar (日本語 / EN, `#lang`). The page is always built in English. When Japanese is chosen, `i18n-ja.js` is fetched (only then) and the English on screen is swapped for its Japanese as it is drawn; see "the site in another language" near the end of `index.html`. The choice is kept in the browser and also sets the language of formula names.
-- **When you change or add English text, change or add its line in `i18n-ja.js`.** A sentence without a line there stays in English. In the English, `#` stands for any number, `@` for any date, and `{0}`, `{1}` for links or bold words inside the sentence. Order can be changed in the Japanese with `<#2>` and `<@1>`.
-- Kept in English on purpose: names of schools and scholarships (the Japanese name is beside them), meanings in Exam words, blog posts and the writing desk.
-- Another language: write `i18n-<code>.js` in the same shape, add it to `LANGS` in `index.html` and to the list of files in `scripts/build.mjs`. With three languages the button steps through them in turn.
-- `sw.js` keeps the chosen language's file for use offline. The site name wraps on phones and the wide search box starts at 1260 px, to make room for the button.
+- v32 had a button for the whole site in Japanese. Eric took it off the same day (v33): the site is in English, and Japanese is offered only for the names and notes of formulas (Study, Filters, "Names and notes in"). The code and the translations are in commit 6100375 if they are ever wanted again.
 
-## v33
+## v34
 
 - Clean addresses: `/schools`, `/study/eju/papers`, `/blog?p=my-post`. The list of addresses is `PAGES` in the first script of the `<head>` (`WR`); the build writes a real file for each one, with its own title, and stops if a page is missing from the list or from `PAGES` in `scripts/build.mjs`.
 - Every old address with a `#` (`/#/schools`) still opens its page, and the address bar then shows the clean one. Don't remove that: old Facebook posts and students' bookmarks use them. `/school`, `/eju`, `/Schools` and the like work too (`ALIAS`).
