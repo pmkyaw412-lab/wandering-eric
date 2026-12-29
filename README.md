@@ -11,7 +11,7 @@ The EJU and admission guide for students from Myanmar, with Eric's blog. One HTM
 - Study › Application has the documents checklist and three practice pages that are questions only: Statement (the five parts with tips, v17), Interview (every question in a set, v16) and Essay (shapes, a typical prompt and a time plan, v16). They have no typing boxes; a statement or essay typed before then stays in the student's record (`stmt`, `essay`) and the page offers to copy it out.
 - `posts/` holds blog posts written as Markdown files (empty since v15; posts are written in the site's writing desk). `media/` holds their images.
 - The blog and the writing desk use their own type (v15): Noto Sans, regular weight for reading, semi-bold for titles, in a column of about 70 characters, after Wait But Why. The rest of the site keeps Lexend, and since v19 so does the Blog page's own title.
-- `scripts/build.mjs` copies everything into `dist/` and writes `dist/posts/index.json`, the list the Blog page reads. It also checks Burmese text for Zawgyi and converts it to Unicode.
+- `scripts/build.mjs` splits `index.html` in two (see v28), copies everything else into `dist/` and writes `dist/posts/index.json`, the list the Blog page reads. It also checks Burmese text for Zawgyi and converts it to Unicode.
 - `.github/workflows/pages.yml` runs that build on every push to `main` and publishes `dist/` to GitHub Pages.
 - `.pages.yml` describes the posts for Pages CMS, the writing dashboard.
 - `firestore.rules` is a copy of the Firestore security rules used in the Firebase console. Publish it there whenever it changes (Firestore Database, Rules, paste, Publish).
@@ -88,6 +88,13 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 
 - `sw.js` (a service worker, registered only on wanderingeric.org) keeps a copy of the last page that loaded, so the guide still opens with no connection. It always tries the network first, so a new version shows at once. It only handles the page itself, nothing else.
 - Body text size is set in `rem`, so it follows the text size a visitor chose in their browser.
+
+## v28
+
+- Speed on phones: `index.html` is still the one file to edit, but `scripts/build.mjs` (`splitPage()`) publishes it as two: `dist/index.html` with the styles and a ready-made Home, and `dist/app.js` with all the code and data. A phone shows Home after about 30 KB instead of 290 KB; `app.js` then redraws it for the visitor. The build draws Home by running `home()` in Node with a pretend browser, so `home()` must work without real page elements. If it can't, the build stops and the live site stays as it was.
+- Buttons tapped before `app.js` arrives are pressed again after it starts; another address (`#/study`) shows the loading line. See the small script in the `<head>`, `startBoot()` and `tests/starttest.py`.
+- KaTeX is fetched when a formula is first drawn (`kxNeed()`), or quietly four seconds after the start on a good connection.
+- `sw.js` keeps `app.js` with the page for use offline.
 
 ## v27
 

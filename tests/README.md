@@ -5,6 +5,7 @@ Browser tests for the site, run by `.github/workflows/test.yml` on every change 
 
 - **Page checks** (`sweep.py`): every page on phone, iPad and desktop sizes. Fails on script errors, failed
   requests, pages that scroll sideways, and text boxes under 16 px (iPhones zoom into those).
+- **First seconds** (`starttest.py`): Home before the script arrives, early taps, a lost script.
 - **Sign-in and sync** (`synctest.py`): two simulated devices on one account. Saving signed out, signing in,
   a second device, removals staying removed, quick taps, typing during sync, slow connections, signing out,
   deleting account data, two tabs, in-app browsers (Facebook, Messenger, Viber, TikTok).

@@ -9,6 +9,11 @@
 if(window.top!==window.self&&/(^|\.)github\.io$|(^|\.)wanderingeric\.org$/.test(location.hostname)){document.documentElement.style.display="none";try{window.top.location.href=window.self.location.href}catch(e){}}</script>
 <script>/* kept apart so that a browser too old for import() still runs the rest of the site */
 window.__imp=function(u){return import(u)}</script>
+<script>/* v28: the published page already contains Home (scripts/build.mjs), so it can be read before app.js arrives.
+   Any other address shows the loading line instead. A button tapped early is remembered and pressed again after the start. */
+(function(){function pick(){if(!window.__up)document.documentElement.classList.toggle("wait",!/^#?\/?$/.test(location.hash))}pick();
+window.addEventListener("hashchange",function(){if(!window.__up){pick();window.scrollTo(0,0)}})})();
+document.addEventListener("click",function(e){if(window.__up)return;var b=e.target.closest&&e.target.closest("button[data-act]");if(b)window.__tap=b},true)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wandering Eric: the EJU and admission guide</title>
 <meta name="description" content="Free EJU and Japan university guide for students from Myanmar: exam dates, 450+ formulas, 750+ universities, 100+ scholarships and Eric's blog.">
@@ -65,7 +70,9 @@ button{font:inherit;color:inherit}
 :focus{outline:none}
 :focus-visible{outline:3px solid transparent;box-shadow:0 0 0 3px var(--hl),0 0 0 5px var(--ink);border-radius:6px}
 a:focus-visible{background:var(--hl);box-shadow:0 -2px var(--hl),0 3px var(--ink);border-radius:0;text-decoration:none}
-.loading{max-width:40em;min-height:80vh;margin:0 auto;padding:18vh 28px 0;color:var(--lead);text-align:center}
+/* v28: Home is already in the published page; the loading line is for the other addresses */
+html:not(.wait) #pre~.loading,html.wait #pre{display:none}
+.loading{max-width:40em;min-height:100vh;margin:0 auto;padding:18vh 28px 0;color:var(--lead);text-align:center}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--hl);padding:10px 14px;border-radius:8px;font-weight:600}
 .skip:focus{top:12px}
@@ -1593,8 +1600,8 @@ function J(s){return '<span lang="ja">'+esc(s)+'</span>'}
 /* wrap every run of Japanese in lang="ja" so CJK typography and screen readers work */
 function mix(s){return esc(s).replace(/[　-ヿ㐀-鿿＀-￯]+(?:[ 0-9A-Za-z・〜]*[　-ヿ㐀-鿿＀-￯]+)*/g,function(m){return '<span lang="ja">'+m+'</span>'})}
 /* KX: KaTeX's script and its styles have both arrived (until then maths shows as plain text) */
-var KX=false;
-function tex(t,disp){if(KX&&window.katex){try{return katex.renderToString(t,{throwOnError:false,displayMode:!!disp,strict:"ignore"})}catch(e){}}return '<code class="rawtex" data-d="'+(disp?1:0)+'">'+esc(t)+'</code>'}
+var KX=false,KXASK=false;
+function tex(t,disp){if(KX&&window.katex){try{return katex.renderToString(t,{throwOnError:false,displayMode:!!disp,strict:"ignore"})}catch(e){}}kxNeed();return '<code class="rawtex" data-d="'+(disp?1:0)+'">'+esc(t)+'</code>'}
 function mtex(s){return s.split(/\$([^$]+)\$/).map(function(x,i){return i%2?'<span class="m">'+tex('{'+x+'}')+'</span>':mix(x)}).join('')}
 function ext(url,label,extra){return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+label+'<span class="sr"> (opens in a new tab)</span></a>'+(extra||'')}
 function nf(n){return Number(n).toLocaleString("en-US")}
@@ -5550,10 +5557,17 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
   function sync(){h.classList.toggle("lock",!!(d.firstElementChild||o.firstElementChild))}
   if(window.MutationObserver){var mo=new MutationObserver(sync);mo.observe(d,{childList:true});mo.observe(o,{childList:true})}})();
 function boot(){loadState();render();booted=true;paintAcct();gcStart();if(fbOn()&&lsGet(AUTHKEY)==="1")fbLoad().catch(function(){});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitMath()})}
-/* The page starts as soon as it can. If KaTeX is not here yet it waits a moment for it (so formulas don't flash
+/* The page starts as soon as it can. On Study, if KaTeX is not here yet, it waits a moment for it (so formulas don't flash
    as plain text on a good connection), then starts anyway and redraws the maths when KaTeX arrives. */
 var bootGo=false,bootT=0;
-function startBoot(){if(bootGo)return;bootGo=true;clearTimeout(bootT);boot()}
+function startBoot(){if(bootGo)return;bootGo=true;clearTimeout(bootT);
+  /* someone already reading the Home that came with the page keeps their place */
+  var y=window.scrollY,tap=window.__tap;if(y>0&&document.getElementById("pre")&&parse().r==="home")saveY();
+  boot();window.__up=true;
+  /* the button tapped before the start: press the same one on the finished page */
+  if(tap){window.__tap=null;var q='button[data-act="'+cssq(tap.getAttribute("data-act"))+'"]';["data-v","data-k"].forEach(function(a){var v=tap.getAttribute(a);if(v!=null)q+="["+a+'="'+cssq(v)+'"]'});var b=$(q);if(b)b.click()}
+  /* fetch the maths library quietly for later pages, so formulas are ready when Study is opened */
+  if(!slowLine())setTimeout(kxNeed,4000)}
 /* KaTeX arriving later swaps the plain-text maths in place, so nothing a student is typing is redrawn */
 function kxSwap(){$$(".rawtex").forEach(function(c){var w=document.createElement("span");w.innerHTML=tex(c.textContent,c.getAttribute("data-d")==="1");if(w.firstChild)c.replaceWith(w.firstChild)});fitMath()}
 function kxReady(){if(KX||!window.katex)return;var c=document.getElementById("kxcss");if(c&&!c.hasAttribute("data-ok"))return;KX=true;if(booted)kxSwap();else if(bootT)startBoot()}
@@ -5561,17 +5575,20 @@ var KXFAIL=false;
 /* v23: the maths library and the web fonts are added here, after the page itself has arrived */
 function addHead(tag,id,url,sri){var el=document.createElement(tag);el.id=id;if(tag==="link"){el.rel="stylesheet";el.href=url}else{el.async=true;el.src=url}
   if(sri){el.integrity=sri;el.crossOrigin="anonymous"}document.head.appendChild(el);return el}
-(function(){
+addHead("link","fontcss","https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=BIZ+UDPGothic:wght@400;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Sans:ital,wght@0,400;0,600;1,400&display=swap").addEventListener("load",function(){if(booted)fitMath()});
+/* v28: the maths library is fetched the first time a formula is drawn, not on every page */
+function kxNeed(){
+  if(KXASK||window.__PRE)return;KXASK=true;
   function fail(){KXFAIL=true;if(!booted&&bootT)startBoot()}
-  var f=addHead("link","fontcss","https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=BIZ+UDPGothic:wght@400;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Sans:ital,wght@0,400;0,600;1,400&display=swap");
   var c=addHead("link","kxcss","https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css","sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV"),j=addHead("script","kxjs","https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js","sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8");
   c.addEventListener("load",function(){c.setAttribute("data-ok","");kxReady()});c.addEventListener("error",fail);
   j.addEventListener("load",kxReady);j.addEventListener("error",fail);
-  f.addEventListener("load",function(){if(booted)fitMath()})})();
+}
 /* on a slow or data-saving connection the page is drawn at once and the maths is tidied when its library arrives */
 function slowLine(){var n=navigator.connection;return !!(n&&(n.saveData||/(^|-)2g$|^3g$/.test(n.effectiveType||"")))}
-function ready(){if(KX||KXFAIL)startBoot();else bootT=setTimeout(startBoot,slowLine()?0:700)}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
+function ready(){if(parse().r!=="study"){startBoot();return}kxNeed();if(KX||KXFAIL)startBoot();else bootT=setTimeout(startBoot,slowLine()?0:700)}
+if(window.__PRE)window.__PRE(home); /* the build asks for Home's HTML and stops here */
+else if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
 })();
 /* v25: sw.js keeps a copy of the page so it still opens with no connection (network first, real address only) */
 if("serviceWorker" in navigator&&/(^|\.)wanderingeric\.org$/.test(location.hostname)&&!navigator.webdriver)

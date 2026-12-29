@@ -3,6 +3,8 @@
 // Runs in GitHub Actions (see .github/workflows/pages.yml) and locally with: node scripts/build.mjs
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
+import vm from "node:vm";
 import YAML from "yaml";
 
 const root = process.cwd();
@@ -11,7 +13,7 @@ const postsDir = path.join(root, "posts");
 
 await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out, "posts"), { recursive: true });
-await cp(path.join(root, "index.html"), path.join(out, "index.html"));
+await splitPage();
 await cp(path.join(root, "count.js"), path.join(out, "count.js")); // the visit counter's script (GoatCounter)
 // files that must sit beside index.html: icons, the link preview picture, the error page (v23)
 for (const f of ["sw.js", "404.html", "robots.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-v1.png"]) {
@@ -91,3 +93,40 @@ posts.sort((a, b) => (b.when || "").localeCompare(a.when || "") || a.slug.locale
 posts.forEach((p) => { p.when = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(p.when) ? p.when.slice(0, 16) : p.date ? p.date + "T09:00" : ""; });
 await writeFile(path.join(out, "posts", "index.json"), JSON.stringify({ generated: new Date().toISOString(), posts }, null, 1));
 console.log(`${posts.length} post${posts.length === 1 ? "" : "s"} listed in dist/posts/index.json`);
+
+/* v28: index.html stays the one file to edit. What is published is split in two so phones show Home quickly:
+   dist/index.html (the styles and a ready-made Home) and dist/app.js (all the code and data).
+   Anything unexpected stops the build, which leaves the site that is already live untouched. */
+async function splitPage() {
+  const src = await readFile(path.join(root, "index.html"), "utf8");
+  const at = src.indexOf('<div id="toast"');
+  const blocks = [...src.slice(at).matchAll(/<script>\n([\s\S]*?)<\/script>\n/g)];
+  if (at < 0 || blocks.length !== 2) throw new Error(`index.html: expected 2 script blocks after #toast, found ${blocks.length}`);
+  const js = blocks.map((b) => b[1]).join("\n");
+  const home = homeHTML(js);
+  if (!/<h1>/.test(home) || !/class="omap"/.test(home) || !/class="ohome"/.test(home) || home.length < 10000) throw new Error("Home could not be drawn during the build");
+  const main = '<main id="main" tabindex="-1">';
+  if (src.split(main).length !== 2) throw new Error("index.html: <main> not found");
+  const v = createHash("sha256").update(js).digest("hex").slice(0, 10);
+  // the name stays app.js, so a page kept from an earlier version still finds its script; ?v= gets past old copies.
+  // If it fails to arrive, try once more, then say so.
+  const tag = `<script>function appFail(){var d=document;if(window.__again){d.documentElement.className="wait";var p=d.querySelector("#main .loading");if(p)p.textContent="The guide could not finish loading. Check your connection, then reload the page.";return}window.__again=1;setTimeout(function(){var s=d.createElement("script");s.src="app.js?v=${v}&again";s.onerror=appFail;d.body.appendChild(s)},1500)}</script>\n<script defer src="app.js?v=${v}" onerror="appFail()"></script>\n`;
+  let page = src.slice(0, at) + src.slice(at).replace(blocks[0][0], () => tag).replace(blocks[1][0], () => "");
+  page = page.replace(main, () => main + '<div id="pre">' + home + "</div>");
+  await writeFile(path.join(out, "app.js"), js);
+  await writeFile(path.join(out, "index.html"), page);
+  console.log(`index.html ${Math.round(page.length / 1024)} KB, app.js ${Math.round(js.length / 1024)} KB`);
+}
+// Runs the site's own code against a pretend browser, only to get the HTML of Home as a new visitor on a phone sees it
+function homeHTML(js) {
+  const any = new Proxy(function () {}, {
+    get: (t, k) => (k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? [][Symbol.iterator] : k === "length" ? 0 : k === "then" ? undefined : any),
+    set: () => true, has: () => true, apply: () => any, construct: () => any,
+  });
+  let home = "";
+  const win = { innerWidth: 390, addEventListener() {}, __PRE: (f) => { home = f(); }, location: { hash: "", hostname: "", href: "" } };
+  const ctx = { window: win, document: any, navigator: { userAgent: "" }, location: win.location, history: {}, setTimeout() {}, clearTimeout() {}, fetch: () => new Promise(() => {}), console };
+  vm.runInNewContext(js, ctx, { filename: "app.js" });
+  // the exam date depends on the day, so it keeps its space but stays hidden until the visitor's browser fills it in
+  return home.replace('<p class="hdate">', '<p class="hdate" style="visibility:hidden">');
+}

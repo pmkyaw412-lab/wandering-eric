@@ -35,6 +35,7 @@ try:
                 print(f"::error title={label} stopped ({os.environ.get('TEST_BROWSER', 'chromium')})::{tail}", flush=True)
     for d in DEVICES:
         step("pages on " + d, [os.path.join(HERE, "sweep.py"), d, OUT])
+    step("first seconds", [os.path.join(HERE, "starttest.py")])
     step("sign-in and sync", [os.path.join(HERE, "synctest.py")])
     print("\nAll checks passed." if not failed else "\nFailed: " + ", ".join(failed))
     sys.exit(1 if failed else 0)
