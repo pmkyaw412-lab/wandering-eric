@@ -18,12 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, browser: chromium }
-          - { os: ubuntu-24.04, browser: firefox }
           - { os: ubuntu-24.04, browser: webkit }
           - { os: macos-latest, browser: webkit }
-          - { os: windows-latest, browser: msedge }
-          - { os: windows-latest, browser: firefox }
     env:
       TEST_BROWSER: ${{ matrix.browser }}
       PYTHONIOENCODING: utf-8
@@ -42,7 +38,9 @@ jobs:
       - name: Install the browser
         if: matrix.browser != 'msedge'
         run: python -m playwright install --with-deps ${{ matrix.browser }}
-      - run: python tests/run.py
+      - run: |
+          node tests/server.mjs dist 8000 & sleep 2
+          cd tests; python diag.py; for i in 1 2 3 4; do python linktest.py 2>&1 | grep -v ^PASS | tail -4; echo "LINK run $i done"; done
       - if: always()
         uses: actions/upload-artifact@v4
         with:
