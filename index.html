@@ -1425,14 +1425,16 @@ body.blog #main .phead h1{font-family:var(--f);letter-spacing:-.034em;line-heigh
 :is(.band,.adminbar,.fpanel,.sside,.pager,.syncnote,.tk-stub,.note,.result,.dkhow) .chip:not([aria-pressed=true]):not([aria-current=page]):hover{background:#fff}
 }
 /* ---------- about me, class fees ---------- */
-.about{display:flex;gap:40px;align-items:flex-start;padding:26px 0 40px;max-width:960px}
+.about{padding:14px 0 40px}
 .abwrap{padding-top:8px;padding-bottom:60px}
-.abph{flex:none;order:2;width:220px;height:auto;margin-left:auto}
-.abtx{max-width:34em;color:var(--ink)}
-body.blog #main .abtx :is(h1,h2,h3,p){color:var(--ink)}
-body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
-.abtx h1,.abtx h2{margin-bottom:16px}
+.abhi{position:relative;overflow:hidden;display:flex;align-items:center;min-height:148px;margin-bottom:34px;padding:16px 210px 16px 36px;border-radius:24px;background:var(--desk)}
+.abhi img{position:absolute;right:56px;top:11px;width:126px;height:auto}
+.abtx{color:var(--ink)}
+body.blog #main .about :is(h1,h2,h3,p){color:var(--ink)}
+body.blog #main .abhi :is(h1,h2){font-family:var(--f);letter-spacing:-.026em;font-size:34px;line-height:1.12;margin:0}
+body.blog #main .abhi p{text-wrap:balance;margin:6px 0 0;font-size:16px;line-height:1.45}
 .abtx h3{margin:28px 0 8px}
+@media (min-width:820px){.abtx{display:grid;grid-template-columns:1.35fr 1fr;gap:72px;align-items:start}.abtx>div>:first-child{margin-top:0}}
 .abtx .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .cfee{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--rule)}
 .cfee li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--rule)}
@@ -1444,7 +1446,7 @@ body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
 .cls .dl{margin-bottom:22px}
 .cls .ticket{margin-top:44px}
 .abwrap .about{padding-bottom:0}
-@media (max-width:640px){.about{flex-direction:column;gap:22px;padding-top:18px}.abph{order:0;width:120px;margin:0}}
+@media (max-width:640px){.about{padding-top:4px}.abhi{min-height:116px;margin-bottom:22px;padding:14px 122px 14px 18px;border-radius:20px}.abhi img{right:16px;top:9px;width:98px}body.blog #main .abhi :is(h1,h2){font-size:24px}body.blog #main .abhi p{font-size:14.5px}}
 /* English under a Japanese word (v29) */
 .pen{display:block;font-size:14px;font-weight:400;color:var(--lead)}
 /* ---------- Study: subject, search and one Filters button ---------- */
@@ -4438,13 +4440,15 @@ function pDateL(d){if(!d)return "";var x=dd(String(d).slice(0,10));return isNaN(
 /* About me: shown on the Blog page and at #/blog/about. photo is a cut-out picture in media/ (v34: the chibi he chose). */
 var ABOUT={photo:"media/chibi-eric.webp"};
 function aboutMe(own){var H=own?"h1":"h2";
-  return '<section class="about" id="about" aria-labelledby="abh">'+(ABOUT.photo?'<img class="abph" src="'+esc(ABOUT.photo)+'" alt="Cartoon of Eric waving" width="440" height="747" decoding="async">':'')+
-    '<div class="abtx"><'+H+' id="abh">About me</'+H+'>'+
-    '<p>Hi, I\'m Eric. I\'m from Myanmar and I live in Osaka.</p>'+
+  /* v34: the h2 or h1 is the greeting in the banner; "About me" stays the page title and the label for screen readers */
+  return '<section class="about" id="about" aria-label="About me">'+
+    '<div class="abhi"><div><'+H+' id="abh">Hi, I\'m Eric.</'+H+'><p>I\'m from Myanmar and I live in Osaka.</p></div>'+
+    (ABOUT.photo?'<img src="'+esc(ABOUT.photo)+'" alt="Cartoon of Eric waving" width="440" height="747" decoding="async">':'')+'</div>'+
+    '<div class="abtx"><div>'+
     '<p>I came to university here by a less common road. I studied at a technical college in Nagano, <span lang="ja">長野高専</span>, then moved into the third year of engineering at Osaka University. I received the MEXT scholarship in 2020.</p>'+
-    '<p>Now I teach EJU maths in Burmese. I made this site because schools, scholarships and formulas were all in different places, and I wanted students to find them in one.</p>'+
-    '<h3>Contact me</h3><p>The easiest way is a message on my Facebook page. You can ask me about the EJU, my classes or this site.</p>'+
-    '<div class="acts">'+fbBtn("Message me on Facebook")+'<a class="btn ghost" href="#/class">See my classes</a></div></div></section>';
+    '<p>Now I teach EJU maths in Burmese. I made this site because schools, scholarships and formulas were all in different places, and I wanted students to find them in one.</p></div>'+
+    '<div><h3>Contact me</h3><p>The easiest way is a message on my Facebook page. You can ask me about the EJU, my classes or this site.</p>'+
+    '<div class="acts">'+fbBtn("Message me on Facebook")+'<a class="btn ghost" href="#/class">See my classes</a></div></div></div></section>';
 }
 function blogPage(){
   if(R.sub==="about")return '<div class="wrap abwrap">'+aboutMe(true)+'</div>';
