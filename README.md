@@ -105,3 +105,10 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 ## v26
 
 - Find your fit: a long choice wraps inside a narrow phone instead of pushing the page wider (found by the Linux Chromium test at 320 px).
+
+## v28
+
+- About me with contact (`aboutMe()`): at the top of the Blog page and on its own at `#/blog/about`. `ABOUT.photo` is empty; set it to a file in `media/` to show a picture. The search finds it under "contact".
+- Classes: the 2027 classes, what is in them and the fees are in `CLASS.groups`. Change fees there. The sample class stays in Google Classroom.
+- Home says in one line what the EJU is. The map on phones is smaller.
+- On phones the bottom bar moves away while scrolling down and comes back on scrolling up (`nobar`).
