@@ -16,7 +16,7 @@ await mkdir(path.join(out, "posts"), { recursive: true });
 await splitPage();
 await cp(path.join(root, "count.js"), path.join(out, "count.js")); // the visit counter's script (GoatCounter)
 // files that must sit beside index.html: icons, the link preview picture, the error page (v23)
-for (const f of ["sw.js", "404.html", "robots.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-v1.png", "og-v2.png", "og-v3.png"]) {
+for (const f of ["sw.js", "404.html", "robots.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-v1.png", "og-v2.png", "og-v3.png", "og-v4.png"]) {
   try { await cp(path.join(root, f), path.join(out, f)); } catch {}
 }
 for (const dir of ["media"]) {
