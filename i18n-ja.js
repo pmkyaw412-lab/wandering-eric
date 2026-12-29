@@ -1,4 +1,4 @@
-/* The site in Japanese (v29). Loaded only when a visitor chooses 日本語; see "the site in another language" in index.html.
+/* The site in Japanese (v32). Loaded only when a visitor chooses 日本語; see "the site in another language" in index.html.
    t: English -> Japanese. In the English, # is any number, @ any date, {0} {1} are links or bold words inside the sentence.
    In the Japanese they are filled in the same order; <#2> or <@1> picks one by its place. If the English text on the site
    changes, change its line here too, otherwise that sentence shows in English.
@@ -1360,5 +1360,28 @@ t:{
 "Kyushu":"九州",
 "# universities":"#校",
 "Explorers":"動かせる図",
-"小論文 (short essay) shapes and a time plan":"小論文の型と時間配分"
+"小論文 (short essay) shapes and a time plan":"小論文の型と時間配分",
+"Every one I could confirm you can apply for. Each name opens its official page.":"ミャンマーの学生が応募できると確認できた奨学金をすべて載せています。名前を押すと公式ページが開きます。",
+"The Schools page lists every national, public and private university that I could confirm is taking students for @, plus graduate-only universities and one foreign university campus. Universities that teach only by correspondence, and those that have stopped taking new students, are left out. Each entry links to its official site, and most also to its record on NIC-Japan, the government's register of recognised institutions.":"「大学を探す」のページには、@に学生を受け入れることを確認できた国立、公立、私立のすべての大学と、大学院大学、外国大学日本校1校を載せています。通信教育だけの大学と、学生の募集を停止した大学は載せていません。どの学校にも公式サイトへのリンクがあり、ほとんどの学校には、国が認めた教育機関の公的な登録簿であるNIC-Japanのページへのリンクもあります。",
+"To know how many people use the site, it counts page visits with GoatCounter, a small service with servers in Europe. The count uses no cookies and stores nothing in your browser. It records which page was opened, the site you came from, your country, your language, your screen width, and your kind of device and browser. It does not keep your IP address, and it does not record your name, your email or anything you type or save here. Only I can see the totals. There are no advertising trackers.":"利用者の数を知るために、ヨーロッパにサーバーがある小さなサービスGoatCounterでページの訪問数を数えています。Cookieは使わず、ブラウザにも何も保存しません。記録するのは、開いたページ、直前に見ていたサイト、国、言語、画面の幅、端末とブラウザの種類です。IPアドレスは保存しません。名前、メールアドレス、ここで入力や保存した内容も記録しません。合計を見られるのは私だけです。広告のための追跡はありません。",
+"Signing in is optional. It exists so the same saved items appear on your phone and your laptop. When you sign in, Google tells this site your name, email address and profile photo; Firebase Authentication, a Google service, keeps them so you stay signed in. Everything you save or tick on this site (your universities and scholarships, formula progress, starred words, ticks, and your answers in the JASSO checker and Find your fit) is kept in one record in Firebase, in a data centre in Tokyo, as well as in this browser. Only you can read or change it on this site. I run the site, so I can see records in the Firebase console. I do not share them or use them for anything else. Your record stays until you delete it.":"ログインは任意です。スマートフォンとパソコンで同じ保存内容を使えるようにするための機能です。ログインすると、Googleからこのサイトに名前、メールアドレス、プロフィール写真が伝わります。これらは、ログイン状態を保つために、GoogleのサービスであるFirebase Authenticationが保管します。このサイトで保存やチェックをした内容（大学、奨学金、公式の記録、星をつけた言葉、チェック、JASSOの基準チェックと「自分に合う大学を探す」の回答）は、このブラウザのほかに、東京のデータセンターにあるFirebaseに1つの記録として保存されます。このサイトでその記録を見たり変更したりできるのは本人だけです。私はサイトの運営者なので、Firebaseの管理画面で記録を見ることができます。記録を他の人に渡したり、ほかの目的に使ったりすることはありません。記録は、本人が削除するまで残ります。",
+"For starting out, or going back over the basics. I begin with what the EJU asks and Grade # maths, and work up to EJU questions. I explain how to think about a question, not only how to solve it.":"これから始める人、基礎を復習したい人のためのクラスです。EJUの出題内容と10年生の数学から始めて、EJUの問題まで進みます。解き方だけでなく、問題の考え方も説明します。",
+"For the last stretch before the exam. I go through real EJU questions, and show how to find the way into each one.":"試験直前の仕上げのクラスです。実際のEJUの問題を解きながら、それぞれの問題の糸口の見つけ方を学びます。",
+"Write to me on {0}. If you cannot sign in any more and want your record deleted, tell me the email address of the account. I live in Japan and run this site by myself.":"{0}でメッセージを送ってください。ログインできなくなり、記録を削除したい場合は、アカウントのメールアドレスを伝えてください。私は日本に住み、一人でこのサイトを運営しています。",
+"I'm Eric, and I teach EJU maths in Osaka. I check the exam dates against JASSO's own pages, last on @, the university list on @ and the scholarships on @. Always confirm with each university's 募集要項 (admissions guidelines) before you apply.":"大阪でEJU数学を教えているEricです。試験の日程はJASSOの公式ページで確認しています（最終確認：@）。大学の一覧は@、奨学金は@に確認しました。出願の前に、必ず各大学の募集要項を確認してください。",
+"My EJU maths classes":"EJU数学の授業",
+"“Apply from abroad”":"「海外から出願」",
+"Search formulas":"公式を検索",
+"Every formula for EJU maths, physics and chemistry.":"EJUの数学、物理、化学の公式をすべてまとめました。",
+"Names and notes in":"名前と説明の言語",
+"Diagrams you can move":"動かせる図",
+"See where you can apply from abroad":"海外から出願できる大学を見る",
+"Not on this list":"このリストにない学校",
+"My notes on EJU maths, choosing a university and life in Japan. Mostly in Burmese, sometimes in English or Japanese.":"EJU数学、大学選び、日本での生活について書いています。多くはビルマ語で、英語や日本語の記事もあります。",
+"My posts on EJU maths, universities and life in Japan":"EJU数学、大学、日本での生活についての記事",
+"I'm Eric. Who I am, and how to message me on Facebook":"Ericです。自己紹介と、Facebookでのメッセージの送り方",
+"Admission from abroad is for its science and engineering side only.":"海外からの出願は、理工学系だけが対象です。",
+"Maths{0} #":"数学{0}#",
+", Course":" コース",
+"@ {0}":"@{0}"
 }};

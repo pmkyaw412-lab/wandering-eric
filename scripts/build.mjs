@@ -3,6 +3,8 @@
 // Runs in GitHub Actions (see .github/workflows/pages.yml) and locally with: node scripts/build.mjs
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
+import vm from "node:vm";
 import YAML from "yaml";
 
 const root = process.cwd();
@@ -11,7 +13,7 @@ const postsDir = path.join(root, "posts");
 
 await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out, "posts"), { recursive: true });
-await cp(path.join(root, "index.html"), path.join(out, "index.html"));
+await splitPage();
 await cp(path.join(root, "count.js"), path.join(out, "count.js")); // the visit counter's script (GoatCounter)
 // files that must sit beside index.html: icons, the link preview picture, the error page (v23)
 for (const f of ["i18n-ja.js", "sw.js", "404.html", "robots.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-v1.png"]) {
@@ -91,3 +93,75 @@ posts.sort((a, b) => (b.when || "").localeCompare(a.when || "") || a.slug.locale
 posts.forEach((p) => { p.when = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(p.when) ? p.when.slice(0, 16) : p.date ? p.date + "T09:00" : ""; });
 await writeFile(path.join(out, "posts", "index.json"), JSON.stringify({ generated: new Date().toISOString(), posts }, null, 1));
 console.log(`${posts.length} post${posts.length === 1 ? "" : "s"} listed in dist/posts/index.json`);
+
+/* v28: index.html stays the one file to edit. What is published is split so phones show the first screen quickly:
+   dist/index.html (the styles and a ready-made Home), one such file for each page in PAGES (so /schools is a real
+   address with its own title and description), and dist/app.js (all the code and data).
+   Anything unexpected stops the build, which leaves the site that is already live untouched. */
+async function splitPage() {
+  const SITE = "https://wanderingeric.org";
+  // text: false leaves the page to app.js (Study is thousands of formulas; the blog is fetched)
+  const PAGES = {
+    schools: { d: "Search 750+ universities in Japan by place, subject and ranking, and see which ones let you apply from abroad. Links go to each official site." },
+    study: { text: false, d: "EJU maths, physics and chemistry formulas with diagrams, flashcards and quizzes, plus past papers, answer sheet practice and exam words. Free." },
+    scholarships: { d: "100+ scholarships that students from Myanmar can apply for in Japan, with amounts, rules and official links, and a JASSO checker." },
+    class: { d: "EJU maths classes in Burmese with Eric in Osaka: what each class covers and what it costs." },
+    faq: { d: "Short, checked answers to what students from Myanmar ask about the EJU and applying to universities in Japan." },
+    steps: { d: "The whole route from the EJU to an acceptance letter from a Japanese university, in seven steps." },
+    blog: { text: false, d: "About Eric, who made Wandering Eric and teaches EJU maths in Osaka, and how to contact him." },
+    privacy: { d: "What Wandering Eric keeps, where it is kept, and how to delete it." },
+  };
+  const src = (await readFile(path.join(root, "index.html"), "utf8")).replace(/\r\n/g, "\n");
+  const at = src.indexOf('<div id="toast"');
+  const blocks = [...src.slice(at).matchAll(/<script>\n([\s\S]*?)<\/script>\n/g)];
+  if (at < 0 || blocks.length !== 2) throw new Error(`index.html: expected 2 script blocks after #toast, found ${blocks.length}`);
+  const js = blocks.map((b) => b[1]).join("\n");
+  const { draw, titles } = pretendBrowser(js);
+  const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error("index.html: expected exactly one " + a.slice(0, 80)); return s.replace(a, () => b); };
+  const v = createHash("sha256").update(js).digest("hex").slice(0, 10);
+  // the name stays app.js, so a page kept from an earlier version still finds its script; ?v= gets past old copies.
+  // If it fails to arrive, try once more, then say so.
+  const tag = (dir) => `<script>function appFail(){var d=document;if(window.__again){d.documentElement.className="wait";var p=d.querySelector("#main .loading");if(p)p.textContent="The guide could not finish loading. Check your connection, then reload the page.";return}window.__again=1;setTimeout(function(){var s=d.createElement("script");s.src="${dir}app.js?v=${v}&again";s.onerror=appFail;d.body.appendChild(s)},1500)}</script>\n<script defer src="${dir}app.js?v=${v}" onerror="appFail()"></script>\n`;
+  const bare = once(once(src, blocks[0][0], "@@APP@@"), blocks[1][0], "");
+  const main = '<main id="main" tabindex="-1">';
+  const page = (dir, html) => once(once(bare, "@@APP@@", tag(dir)), main, main + '<div id="pre">' + html + "</div>");
+
+  const home = draw("home");
+  if (!/<h1>/.test(home) || !/class="omap"/.test(home) || !/class="ohome"/.test(home) || home.length < 10000) throw new Error("Home could not be drawn during the build");
+  await writeFile(path.join(out, "app.js"), js);
+  await writeFile(path.join(out, "index.html"), page("", home));
+
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  for (const [r, o] of Object.entries(PAGES)) {
+    const html = o.text === false ? "" : draw(r);
+    if (o.text !== false && !/<h1>/.test(html)) throw new Error(`The page ${r} could not be drawn during the build`);
+    let p = once(page("/", html), '<html lang="en">', `<html lang="en" data-at="${r}">`);
+    p = p.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(titles[r])}</title>`);
+    p = once(p, `<link rel="canonical" href="${SITE}/">`, `<link rel="canonical" href="${SITE}/${r}">`);
+    p = once(p, `<meta property="og:url" content="${SITE}/">`, `<meta property="og:url" content="${SITE}/${r}">`);
+    for (const [k, val] of [['name="description"', o.d], ['property="og:title"', titles[r]], ['property="og:description"', o.d], ['name="twitter:title"', titles[r]], ['name="twitter:description"', o.d]]) {
+      const rx = new RegExp(`<meta ${k} content="[^"]*">`);
+      if (!rx.test(p)) throw new Error("index.html: no meta " + k);
+      p = p.replace(rx, () => `<meta ${k} content="${esc(val)}">`);
+    }
+    for (const f of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) p = once(p, `href="${f}"`, `href="/${f}"`);
+    await writeFile(path.join(out, r + ".html"), p);
+  }
+  await writeFile(path.join(out, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    ["", ...Object.keys(PAGES)].map((r) => `<url><loc>${SITE}/${r}</loc></url>\n`).join("") + "</urlset>\n");
+  console.log(`Home ${Math.round(home.length / 1024)} KB, app.js ${Math.round(js.length / 1024)} KB, ${Object.keys(PAGES).length} more pages`);
+}
+// Runs the site's own code against a pretend browser, only to get each page's HTML as a new visitor on a phone sees it
+function pretendBrowser(js) {
+  const any = new Proxy(function () {}, {
+    get: (t, k) => (k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? [][Symbol.iterator] : k === "length" ? 0 : k === "then" ? undefined : any),
+    set: () => true, has: () => true, apply: () => any, construct: () => any,
+  });
+  let pages, titles;
+  const win = { innerWidth: 390, addEventListener() {}, __PRE: (f, t) => { pages = f; titles = t; }, location: { hash: "", hostname: "", href: "" } };
+  const ctx = { window: win, document: any, navigator: { userAgent: "" }, location: win.location, history: {}, setTimeout() {}, clearTimeout() {}, fetch: () => new Promise(() => {}), console };
+  vm.runInNewContext(js, ctx, { filename: "app.js" });
+  if (!pages) throw new Error("app.js did not reach its start");
+  // the exam date depends on the day, so it keeps its space but stays hidden until the visitor's browser fills it in
+  return { titles, draw: (r) => pages(r).replace('<p class="hdate">', '<p class="hdate" style="visibility:hidden">') };
+}
