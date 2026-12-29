@@ -1433,6 +1433,39 @@ body.blog #main .abtx :is(h1,h2){font-family:var(--f);letter-spacing:-.026em}
 @media (max-width:640px){.about{flex-direction:column;gap:22px;padding-top:18px}.abph{width:132px;height:132px;border-radius:20px}}
 /* English under a Japanese word (v29) */
 .pen{display:block;font-size:14px;font-weight:400;color:var(--lead)}
+/* ---------- Study: subject, search and one Filters button ---------- */
+.sthead{padding-top:40px;padding-bottom:0}
+.stwrap .sub{margin:14px 0 22px}
+.ftool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:12px 0 0}
+.ftool.withm{grid-template-columns:minmax(0,1fr) auto auto}
+.ftool .fbtn{min-height:48px}
+.ftool .fbtn .n{font-weight:500}
+.ftool .fbtn.ghost[aria-expanded=true]{background:var(--hl)}
+.fmodes button{white-space:nowrap}
+#ffpanel{margin:12px 0 0}
+#ffpanel:not([hidden]){display:grid;gap:18px}
+#ffpanel .ffgrid{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end}
+#ffpanel .ffgrid .field{flex:1 1 260px;max-width:420px}
+#ffpanel .seg{background:#fff}
+#ffpanel .sprog{margin:0}#ffpanel .src{margin:0}
+#fact .achips{margin:12px 0 0}
+.stwrap #fout>.card:first-child{margin-top:16px!important}
+.stwrap #fout>.fgroup:first-child{margin-top:24px}
+@media (max-width:600px){
+  .sthead{padding-top:20px}
+  .stwrap .sub{margin:2px 0 14px}
+  .fsubs{display:grid;grid-template-columns:auto auto auto auto;gap:6px}
+  .fsubs .chip{padding:0 4px;justify-content:center;font-size:14px}
+  .fsubs .n,.fsubs .wide{display:none}
+  .ftool,.ftool.withm{grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+  .ftool .fbtn{padding:0 18px}
+  .ftool .fmodes{grid-column:1/-1;display:flex}
+  .fmodes button{flex:1 1 auto;padding:0 8px}
+  #ffpanel .ffgrid .field{flex-basis:100%}
+  #ffpanel .togs{gap:2px 24px}
+  .stwrap #fout>.fgroup:first-child{margin-top:20px}
+}
+@media print{.ftool,#ffpanel,#fact{display:none!important}}
 </style>
 </head>
 <body>
@@ -3278,10 +3311,10 @@ function fFiltered(){
   });
 }
 function study(){
-  var t=["terms","eju","apply"].indexOf(R.sub)>=0?R.sub:"formulas", nd=Object.keys(DG).length;
+  var t=["terms","eju","apply"].indexOf(R.sub)>=0?R.sub:"formulas";
   var tabs=[["","Formulas","formulas"],["eju","EJU<span class=\"wide\"> practice</span>","eju"],["apply","Application","apply"],["terms","Words","terms"]];
-  return head("Study","Every formula for EJU maths, physics and chemistry, "+nd+" with a diagram and "+XORDER.length+" you can move yourself. Then practise the answer sheet and past papers, and get your documents, statement, interview and essay ready.")+
-  '<div class="wrap"><nav class="sub" aria-label="Study sections">'+tabs.map(function(x){return sublink("#/study"+(x[0]?"/"+x[0]:""),x[1],t===x[2])}).join("")+'</nav>'+
+  return head("Study","Every formula for EJU maths, physics and chemistry.").replace("wrap phead","wrap phead sthead")+
+  '<div class="wrap stwrap"><nav class="sub" aria-label="Study sections">'+tabs.map(function(x){return sublink("#/study"+(x[0]?"/"+x[0]:""),x[1],t===x[2])}).join("")+'</nav>'+
   (t==="formulas"?formulas():t==="terms"?terms():t==="eju"?ejuTools():appTools())+'</div>';
 }
 function formulas(){
@@ -3291,20 +3324,30 @@ function formulas(){
   var all=subjList(U.fg), nl=all.filter(learned).length, nw=all.filter(weak).length;
   var modes=[["list","List"],["cards","Flashcards"],["quiz","Quiz"],["review","Review"+(nw?" ("+nw+")":"")]];
   var xps=subjExplorers();
-  var h='<div class="chips scrollx" role="group" aria-label="Subject">'+SUBJ.map(function(s){return '<button class="chip" data-act="fsub" data-v="'+s[0]+'" aria-pressed="'+(U.fg===s[0])+'">'+s[1]+' <span class="n">'+FM.filter(function(f){return inSubj(f,s[0])}).length+'</span></button>'}).join("")+'</div>'+
-    '<div class="ctrl"><div class="field"><label for="fq">Search</label><div class="searchbox">'+ICON.search+'<input class="inp" id="fq" data-in="fq" type="search" placeholder="e.g. cosine rule, 余弦定理" value="'+esc(U.fq)+'"></div></div>'+
-    '<div class="field"><label for="ft">Topic</label><select class="inp" id="ft" data-in="ftopic"><option value="">All topics</option>'+
-      groups.map(function(gr){return '<optgroup label="'+esc(gr[0])+'">'+gr[1].map(function(t){var k=g+t.id;return '<option value="'+k+'"'+(U.ftopic===k?' selected':'')+'>'+(isM?t.id+". ":"")+esc(ja()?t.jp:t.en)+'</option>'}).join("")+'</optgroup>'}).join("")+'</select></div>'+
-    '<div class="field mode"><span class="lbl">View</span><div class="chips" role="group" aria-label="View">'+modes.map(function(m){return '<button class="chip" data-act="fmode" data-v="'+m[0]+'" aria-pressed="'+(U.fmode===m[0])+'">'+m[1]+'</button>'}).join("")+'</div></div></div>'+
-    '<div class="fbar"><label class="toggle"><input type="checkbox" data-in="fess"'+(S.fess?' checked':'')+'><span class="tr"></span>Core formulas only</label>'+
-      '<label class="toggle"><input type="checkbox" data-in="fdiag"'+(S.fdiag!==false?' checked':'')+'><span class="tr"></span>Diagrams</label>'+
-      '<div class="seg" role="group" aria-label="Language for names and notes"><button data-act="flang" data-v="en" aria-pressed="'+(!ja())+'">English</button><button data-act="flang" data-v="ja" aria-pressed="'+ja()+'" lang="ja">日本語</button></div>'+
-      (U.fmode==="list"?'<button class="linkbtn noprint" data-act="print">Print this list</button>':'')+'</div>'+
-    '<div class="sprog" aria-live="polite"><span class="meter" aria-hidden="true"><i style="width:'+(all.length?Math.round(nl/all.length*100):0)+'%"></i></span><span><b>'+nl+' of '+all.length+'</b> learned'+(nw?', '+nw+' to review':'')+'</span>'+(nl||nw?'<button class="linkbtn" data-act="freset">Reset progress</button>':'')+'</div>'+
-    '<p class="src" style="margin-top:4px">'+(U.fg==="m1"?"Course 1 covers syllabus items 1 to 7 (数学Iと数学A).":U.fg==="m2"?"Course 2 covers all 20 syllabus items, 1 to 7 included.":"Standard high-school "+(U.fg==="p"?"physics":"chemistry")+" formulas, grouped by area.")+' A formula counts as learned after two right answers in a row. '+ext(isM?SRC.mathsyl:SRC.syllabus,"Official syllabus")+'</p>'+
-    (U.fmode==="list"&&xps.length?'<div class="xstrip noprint" role="group" aria-label="Explorers"><span class="lbl">Try it yourself</span>'+xps.map(function(q){var x=XP[q[0]];return '<button class="chip" data-act="xpgo" data-v="'+q[1]+'" data-x="'+q[0]+'"'+(ja()?' lang="ja"':'')+'>'+esc(ja()?x.nm[1]:x.nm[0])+'</button>'}).join("")+'</div>':'');
+  var MODES_OUT=false;
+  var open=!!U.fpanel, nact=fActive().length;
+  var modeSeg='<div class="seg fmodes" role="group" aria-label="View">'+modes.filter(function(m){return m[0]!=="review"||nw||U.fmode==="review"}).map(function(m){return '<button data-act="fmode" data-v="'+m[0]+'" aria-pressed="'+(U.fmode===m[0])+'">'+m[1]+'</button>'}).join("")+'</div>';
+  var h='<div class="chips fsubs" role="group" aria-label="Subject">'+SUBJ.map(function(s){return '<button class="chip" data-act="fsub" data-v="'+s[0]+'" aria-pressed="'+(U.fg===s[0])+'"><span>'+s[1].replace(", Course",'<span class="wide">, Course</span>')+'</span> <span class="n">'+FM.filter(function(f){return inSubj(f,s[0])}).length+'</span></button>'}).join("")+'</div>'+
+    '<div class="ftool'+(MODES_OUT?' withm':'')+'" role="search"><div class="searchbox">'+ICON.search+'<input class="inp" id="fq" data-in="fq" type="search" aria-label="Search formulas" placeholder="Search formulas" value="'+esc(U.fq)+'" autocomplete="off"></div>'+
+      '<button class="btn ghost fbtn" data-act="ffilt" aria-expanded="'+open+'" aria-controls="ffpanel">Filters<span class="n" id="ffcount">'+(nact?' ('+nact+')':'')+'</span></button>'+(MODES_OUT?modeSeg:'')+'</div>'+
+    '<div class="fpanel" id="ffpanel"'+(open?'':' hidden')+'>'+
+      (MODES_OUT?'':'<fieldset><legend>View</legend>'+modeSeg+'</fieldset>')+
+      '<div class="ffgrid"><div class="field"><label for="ft">Topic</label><select class="inp" id="ft" data-in="ftopic"><option value="">All topics</option>'+
+        groups.map(function(gr){return '<optgroup label="'+esc(gr[0])+'">'+gr[1].map(function(t){var k=g+t.id;return '<option value="'+k+'"'+(U.ftopic===k?' selected':'')+'>'+(isM?t.id+". ":"")+esc(ja()?t.jp:t.en)+'</option>'}).join("")+'</optgroup>'}).join("")+'</select></div>'+
+        '<fieldset><legend>Names and notes in</legend><div class="seg" role="group" aria-label="Language for names and notes"><button data-act="flang" data-v="en" aria-pressed="'+(!ja())+'">English</button><button data-act="flang" data-v="ja" aria-pressed="'+ja()+'" lang="ja">日本語</button></div></fieldset>'+
+        '</div>'+
+      '<div class="togs"><label class="toggle"><input type="checkbox" data-in="fess"'+(S.fess?' checked':'')+'><span class="tr"></span>Core formulas only</label>'+
+        '<label class="toggle"><input type="checkbox" data-in="fdiag"'+(S.fdiag!==false?' checked':'')+'><span class="tr"></span>Diagrams</label></div>'+
+      (U.fmode==="list"&&xps.length?'<fieldset><legend>Diagrams you can move</legend><div class="chips">'+xps.map(function(q){var x=XP[q[0]];return '<button class="chip" data-act="xpgo" data-v="'+q[1]+'" data-x="'+q[0]+'"'+(ja()?' lang="ja"':'')+'>'+esc(ja()?x.nm[1]:x.nm[0])+'</button>'}).join("")+'</div></fieldset>':'')+
+      '<div class="foot2"><div class="sprog" aria-live="polite"><span class="meter" aria-hidden="true"><i style="width:'+(all.length?Math.round(nl/all.length*100):0)+'%"></i></span><span><b>'+nl+' of '+all.length+'</b> learned'+(nw?', '+nw+' to review':'')+'</span>'+(nl||nw?'<button class="linkbtn" data-act="freset">Reset progress</button>':'')+'</div>'+
+        (U.fmode==="list"?'<button class="linkbtn" data-act="print">Print this list</button>':'')+'</div>'+
+      '<p class="src">'+(U.fg==="m1"?"Course 1 covers syllabus items 1 to 7 (数学Iと数学A).":U.fg==="m2"?"Course 2 covers all 20 syllabus items, 1 to 7 included.":"Standard high-school "+(U.fg==="p"?"physics":"chemistry")+" formulas, grouped by area.")+' A formula counts as learned after two right answers in a row. '+ext(isM?SRC.mathsyl:SRC.syllabus,"Official syllabus")+'</p>'+
+    '</div><div id="fact">'+fActs()+'</div>';
   return h+'<div id="fout">'+fOut()+'</div>';
 }
+function fActive(){var a=[];if(U.fmode!=="list")a.push(["mode",{cards:"Flashcards",quiz:"Quiz",review:"Review"}[U.fmode]]);if(U.ftopic&&FT[U.ftopic])a.push(["topic",ja()?FT[U.ftopic].jp:FT[U.ftopic].en]);if(S.fess)a.push(["ess","Core formulas only"]);return a}
+function fActs(){var a=fActive();return a.length?'<div class="achips" role="group" aria-label="Active filters">'+a.map(function(x){return '<button class="achip" data-act="funset" data-v="'+x[0]+'" aria-label="Remove filter: '+esc(x[1])+'">'+mix(x[1])+'<span class="x" aria-hidden="true">'+ICON.x+'</span></button>'}).join("")+'</div>':''}
+function fSoft(){repaint("fact",fActs);var c=$("#ffcount"),n=fActive().length;if(c)c.textContent=n?" ("+n+")":""}
 function subjExplorers(){var isM=U.fg==="m1"||U.fg==="m2",g=isM?"m":U.fg,seen={},out=[];
   FTOPICS[g].forEach(function(t){if(U.fg==="m1"&&t.id>7)return;var k=g+t.id;xpFor(k).forEach(function(id){if(!seen[id]){seen[id]=1;out.push([id,k])}})});return out}
 function xpBlock(k){return xpFor(k).map(function(id){var inst=id+"-"+k,open=U.ftopic===k||U.xo[inst];return open?xpCard(id,inst,U.ftopic!==k):xpLaunch(id,inst)}).join("")}
@@ -5345,7 +5388,9 @@ document.addEventListener("click",function(ev){
     case "omap":{var mp=+v,mr=+el.getAttribute("data-r"),small=!mp||mapByRegion();if(small){if(U.dreg===mr){U.dreg=-1}else U.dreg=mr;U.dpref=0}else if(U.dpref===mp){U.dpref=0;U.dreg=-1}else{U.dreg=mr;U.dpref=mp}U.dpage=0;rerenderKeep();break}
     case "hsub":U.fg=v;U.ftopic="";U.fc=0;U.fshow=false;U.quiz=null;U.fdeck=null;break;
     case "fsub":U.fg=v;U.ftopic="";U.fc=0;U.fshow=false;U.fknown=0;U.quiz=null;U.fdeck=null;rerenderKeep();break;
-    case "fmode":U.fmode=v;U.fc=0;U.fshow=false;U.fknown=0;if(v==="quiz")U.quiz=null;if(v!=="cards")U.fdeck=null;rerenderKeep();break;
+    case "fmode":U.fmode=v;U.fc=0;U.fshow=false;U.fknown=0;if(v==="quiz")U.quiz=null;if(v!=="cards")U.fdeck=null;U.fpanel=false;rerenderKeep('[data-act="ffilt"]');break;
+    case "ffilt":{U.fpanel=!U.fpanel;var fp=$("#ffpanel");if(fp)fp.hidden=!U.fpanel;el.setAttribute("aria-expanded",U.fpanel);break}
+    case "funset":if(v==="mode"){U.fmode="list";U.fdeck=null}else if(v==="topic")U.ftopic="";else{S.fess=false;save()}U.fc=0;U.fshow=false;U.quiz=null;rerenderKeep();focusIn('[data-act="ffilt"]');break;
     case "flang":S.flang=v;save();rerenderKeep();break;
     case "print":window.print();break;
     case "fclear":U.fq="";U.ftopic="";U.fdeck=null;U.quiz=null;rerenderKeep();break;
@@ -5353,10 +5398,10 @@ document.addEventListener("click",function(ev){
       confirmDlg({title:"Reset your progress for "+subjLabel()+"?",body:"Learned and to-review marks for "+plural(n,"formula")+" will be cleared."+(U.fg==="m2"?" That includes the Course 1 formulas, which Course 2 also covers.":"")+" Other subjects keep theirs.",ok:"Reset progress",run:function(){subj.forEach(function(f){delete S.frec[f.id]});save();rerenderKeep();focusIn('[data-act="fmode"][data-v="list"]')}});break}
     case "fshow":U.fshow=true;repaint("fout",fOut);focusIn("#fout .btn");break;
     case "fknow":case "fnext":{var l=curList();if(l.length){var f=l[U.fc%l.length];mark(f,a==="fknow");if(a==="fknow")U.fknown++}
-      if(U.fdeck==="weak"){var l2=curList();if(!l2.length){U.fdeck=null;U.fknown=0;U.fmode="review";rerenderKeep();focusIn('[data-act="fmode"][data-v="review"]');break}if(a==="fnext"||l2.indexOf(f)>=0)U.fc++}else U.fc++;
+      if(U.fdeck==="weak"){var l2=curList();if(!l2.length){U.fdeck=null;U.fknown=0;U.fmode="review";rerenderKeep();focusIn('[data-act="ffilt"]');break}if(a==="fnext"||l2.indexOf(f)>=0)U.fc++}else U.fc++;
       var ln2=curList().length;if(U.fdeck!=="weak"&&ln2&&U.fc%ln2===0&&U.fc>0){toast("Round done: "+U.fknown+" of "+plural(ln2,"card")+" known. Starting again.");U.fknown=0}
       U.fshow=false;repaint("fout",fOut);var tmp=document.createElement("div");tmp.innerHTML=formulas();var sp=$(".sprog"),nsp=tmp.querySelector(".sprog");if(sp&&nsp)sp.outerHTML=nsp.outerHTML;
-      $$('#main [data-act="fmode"]').forEach(function(b){var nb=tmp.querySelector('[data-act="fmode"][data-v="'+b.getAttribute("data-v")+'"]');if(nb)b.innerHTML=nb.innerHTML});focusIn('#fout [data-act="fshow"]');break}
+var om=$('.fmodes'),nm=tmp.querySelector('.fmodes');if(om&&nm)om.outerHTML=nm.outerHTML;focusIn('#fout [data-act="fshow"]');break}
     case "fweakcards":U.fdeck="weak";U.fmode="cards";U.fc=0;U.fshow=false;U.fknown=0;rerenderKeep();focusIn('#fout [data-act="fshow"]');break;
     case "fdeckall":U.fdeck=null;U.fc=0;U.fshow=false;U.fknown=0;rerenderKeep();break;
     case "fweakquiz":U.fmode="quiz";newQuiz(true);rerenderKeep();focusIn('#fout .qopt');break;
@@ -5364,7 +5409,7 @@ document.addEventListener("click",function(ev){
     case "xpset":{var xid2=el.getAttribute("data-x"),xk=el.getAttribute("data-k");XS[xid2][xk]=v;$$('[data-act="xpset"][data-x="'+xid2+'"][data-k="'+xk+'"]').forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===v)});xpDraw(xid2);break}
     case "xpopen":U.xo[v]=true;repaint("fout",fOut);focusIn('.xcard[data-inst="'+v+'"] input, .xcard[data-inst="'+v+'"] .seg button');break;
     case "xpclose":U.xo[v]=false;repaint("fout",fOut);focusIn('[data-act="xpopen"][data-v="'+v+'"]');break;
-    case "xpgo":{U.ftopic=v;U.fq="";U.fmode="list";U.fdeck=null;U.quiz=null;rerenderKeep();var card=$('.xcard[data-xp="'+el.getAttribute("data-x")+'"]');if(card){card.scrollIntoView({block:"start"});var h3=card.querySelector("h3");if(h3){h3.setAttribute("tabindex","-1");h3.focus({preventScroll:true})}}break}
+    case "xpgo":{U.fpanel=false;U.ftopic=v;U.fq="";U.fmode="list";U.fdeck=null;U.quiz=null;rerenderKeep();var card=$('.xcard[data-xp="'+el.getAttribute("data-x")+'"]');if(card){card.scrollIntoView({block:"start"});var h3=card.querySelector("h3");if(h3){h3.setAttribute("tabindex","-1");h3.focus({preventScroll:true})}}break}
     case "qpick":{var Q=U.quiz;if(!Q||Q.pick!=null)break;var f2=FBYID[Q.ids[Q.i]];Q.pick=v;var ok=v===f2.id;if(ok)Q.right++;mark(f2,ok);repaint("fout",fOut);focusIn('#fout [data-act="qnext2"]');break}
     case "qnext2":U.quiz.i++;U.quiz.pick=null;U.quiz.opts=null;rerenderKeep();focusIn(U.quiz.i<U.quiz.ids.length?'#fout .qopt':'#fout [data-act="qstart"]');break;
     case "qquit":U.quiz=null;rerenderKeep();break;
@@ -5459,7 +5504,7 @@ document.addEventListener("input",function(ev){
   if(!k)return;
   switch(k){
     case "fq":U.fq=el.value;U.fc=0;U.fshow=false;U.fdeck=null;if(U.fmode==="quiz")U.quiz=null;repaint("fout",fOut);break;
-    case "ftopic":U.ftopic=el.value;U.fc=0;U.fshow=false;U.fdeck=null;if(U.fmode==="quiz")U.quiz=null;repaint("fout",fOut);break;
+    case "ftopic":U.ftopic=el.value;U.fc=0;U.fshow=false;U.fdeck=null;if(U.fmode==="quiz")U.quiz=null;repaint("fout",fOut);fSoft();break;
     case "fess":S.fess=el.checked;save();U.fc=0;U.quiz=null;rerenderKeep();break;
     case "xp":{var xid=el.getAttribute("data-x");XS[xid][el.getAttribute("data-k")]=+el.value;xpDraw(xid);break}
     case "fdiag":S.fdiag=el.checked;save();rerenderKeep();break;

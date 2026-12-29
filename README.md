@@ -111,3 +111,7 @@ Page visits are counted with GoatCounter (dashboard: https://wanderingeric.goatc
 - Schools: one place filter, by prefecture, grouped by area. The areas remain on the Home map's phone buttons; opening the full list from there shows "All of Kansai" and so on (`U.dreg`).
 - "Apply from abroad" is the one wording for pre-arrival admission (渡日前入学許可).
 - The site speaks as "I". The menus are the same on the Blog page as everywhere else.
+
+## v30
+
+- Study: only the subjects, the search and one Filters button show above the formulas. The panel (`#ffpanel`, state `U.fpanel`) holds the view (list, flashcards, quiz, review), topic, language, core only, diagrams, the diagrams you can move, progress and printing. What is switched on shows as chips under the search (`fActive()`), and removing the Flashcards or Quiz chip goes back to the list. Review shows in the panel only when there is something to review.
